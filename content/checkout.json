@@ -1,0 +1,44 @@
+{
+  "title": "Batch Progressive JPEG Converter | Checkout",
+  "description": "Continue to hosted checkout and confirm the result of your Workspace payment.",
+  "h1": "Checkout",
+  "heroText": "Paid checkout is not available yet. Conversion stays free in your browser, with no account and no image upload.",
+  "ctas": [
+    {
+      "label": "Convert a free batch",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "before-payment",
+      "title": "Before you pay",
+      "body": "Nothing is charged today. Paid plans stay Coming soon. To compare plans, return to [Workspace pricing](/pricing/)."
+    },
+    {
+      "id": "payment-result",
+      "title": "After checkout",
+      "body": "There is no payment to confirm because checkout is not open.",
+      "items": [
+        {
+          "title": "Coming soon",
+          "body": "Workspace checkout will open here when payments are connected. Nothing to buy today."
+        },
+        {
+          "title": "Keep converting",
+          "body": "The [batch conversion tool](/) still verifies and downloads progressive or baseline JPEG files on your device."
+        },
+        {
+          "title": "Questions",
+          "body": "If you need help with a conversion, [contact support](/contact/)."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "url": "https://site.example/checkout/"
+  }
+}

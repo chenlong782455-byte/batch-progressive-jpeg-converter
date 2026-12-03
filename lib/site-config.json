@@ -74,6 +74,34 @@
       "lastModified": "2026-12-03"
     },
     {
+      "path": "/checkout/",
+      "contentKey": "checkout",
+      "title": "Batch Progressive JPEG Converter | Checkout",
+      "description": "Continue to hosted checkout and confirm the result of your Workspace payment.",
+      "index": false,
+      "canonical": "/checkout/",
+      "navLabel": "Checkout",
+      "role": "feature",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/checkout/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "ff5af73b44f0099423b56a1ca24df6eca38099573dadcbf4143df7a2dd2374d3",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:0a85ef39c2d8f93ad00613822976cb9b6cf30dfd5f5da727fa012db6b5b490c8",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-03"
+    },
+    {
       "path": "/contact/",
       "contentKey": "contact",
       "title": "Batch Progressive JPEG Converter | Contact",
@@ -511,6 +539,31 @@
           {
             "type": "actions",
             "source": "closing"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/checkout/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "source": "before-payment"
+          },
+          {
+            "type": "actions",
+            "source": "before-payment"
+          },
+          {
+            "type": "statusStrip",
+            "source": "payment-result"
           },
           {
             "type": "footer"
