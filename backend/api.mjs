@@ -117,9 +117,12 @@ export async function handleApi(request, env) {
     return new Response(null, { status: 204, headers: { "set-cookie": cookie("", 0) } });
   }
   if (path === "/api/pay/plan") {
-    return json({ plans: Object.values(PLANS), public_sales: env.SHIPSITE_ENVIRONMENT !== "paused" });
+    return json({ plans: Object.values(PLANS), public_sales: false });
   }
   if (path === "/api/pay/checkout") {
+    return json({ error: "payments_not_connected" }, 503);
+  }
+  if (path === "/api/pay/checkout-disabled") {
     const plan = url.searchParams.get("plan") || "";
     if (!PLANS[plan] || plan === "free") return json({ error: "unknown_plan" }, 400);
     const key = env.PAYMENT_SECRET_KEY || env.STRIPE_SECRET_KEY;
