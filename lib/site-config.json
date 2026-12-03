@@ -767,13 +767,6 @@
     "requiresBilling": false
   },
   "publicSalesAllowed": false,
-  "freeFirstLaunch": {
-    "reason": "no_domain",
-    "deferred": [
-      "own_domain",
-      "google_sign_in"
-    ]
-  },
   "runtimePrivacy": {
     "analytics": "session",
     "requiresConsent": true
@@ -964,5 +957,12 @@
       ]
     }
   ],
-  "footerNote": "An independent site run by its owner."
+  "footerNote": "An independent site run by its owner.",
+  "freeFirstLaunch": {
+    "reason": "no_domain",
+    "deferred": [
+      "own_domain",
+      "google_sign_in"
+    ]
+  }
 }

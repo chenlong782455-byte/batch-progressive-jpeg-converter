@@ -1,137 +1,415 @@
 'use client';
-import {useEffect,useMemo,useRef,useState} from 'react';
-import type {UiStrings} from '@/lib/ui-strings';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { UiStrings } from '@/lib/ui-strings';
 
-type Words = UiStrings;
-type Item = {id:string;file:File;name:string;status:'queued'|'ok'|'failed';stage:keyof Words;preview:string;previewFailed?:boolean;src?:string;path?:keyof Words;width?:number;height?:number;delta?:number;blob?:Blob;url?:string;error?:boolean;marker?:string};
-type WorkerOut = {stage?:keyof Words;info?:string;error?:keyof Words;done?:boolean;path?:keyof Words;blob?:Blob;result?:{marker?:string;width?:number;height?:number;delta?:number}};
+type Mode = 'progressive' | 'baseline';
+type PathName = 'coefficient' | 'recode' | 'unchanged';
+type ItemState = 'queued' | 'reading' | 'done' | 'failed' | 'preview-failed';
 
-function filename(file:File, used:Set<string>) {
-  const stem = file.name.replace(/\.[^.]+$/, '').replace(/[^\p{L}\p{N}._ -]/gu, '').trim() || 'image';
-  let name = `${stem}.jpg`, n = 2;
-  while (used.has(name)) name = `${stem}-${n++}.jpg`;
-  used.add(name);
-  return name;
+type Item = {
+  id: string;
+  file: File;
+  name: string;
+  type: string;
+  preview: string;
+  previewFailed: boolean;
+  state: ItemState;
+  marker?: string;
+  width?: number;
+  height?: number;
+  path?: PathName;
+  delta?: number;
+  outUrl?: string;
+  outName?: string;
+  outBlob?: Blob;
+  error?: string;
+};
+
+const EXAMPLE = {
+  href: '/images/golden-gate-bridge.jpg',
+  name: 'The Golden Gate Bridge San Francisco United States.jpeg',
+  type: 'image/jpeg',
+};
+
+let seq = 0;
+function nextId() {
+  seq += 1;
+  return `f${seq}`;
 }
-function url(blob:Blob) { return URL.createObjectURL(blob); }
 
-export function BatchTool({t}:{t:Words}) {
-  const [items,setItems] = useState<Item[]>([]);
-  const [mode,setMode] = useState('progressive');
-  const [quality,setQuality] = useState('85');
-  const [width,setWidth] = useState('');
-  const [background,setBackground] = useState('#ffffff');
-  const [more,setMore] = useState(false);
-  const [busy,setBusy] = useState(false);
-  const [state,setState] = useState('idle');
+function outName(name: string, taken: Set<string>) {
+  const base = name.replace(/\.[^.]+$/, '').replace(/[^\p{L}\p{N}._ -]+/gu, '').trim() || 'image';
+  let candidate = `${base}.jpg`;
+  let n = 2;
+  while (taken.has(candidate.toLowerCase())) {
+    candidate = `${base}-${n}.jpg`;
+    n += 1;
+  }
+  taken.add(candidate.toLowerCase());
+  return candidate;
+}
+
+function crc32(bytes: Uint8Array) {
+  let c = ~0;
+  for (let i = 0; i < bytes.length; i++) {
+    c ^= bytes[i];
+    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
+  }
+  return ~c >>> 0;
+}
+
+function zipStore(files: { name: string; bytes: Uint8Array }[]) {
+  const locals: Uint8Array[] = [];
+  const centrals: Uint8Array[] = [];
+  let offset = 0;
+  for (const file of files) {
+    const nameBytes = new TextEncoder().encode(file.name);
+    const crc = crc32(file.bytes);
+    const local = new Uint8Array(30 + nameBytes.length);
+    const lv = new DataView(local.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(8, 0, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, file.bytes.length, true);
+    lv.setUint32(22, file.bytes.length, true);
+    lv.setUint16(26, nameBytes.length, true);
+    local.set(nameBytes, 30);
+    locals.push(local, file.bytes);
+    const central = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(central.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, file.bytes.length, true);
+    cv.setUint32(24, file.bytes.length, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint32(42, offset, true);
+    central.set(nameBytes, 46);
+    centrals.push(central);
+    offset += local.length + file.bytes.length;
+  }
+  const centralSize = centrals.reduce((n, b) => n + b.length, 0);
+  const end = new Uint8Array(22);
+  const ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, files.length, true);
+  ev.setUint16(10, files.length, true);
+  ev.setUint32(12, centralSize, true);
+  ev.setUint32(16, offset, true);
+  const parts = [...locals, ...centrals, end];
+  const blobParts = parts.map((part) => new Uint8Array(part));
+  return new Blob(blobParts, { type: 'application/zip' });
+}
+
+export function BatchTool({ t }: { t: UiStrings }) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const epoch = useRef(0);
-  const worker = useRef<Worker|null>(null);
-  const ready = items.filter(x => x.blob);
-  const failed = items.filter(x => x.error);
-  const qualityBad = quality !== '' && (Number(quality) < 1 || Number(quality) > 100 || Number.isNaN(Number(quality)));
-  const widthBad = width !== '' && (!/^\d+$/.test(width) || Number(width) < 1);
-  const canStart = items.length > 0 && !qualityBad && !widthBad && !busy;
+  const workerRef = useRef<Worker | null>(null);
+  const [items, setItems] = useState<Item[]>([]);
+  const [mode, setMode] = useState<Mode>('progressive');
+  const [open, setOpen] = useState(false);
+  const [quality, setQuality] = useState('');
+  const [width, setWidth] = useState('');
+  const [background, setBackground] = useState('#ffffff');
+  const [error, setError] = useState('');
+  const [phase, setPhase] = useState<'idle' | 'processing' | 'result'>('idle');
+  const [doneCount, setDoneCount] = useState(0);
+  const [zipUrl, setZipUrl] = useState('');
+  const [zipPartial, setZipPartial] = useState(false);
+  const [zipFiles, setZipFiles] = useState(0);
+  const stopRef = useRef(false);
 
-  function syncInput(next:Item[]) {
+  useEffect(() => {
     const input = inputRef.current;
     if (!input) return;
-    const transfer = new DataTransfer();
-    next.forEach(item => transfer.items.add(item.file));
-    input.files = transfer.files;
-  }
-  function add(list:File[]) {
-    const accepted = list.filter(file => /image\/(jpeg|png|webp)/.test(file.type) || /\.(jpe?g|png|webp)$/i.test(file.name));
-    if (!accepted.length) return;
-    setItems(prev => {
-      const used = new Set(prev.map(item => item.name));
-      const next = [...prev, ...accepted.map(file => ({id:crypto.randomUUID(), file, name:filename(file, used), status:'queued' as const, stage:'queued' as const, preview:URL.createObjectURL(file)}))];
-      queueMicrotask(() => syncInput(next));
-      return next;
+    let seen = 0;
+    const read = () => {
+      const files = Array.from(input.files ?? []);
+      if (files.length === seen) return;
+      seen = files.length;
+      addFiles(files);
+    };
+    input.addEventListener('input', read);
+    input.addEventListener('change', read);
+    return () => {
+      input.removeEventListener('input', read);
+      input.removeEventListener('change', read);
+    };
+  }, []);
+
+  useEffect(() => () => {
+    workerRef.current?.terminate();
+    items.forEach((item) => {
+      if (item.preview) URL.revokeObjectURL(item.preview);
+      if (item.outUrl) URL.revokeObjectURL(item.outUrl);
     });
+    if (zipUrl) URL.revokeObjectURL(zipUrl);
+  }, []);
+
+  function worker() {
+    if (!workerRef.current) workerRef.current = new Worker('/codec/process.js');
+    return workerRef.current;
   }
-  function remove(id:string) {
-    setItems(prev => {
-      const next = prev.filter(item => item.id !== id);
-      queueMicrotask(() => syncInput(next));
-      return next;
+
+  function addFiles(list: File[]) {
+    const images = list.filter((file) => /image\/(jpeg|png|webp)/.test(file.type) || /\.(jpe?g|png|webp)$/i.test(file.name));
+    if (!images.length) return;
+    const next = images.map((file) => {
+      const item: Item = {
+        id: nextId(),
+        file,
+        name: file.name || 'image',
+        type: file.type || 'application/octet-stream',
+        preview: '',
+        previewFailed: false,
+        state: 'queued',
+      };
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => setItems((cur) => cur.map((row) => row.id === item.id ? { ...row, preview: url } : row));
+      img.onerror = () => setItems((cur) => cur.map((row) => row.id === item.id ? { ...row, previewFailed: true, state: row.state === 'queued' ? 'preview-failed' : row.state } : row));
+      img.src = url;
+      return item;
     });
+    setItems((cur) => [...cur, ...next]);
+    setPhase('idle');
+    setError('');
   }
-  function clear() {
-    epoch.current += 1;
-    worker.current?.terminate();
-    setBusy(false);
-    setState('idle');
-    setItems([]);
-    queueMicrotask(() => syncInput([]));
+
+  async function loadExample() {
+    const res = await fetch(EXAMPLE.href);
+    const blob = await res.blob();
+    const file = new File([blob], EXAMPLE.name, { type: blob.type || EXAMPLE.type });
+    addFiles([file]);
   }
-  function update(id:string, patch:Partial<Item>) {
-    setItems(prev => prev.map(item => item.id === id ? {...item, ...patch} : item));
+
+  function onPaste(event: React.ClipboardEvent) {
+    const files = Array.from(event.clipboardData?.files ?? []);
+    if (files.length) {
+      event.preventDefault();
+      addFiles(files);
+    }
+  }
+
+  const qualityValue = quality.trim() === '' ? 0 : Number(quality);
+  const widthValue = width.trim() === '' ? 0 : Number(width);
+  const qualityBad = quality.trim() !== '' && (!Number.isInteger(qualityValue) || qualityValue < 1 || qualityValue > 100);
+  const widthBad = width.trim() !== '' && (!Number.isInteger(widthValue) || widthValue < 1);
+  const ready = items.filter((item) => item.state === 'queued' || item.state === 'preview-failed');
+  const canStart = ready.length > 0 && !qualityBad && !widthBad && phase !== 'processing';
+
+  const summary = useMemo(() => {
+    const ok = items.filter((item) => item.state === 'done').length;
+    const failed = items.filter((item) => item.state === 'failed').length;
+    return { ok, failed, total: items.length };
+  }, [items]);
+
+  async function convertOne(item: Item) {
+    const current = worker();
+    const bytes = await item.file.arrayBuffer();
+    return new Promise<{ marker: string; width: number; height: number; bytes: ArrayBuffer; path: PathName }>((resolve, reject) => {
+      const onMessage = (event: MessageEvent) => {
+        if (event.data?.id !== item.id) return;
+        current.removeEventListener('message', onMessage);
+        if (event.data.error) reject(new Error(event.data.error));
+        else resolve(event.data);
+      };
+      current.addEventListener('message', onMessage);
+      current.postMessage({
+        id: item.id,
+        file: item.file,
+        bytes,
+        name: item.name,
+        type: item.type,
+        mode,
+        quality: qualityValue || undefined,
+        resize: widthValue || undefined,
+        width: widthValue || undefined,
+        background: background === '#ffffff' ? undefined : background,
+      });
+    });
   }
 
   async function start() {
     if (!canStart) return;
-    const version = ++epoch.current;
-    setBusy(true);
-    setState('working');
-    const q = Number(quality) || 85;
-    const max = width ? Number(width) : 0;
-    for (const item of items) {
-      if (epoch.current !== version) return;
-      update(item.id, {stage:'inspect', status:'queued', error:false, blob:undefined, marker:undefined});
-      const bytes = await item.file.arrayBuffer();
-      if (epoch.current !== version) return;
-      await new Promise<void>(resolve => {
-        const w = new Worker('/codec/process.js');
-        worker.current = w;
-        const stop = () => { w.terminate(); resolve(); };
-        w.onmessage = ({data}:{data:WorkerOut}) => {
-          if (epoch.current !== version) return stop();
-          if (data.stage) update(item.id, {stage:data.stage, ...(data.info ? {src:data.info, marker:data.info} : {})});
-          else if (data.error) { update(item.id, {stage:data.error, status:'failed', error:true}); stop(); }
-          else if (data.done) {
-            const marker = data.result?.marker || '';
-            update(item.id, {stage:'ok', status:'ok', path:data.path, blob:data.blob, url:data.blob ? url(data.blob) : undefined, marker, ...data.result});
-            stop();
-          }
+    stopRef.current = false;
+    setPhase('processing');
+    setDoneCount(0);
+    setError('');
+    if (zipUrl) URL.revokeObjectURL(zipUrl);
+    setZipUrl('');
+    const queue = items.filter((item) => item.state === 'queued' || item.state === 'preview-failed' || item.state === 'failed');
+    const taken = new Set<string>();
+    const finished: Item[] = [];
+    let completed = 0;
+    for (const item of queue) {
+      if (stopRef.current) break;
+      setItems((cur) => cur.map((row) => row.id === item.id ? { ...row, state: 'reading', error: undefined } : row));
+      try {
+        const result = await convertOne(item);
+        const marker = result.marker;
+        const outBytes = new Uint8Array(result.bytes);
+        const confirmed = marker === (mode === 'baseline' ? 'SOF0' : 'SOF2');
+        if (!confirmed) throw new Error('unconfirmed');
+        const blob = new Blob([new Uint8Array(outBytes)], { type: 'image/jpeg' });
+        const name = outName(item.name, taken);
+        const url = URL.createObjectURL(blob);
+        const next: Item = {
+          ...item,
+          state: 'done',
+          marker,
+          width: result.width,
+          height: result.height,
+          path: result.path,
+          delta: outBytes.byteLength - item.file.size,
+          outUrl: url,
+          outName: name,
+          outBlob: blob,
         };
-        w.onerror = () => { update(item.id, {stage:'damaged', status:'failed', error:true}); stop(); };
-        w.postMessage({bytes, name:item.file.name, type:item.file.type, mode, quality:q, width:max, background}, [bytes]);
-      });
+        finished.push(next);
+        setItems((cur) => cur.map((row) => row.id === item.id ? next : row));
+      } catch (err) {
+        const code = String(err instanceof Error ? err.message : err);
+        const message = code === 'unreadable' || code === 'damaged' || code === 'unconfirmed' ? t.damaged : t.damaged;
+        setItems((cur) => cur.map((row) => row.id === item.id ? { ...row, state: 'failed', error: message } : row));
+      }
+      completed += 1;
+      setDoneCount(completed);
     }
-    if (epoch.current === version) { setBusy(false); setState('success'); }
+    if (finished.length) {
+      const packed = await Promise.all(finished.map(async (item) => ({
+        name: item.outName || 'image.jpg',
+        bytes: new Uint8Array(await item.outBlob!.arrayBuffer()),
+      })));
+      const blob = zipStore(packed);
+      setZipUrl(URL.createObjectURL(blob));
+      setZipFiles(packed.length);
+      setZipPartial(packed.length < queue.length);
+    }
+    setPhase('result');
   }
 
-  useEffect(() => () => { epoch.current += 1; worker.current?.terminate(); }, []);
-  const summary = useMemo(() => `${ready.length} ${t.ok}, ${failed.length} ${t.failed}`, [ready.length, failed.length, t]);
+  function clearQueue() {
+    items.forEach((item) => {
+      if (item.preview) URL.revokeObjectURL(item.preview);
+      if (item.outUrl) URL.revokeObjectURL(item.outUrl);
+    });
+    if (zipUrl) URL.revokeObjectURL(zipUrl);
+    setItems([]);
+    setZipUrl('');
+    setPhase('idle');
+  }
 
-  return <section id="tool" className="tool" data-capability="batch-jpeg" data-operation="convert" data-state={state}>
-    <div className="drop" onDragOver={e => { e.preventDefault(); e.currentTarget.classList.add('over'); }} onDragLeave={e => e.currentTarget.classList.remove('over')} onDrop={e => { e.preventDefault(); e.currentTarget.classList.remove('over'); add([...e.dataTransfer.files]); }}>
-      <p>{t.drop}</p>
-      <label className="choose">{t.choose}<input ref={inputRef} type="file" aria-label={t.choose} id="images" data-tool-input="images" multiple accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" onChange={e => add([...(e.target.files || [])])} /></label>
-    </div>
-    <div className="settings">
-      <label>{t.mode}<select data-tool-input="mode" value={mode} onChange={e => setMode(e.target.value)}><option value="progressive">{t.progressive}</option><option value="baseline">{t.baseline}</option></select></label>
-      <button type="button" className="quiet" aria-expanded={more} onClick={() => setMore(v => !v)}>{t.more}</button>
-      {more && <div className="more">
-        <label>{t.quality}<input data-tool-input="quality" inputMode="numeric" value={quality} onChange={e => setQuality(e.target.value)} />{qualityBad && <span role="alert">{t.qualityError}</span>}</label>
-        <label>{t.width}<input data-tool-input="width" inputMode="numeric" value={width} placeholder={t.original} onChange={e => setWidth(e.target.value)} />{widthBad && <span role="alert">{t.fixWidth}</span>}</label>
-        <label>{t.background}<select data-tool-input="background" value={background} onChange={e => setBackground(e.target.value)}><option value="#ffffff">{t.white}</option><option value="#000000">{t.black}</option><option value="white">white</option><option value="black">black</option></select></label>
-        <p>{t.settingsHint}</p>
-      </div>}
-    </div>
-    <button type="button" className="primary-button" data-tool-primary aria-disabled={canStart ? undefined : 'true'} onClick={() => { if (canStart) void start(); else inputRef.current?.focus(); }}>{busy ? t.working : canStart ? t.start : t.missing}</button>
-    {busy && <button type="button" onClick={clear}>{t.stop}</button>}
-    {busy && <p role="progressbar" aria-valuemin={0} aria-valuemax={items.length} aria-valuenow={ready.length + failed.length}>{t.working}: {ready.length + failed.length}/{items.length}</p>}
-    <div data-tool-output data-state={state}>
-      {items.length > 0 && <p data-tool-status>{state === 'success' ? summary : `${items.length} ${t.files}`}</p>}
-      {items.length > 0 && <ul>{items.map(item => <li key={item.id} data-verified-file={item.blob ? '' : undefined} data-file-error={item.error ? '' : undefined}>
-        <span className="name">{item.name}</span>
-        <span>{item.marker || t[item.stage]}</span>
-        {item.blob && <a href={item.url} download={item.name}>{t.download}</a>}
-        <button type="button" onClick={() => remove(item.id)}>{t.remove}</button>
-      </li>)}</ul>}
-      {ready.length > 0 && <button type="button" onClick={clear}>{t.clear}</button>}
-    </div>
-  </section>;
+  const label = phase === 'processing' ? t.working : canStart || phase === 'result' ? t.start : t.missing;
+  const dataState = phase === 'processing' ? 'working' : phase === 'result' ? (summary.ok > 0 ? 'success' : 'error') : items.length ? 'ready' : 'empty';
+
+  return (
+    <section id="tool" className="tool" data-capability="batch-jpeg" data-operation="client-image" data-state={dataState} onPaste={onPaste}>
+      <div className="stage">
+        <div
+          className="drop"
+          onDragOver={(event) => event.preventDefault()}
+          onDrop={(event) => {
+            event.preventDefault();
+            addFiles(Array.from(event.dataTransfer.files));
+          }}
+        >
+          <p>{t.drop}</p>
+          <button type="button" className="choose" onClick={() => inputRef.current?.click()}>{t.choose}</button>
+          <input
+            ref={inputRef}
+            name="images"
+            data-tool-input="images"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            hidden
+            aria-label={t.choose}
+          />
+        </div>
+        <div className="side">
+          <label className="mode">
+            {t.mode}
+            <select name="mode" data-tool-input="mode" aria-label={t.mode} value={mode} onChange={(event) => setMode(event.target.value as Mode)}>
+              <option value="progressive">{t.progressive}</option>
+              <option value="baseline">{t.baseline}</option>
+            </select>
+          </label>
+          <button type="button" className="quiet" aria-expanded={open} onClick={() => setOpen((value) => !value)}>{t.more}</button>
+          <div className="capability-actions">
+            <button type="button" className="primary" data-jtbd-action="convert" data-tool-primary="convert" data-shipsite-primary="convert" disabled={!canStart} aria-disabled={!canStart} onClick={() => void start()}>{label}</button>
+          </div>
+        </div>
+      </div>
+      <div className="settings">
+          <label>
+            {t.quality}
+            <input name="quality" id="quality" data-tool-input="quality" aria-label={t.quality} inputMode="numeric" value={quality} onChange={(event) => setQuality(event.target.value)} placeholder="85" />
+          </label>
+          <label>
+            {t.width}
+            <input name="width" data-tool-input="width" aria-label={t.width} inputMode="numeric" value={width} onChange={(event) => setWidth(event.target.value)} placeholder={t.original} />
+          </label>
+          <label>
+            {t.background}
+            <select name="background" data-tool-input="background" aria-label={t.background} value={background} onChange={(event) => setBackground(event.target.value)}>
+              <option value="#ffffff">{t.white}</option>
+              <option value="#000000">{t.black}</option>
+            </select>
+          </label>
+          <p className="hint">{t.settingsHint}</p>
+        </div>
+      <p className="example-row">
+        <button type="button" className="quiet" data-shipsite-example="golden-gate" onClick={loadExample}>{t.example}</button>
+        <span data-shipsite-example-credit="golden-gate">{t.exampleCredit}</span>
+      </p>
+      {qualityBad && <p className="error" role="alert">{t.qualityError}</p>}
+      {widthBad && <p className="error" role="alert">{t.fixWidth}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
+      {phase === 'processing' && (
+        <div className="progress" role="status">
+          <strong>{t.processing}</strong>
+          <p>{doneCount} / {ready.length || items.length}</p>
+          <div className="bar" aria-hidden="true"><span style={{ width: `${Math.round((doneCount / Math.max(1, items.length)) * 100)}%` }} /></div>
+        </div>
+      )}
+      <div className="result" role="status" data-tool-output="" data-state={phase === 'result' ? (summary.ok > 0 ? 'success' : 'error') : phase === 'processing' ? 'working' : 'waiting'}>
+        <strong>{t.resultReady}</strong>
+        <p>{summary.ok} {t.ok}, {summary.failed} {t.failed}</p>
+      </div>
+      <ol className="queue">
+        {items.map((item) => (
+          <li key={item.id} className="row" data-item-state={item.state} {...(item.marker ? { 'data-verified-file': item.marker } : {})}>
+            <span className="name">{item.name}</span>
+            <span className="meta">
+              {item.state === 'done' && item.marker ? `${item.marker} · ${item.width}×${item.height} · ${item.path} · ${item.delta && item.delta > 0 ? '+' : ''}${item.delta ?? 0}` : item.state === 'failed' ? item.error : item.previewFailed ? t.preview : item.state === 'reading' ? t.inspect : t.queued}
+            </span>
+            {item.state === 'done' && item.outUrl && <a href={item.outUrl} download={item.outName}>{t.download}</a>}
+            <button type="button" className="quiet" onClick={() => setItems((cur) => cur.filter((row) => row.id !== item.id))}>{t.remove}</button>
+          </li>
+        ))}
+      </ol>
+      <div className="actions">
+        <button
+          type="button"
+          className="primary"
+          data-tool-primary="convert"
+          data-shipsite-primary="convert"
+          disabled={!canStart}
+          aria-disabled={!canStart}
+          onClick={() => void start()}
+        >
+          {label}
+        </button>
+        {zipUrl && (
+          <a data-zip="batch" href={zipUrl} download={zipPartial ? 'partial-batch.zip' : 'batch.zip'}>
+            {zipPartial ? t.partial : t.zip} · {zipFiles} {t.zipCount}
+          </a>
+        )}
+        {zipPartial && <p>{t.partialNote}</p>}
+        {items.length > 0 && <button type="button" className="quiet" onClick={clearQueue}>{t.clear}</button>}
+      </div>
+    </section>
+  );
 }

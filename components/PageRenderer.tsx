@@ -88,8 +88,7 @@ function latestCheckedAt(content: PageContent): string | null {
   add(content.heroText);
   for (const section of content.sections ?? []) {
     add(section.body);
-    add(section.table?.lastCheckedAt);
-    for (const row of section.table?.rows ?? []) add(row.observedAt);
+    for (const row of section.table?.rows ?? []) add(row.cells?.join(' '));
     for (const item of section.items ?? []) add(item.body);
   }
   const scan = (value: unknown): void => {

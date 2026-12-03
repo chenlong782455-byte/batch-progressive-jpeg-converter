@@ -48,8 +48,7 @@
               "Not included",
               "Reuse conversion settings"
             ],
-            "recordKey": "saved-presets",
-            "observedAt": "2026-12-03T12:02:35.052Z"
+            "recordKey": "saved-presets"
           },
           {
             "cells": [
@@ -57,8 +56,7 @@
               "Not included",
               "Keep batch delivery details"
             ],
-            "recordKey": "delivery-records",
-            "observedAt": "2026-12-03T12:02:35.052Z"
+            "recordKey": "delivery-records"
           },
           {
             "cells": [
@@ -66,11 +64,10 @@
               "Not included",
               "Individual account"
             ],
-            "recordKey": "workspace-access",
-            "observedAt": "2026-12-03T12:02:35.052Z"
+            "recordKey": "workspace-access"
           }
         ],
-        "lastCheckedAt": "2026-12-03T12:02:35.052Z"
+        "lastCheckedAt": ""
       }
     },
     {

@@ -56,7 +56,7 @@
         },
         {
           "title": "Keep a master",
-          "body": "This tool re-encodes pixels, so the new JPEG is a lossy copy. Use the original when making a second version rather than feeding the first export back in."
+          "body": "A JPEG that already matches the scan mode you chose is delivered as the original bytes, without rewriting its pixels. Quality, a width limit, a background color, or a PNG or WebP source uses the re-encode path, which writes a new lossy JPEG. Keep the original when making a second version."
         }
       ]
     },
