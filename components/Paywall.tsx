@@ -28,7 +28,8 @@
 //
 // Funnel and experiment marks (selling funnel contract): each card carries data-shipsite-paywall with
 // data-shipsite-moment, data-shipsite-offer and, when given, data-shipsite-variant; its button carries
-// data-shipsite-cta with the same tags, data-shipsite-checkout and data-product. With `experiment` the card also carries
+// data-shipsite-cta with the same tags. This site launches free first (no domain, Google sign-in or
+// payment platform yet), so the button is not a buy control. With `experiment` the card also carries
 // data-experiment and data-variant (lib/experiments.ts applyExperimentAttributes shows the assigned one).
 
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from "react";
@@ -40,7 +41,7 @@ export type PaywallMoment = "wait" | "limit" | "result" | "export" | "return";
 export type PaywallOffer = {
   /** The offer's id for the funnel (data-shipsite-offer): short, no spaces, such as "studio-intro". */
   id: string;
-  /** The plan's tier id (data-product). */
+  /** The plan's tier id. Not rendered while sales are off. */
   tierId: string;
   /** The button's words with today's price: "Get Studio — $2 first month". */
   button: string;
@@ -154,7 +155,7 @@ function cardMarks(moment: PaywallMoment, offer: PaywallOffer, marks: Marks): Re
 }
 
 function ctaMarks(moment: PaywallMoment, offer: PaywallOffer, marks: Marks): Record<string, string> {
-  const out: Record<string, string> = { "data-shipsite-cta": "", "data-shipsite-moment": moment, "data-shipsite-offer": offer.id, "data-shipsite-checkout": "", "data-product": offer.tierId };
+  const out: Record<string, string> = { "data-shipsite-cta": "", "data-shipsite-moment": moment, "data-shipsite-offer": offer.id };
   if (marks.variant && TAG.test(marks.variant)) out["data-shipsite-variant"] = marks.variant;
   return out;
 }
