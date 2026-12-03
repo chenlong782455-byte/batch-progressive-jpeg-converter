@@ -1,34 +1,40 @@
 {
-  "title": "Batch Progressive JPEG Converter | Privacy",
-  "description": "See what stays in your browser and what is used for accounts, billing, and support.",
-  "h1": "Privacy",
-  "heroText": "Images you choose in the [batch conversion tool](/) stay in your browser. This is an independent site run by its owner.",
+  "title": "Privacy Policy — Batch Progressive JPEG Converter",
+  "description": "Privacy Policy for Batch Progressive JPEG Converter: data practices, commitments, and how to reach the operator.",
+  "h1": "Privacy Policy",
+  "heroText": "This page states the privacy policy for Batch Progressive JPEG Converter. Practices change only after this page is updated.",
   "ctas": [],
   "sections": [
     {
-      "id": "workspace-data",
-      "title": "Account and workspace data",
-      "body": "Sign-in identifies your account. Saved presets and delivery records are workspace data, separate from the image files the browser processes."
+      "id": "data-categories",
+      "title": "Data Categories",
+      "body": "This site does not actively collect personal data; browsing requires no account and no identifying information."
     },
     {
-      "id": "payment-and-support",
-      "title": "Payments and messages",
-      "body": "The payment provider handles payment details on its hosted checkout. Information you provide through the contact form is used to handle your request."
+      "id": "rights-contact",
+      "title": "Rights/Contact",
+      "body": "You may ask what data relates to you, request corrections, or request deletion. Use the contact options available on this site; the operator responds within a reasonable time."
     },
     {
-      "id": "privacy-requests",
-      "title": "Your privacy requests",
-      "body": "Use the [contact form](/contact/) to ask about access, correction, or deletion of your personal information."
+      "id": "cookies",
+      "title": "Cookies",
+      "body": "This site uses no non-essential cookies, so no consent banner is required. If analytics or advertising cookies are ever introduced, this policy will be updated first and consent collected as described. Usage is measured only after you explicitly opt in through this site's consent control; until then no measurement data is sent, and you can withdraw consent at any time."
+    },
+    {
+      "id": "non-affiliation",
+      "title": "Non-Affiliation",
+      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
+    },
+    {
+      "id": "your-files",
+      "title": "Your Files",
+      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as its length, format and whether it succeeded), never a file's content or name."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "Article",
-    "headline": "Privacy",
-    "url": "https://site.example/privacy/",
-    "publisher": {
-      "@type": "Organization",
-      "name": "Batch Progressive JPEG Converter"
-    }
+    "@type": "WebPage",
+    "name": "Privacy Policy",
+    "dateModified": "2026-12-03"
   }
 }
