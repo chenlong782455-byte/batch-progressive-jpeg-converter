@@ -1,5 +1,12 @@
-'use client';
-import {useEffect,useState} from 'react';
+"use client";
 import {uiStringsFor} from '@/lib/ui-strings';
-type Plan={tier_id:string;name:string;price_usd:number;billing_period:string;entitlements?:string[]};
-export default function CheckoutHandoff(){const t=uiStringsFor('en');const [plan,setPlan]=useState<Plan|null>(null);const [error,setError]=useState('');useEffect(()=>{const id=new URLSearchParams(location.search).get('plan')||'workspace';fetch('/api/pay/plan').then(r=>r.json()).then(d=>{const p=(d.plans||[]).find((x:Plan)=>x.tier_id===id);if(p)setPlan(p);else setError(t.planUnavailable)}).catch(()=>setError(t.planUnavailable))},[]);const id=plan?.tier_id||'workspace';return <section className="checkout-card" aria-busy={!plan&&!error}><span className="summary-label">{t.orderSummary}</span>{plan?<><h2>{plan.name}</h2><div className="checkout-price"><strong>${plan.price_usd}</strong><span>/{plan.billing_period==='year'?t.year:t.month}</span></div><p>{plan.billing_period==='year'?t.annualCharge:t.monthlyCharge}</p><ul>{plan.entitlements?.slice(0,3).map(x=><li key={x}>{x}</li>)}</ul></>:<h2>{error||t.loadingPlan}</h2>}<p className="coming">{t.comingSoon}</p><p className="plan-note">{t.stripeHandoff}</p></section>}
+
+export default function CheckoutHandoff(){
+  const t=uiStringsFor('en');
+  return (
+    <section className="checkout-card" aria-labelledby="checkout-title">
+      <h2 id="checkout-title">{t.comingSoon}</h2>
+      <p className="coming">{t.comingSoon}</p>
+    </section>
+  );
+}

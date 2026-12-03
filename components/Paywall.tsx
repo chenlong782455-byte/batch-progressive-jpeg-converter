@@ -195,10 +195,11 @@ function Title({ level, id, children }: { level: HeadingLevel; id: string; child
   return <Tag id={id} style={look.title}>{children}</Tag>;
 }
 
-function Checkout({ moment, offer, marks }: { moment: PaywallMoment; offer: PaywallOffer; marks: Marks }) {
+function Checkout({ offer }: { moment: PaywallMoment; offer: PaywallOffer; marks: Marks }) {
+  // Free-first launch: nothing to buy, so this is never a checkout control.
   return (
     <>
-      <a href={offer.href} {...ctaMarks(moment, offer, marks)} style={look.button}>{offer.button}</a>
+      <span role="text" style={look.button}>Coming soon</span>
       {offer.terms ? <p style={look.terms}>{offer.terms}</p> : null}
     </>
   );
