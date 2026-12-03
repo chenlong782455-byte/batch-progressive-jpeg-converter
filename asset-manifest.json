@@ -1,0 +1,13 @@
+{
+  "available": [
+    "/images/closing-return.png",
+    "/images/delivery-order.png",
+    "/images/edge-check.png",
+    "/images/frame-check.png",
+    "/images/vision-manifest.json",
+    "/images/entities/saved-presets.svg",
+    "/images/entities/delivery-records.svg",
+    "/images/entities/workspace-access.svg"
+  ],
+  "missing": []
+}

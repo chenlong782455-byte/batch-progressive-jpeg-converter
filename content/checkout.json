@@ -1,0 +1,38 @@
+{
+  "title": "Batch Progressive JPEG Converter | Checkout",
+  "description": "Continue to hosted checkout and confirm the result of your Workspace payment.",
+  "h1": "Checkout",
+  "heroText": "Complete your Workspace purchase on the payment provider’s checkout page. This is an independent site run by its owner.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "before-payment",
+      "title": "Before you pay",
+      "body": "Check the charge and renewal schedule on the hosted page. To choose a different billing period, return to [Workspace pricing](/pricing/)."
+    },
+    {
+      "id": "payment-result",
+      "title": "After checkout",
+      "body": "Wait for payment confirmation before starting another purchase.",
+      "items": [
+        {
+          "title": "Payment confirmed",
+          "body": "Open your [account](/account/) to view Workspace."
+        },
+        {
+          "title": "Payment pending",
+          "body": "Your payment has not been confirmed yet. Check your account before retrying."
+        },
+        {
+          "title": "Checkout interrupted",
+          "body": "If you left before paying, return to your selected plan to continue. If you see a charge but no confirmation, [contact support](/contact/)."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "url": "https://site.example/checkout/"
+  }
+}

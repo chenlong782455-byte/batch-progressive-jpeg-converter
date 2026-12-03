@@ -1,0 +1,143 @@
+{
+  "title": "Batch Progressive JPEG Converter | Workspace Pricing",
+  "description": "Compare free batch conversion with Workspace for recurring deliveries. See monthly and yearly billing.",
+  "h1": "Workspace Pricing",
+  "heroText": "Use Free for occasional jobs. Choose Workspace if you prepare batches for the same site or client and want to keep settings and delivery details together.",
+  "ctas": [
+    {
+      "label": "Convert a free batch",
+      "href": "/",
+      "primary": false
+    },
+    {
+      "label": "Choose monthly Workspace",
+      "href": "/checkout/",
+      "primary": true,
+      "action": "checkout",
+      "product": "workspace",
+      "provider": "stripe"
+    },
+    {
+      "label": "Choose yearly Workspace",
+      "href": "/checkout/",
+      "primary": true,
+      "action": "checkout",
+      "product": "workspace-yearly",
+      "provider": "stripe"
+    }
+  ],
+  "sections": [
+    {
+      "id": "plans",
+      "title": "Plans",
+      "body": "This is an independent site run by its owner.",
+      "items": [
+        {
+          "title": "Free",
+          "body": "$0. Convert batches in your browser, verify the output, and download files individually or together."
+        },
+        {
+          "title": "Workspace",
+          "body": "$4 a month. Saved presets: 10. New delivery records per month: 100. Retained delivery records: 100. Seats: 1."
+        },
+        {
+          "title": "Workspace",
+          "body": "$3.25 a month equivalent, billed $39 a year. Save about 19% compared with twelve monthly payments. Same Workspace features and limits with yearly billing."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "Plan comparison",
+      "body": "Both plans use the same conversion and verification process.",
+      "table": {
+        "caption": "What Workspace adds",
+        "columns": [
+          "Feature",
+          "Free",
+          "Workspace"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Saved presets",
+              "Not included",
+              "Reuse conversion settings"
+            ],
+            "recordKey": "saved-presets",
+            "observedAt": "2026-12-03T12:02:35.052Z"
+          },
+          {
+            "cells": [
+              "Delivery records",
+              "Not included",
+              "Keep batch delivery details"
+            ],
+            "recordKey": "delivery-records",
+            "observedAt": "2026-12-03T12:02:35.052Z"
+          },
+          {
+            "cells": [
+              "Workspace access",
+              "Not included",
+              "Individual account"
+            ],
+            "recordKey": "workspace-access",
+            "observedAt": "2026-12-03T12:02:35.052Z"
+          }
+        ],
+        "lastCheckedAt": "2026-12-03T12:02:35.052Z"
+      }
+    },
+    {
+      "id": "checkout-trust",
+      "title": "Payment",
+      "body": "Secure hosted checkout."
+    }
+  ],
+  "faq": [
+    {
+      "question": "When am I charged?",
+      "answer": "The first payment is due at checkout. The plan renews on the billing schedule you select."
+    },
+    {
+      "question": "How do I stop renewal?",
+      "answer": "You can cancel at any time through [account billing](/account/)."
+    },
+    {
+      "question": "How do I request a refund?",
+      "answer": "Follow the refund request instructions in the [subscription terms](/terms/)."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "url": "https://site.example/pricing/",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "When am I charged?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The first payment is due at checkout. The plan renews on the billing schedule you select."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I stop renewal?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "You can cancel at any time through account billing."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I request a refund?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Follow the refund request instructions in the subscription terms."
+        }
+      }
+    ]
+  }
+}

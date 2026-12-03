@@ -1,0 +1,34 @@
+{
+  "title": "Batch Progressive JPEG Converter | Terms",
+  "description": "Read the terms for using the browser tool and managing a Workspace subscription.",
+  "h1": "Terms",
+  "heroText": "Use the [batch conversion tool](/) only with files you have permission to re-encode. This is an independent site run by its owner.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "output-review",
+      "title": "Check before publishing",
+      "body": "Keep originals separately and review the resulting files before replacing published images or delivering them to a client."
+    },
+    {
+      "id": "subscription-terms",
+      "title": "Workspace subscriptions",
+      "body": "Subscriptions renew on the billing schedule you choose unless canceled. Manage renewal in your [account](/account/)."
+    },
+    {
+      "id": "refund-requests",
+      "title": "Refund requests",
+      "body": "For a charge you want reviewed, write through the [contact form](/contact/) with the receipt reference. Nothing in these terms limits any refund rights that apply by law."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Terms",
+    "url": "https://site.example/terms/",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Batch Progressive JPEG Converter"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "Batch Progressive JPEG Converter",
+  "short_name": "Batch Progressive JPEG C",
+  "description": "Check JPEG scan modes, convert photos to progressive or baseline JPEG, and download verified files individually or as a ZIP. Images stay on your device.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#ebc84b",
+  "theme_color": "#ebc84b",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}

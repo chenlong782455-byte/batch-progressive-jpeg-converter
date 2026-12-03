@@ -1,0 +1,34 @@
+{
+  "title": "Batch Progressive JPEG Converter | Privacy",
+  "description": "See what stays in your browser and what is used for accounts, billing, and support.",
+  "h1": "Privacy",
+  "heroText": "Images you choose in the [batch conversion tool](/) stay in your browser. This is an independent site run by its owner.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "workspace-data",
+      "title": "Account and workspace data",
+      "body": "Sign-in identifies your account. Saved presets and delivery records are workspace data, separate from the image files the browser processes."
+    },
+    {
+      "id": "payment-and-support",
+      "title": "Payments and messages",
+      "body": "The payment provider handles payment details on its hosted checkout. Information you provide through the contact form is used to handle your request."
+    },
+    {
+      "id": "privacy-requests",
+      "title": "Your privacy requests",
+      "body": "Use the [contact form](/contact/) to ask about access, correction, or deletion of your personal information."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Privacy",
+    "url": "https://site.example/privacy/",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Batch Progressive JPEG Converter"
+    }
+  }
+}

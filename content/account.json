@@ -1,0 +1,24 @@
+{
+  "title": "Batch Progressive JPEG Converter | Account",
+  "description": "View Workspace presets and delivery records, and manage subscription billing.",
+  "h1": "Account",
+  "heroText": "Sign in to see the Workspace linked to your account. This is an independent site run by its owner.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "workspace",
+      "title": "Presets and delivery records",
+      "body": "Review saved conversion settings before preparing another batch, or check the record for a past delivery. Start a new batch in the [browser conversion tool](/)."
+    },
+    {
+      "id": "billing",
+      "title": "Manage billing",
+      "body": "Review your subscription and manage renewal from this page. If you do not have a subscription, see [Workspace pricing](/pricing/)."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "url": "https://site.example/account/"
+  }
+}

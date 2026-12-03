@@ -1,0 +1,53 @@
+{
+  "title": "Batch Progressive JPEG Converter | Contact",
+  "description": "Report a conversion problem, ask about billing or accessibility, or make a privacy request.",
+  "h1": "Contact",
+  "heroText": "Use the form on this page to reach the owner. This is an independent site run by its owner.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "conversion-issues",
+      "title": "Report a conversion issue",
+      "body": "Include your browser, source format, pixel dimensions, and the result you expected. For a baseline JPEG or ZIP download issue, include the exact status shown in the [batch conversion tool](/).",
+      "items": [
+        {
+          "title": "Conversion and publishing details",
+          "body": "Describe the quality setting or whether the source had a transparent background, if relevant. If the image exceeds your publishing platform’s maximum width, include that limit. Do not send the original image."
+        },
+        {
+          "title": "Outside this tool",
+          "body": "Support cannot repair damaged source files or troubleshoot your site's publishing software."
+        }
+      ]
+    },
+    {
+      "id": "other-requests",
+      "title": "Other requests",
+      "body": "Leave a reply address and include only the information needed to handle your request.",
+      "items": [
+        {
+          "title": "Accessibility",
+          "body": "Name the page, the step you could not finish, and any assistive technology you used."
+        },
+        {
+          "title": "Billing",
+          "body": "Include the receipt reference or billing date. Do not share card numbers or passwords."
+        },
+        {
+          "title": "Privacy and rights",
+          "body": "Describe what you want corrected, removed, or reviewed. See the [privacy notice](/privacy/) for what information the site handles."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Contact",
+    "url": "https://site.example/contact/",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Batch Progressive JPEG Converter"
+    }
+  }
+}

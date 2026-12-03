@@ -1,0 +1,44 @@
+{
+  "title": "Batch Progressive JPEG Converter | About",
+  "description": "Who runs the site, how it prepares JPEGs for web publishing, and how to get help with a batch.",
+  "h1": "About Batch Progressive JPEG Converter",
+  "heroText": "A publishing tool for site owners and web producers who need to hand off photos in a specific JPEG scan mode.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "method",
+      "title": "How conversion works",
+      "body": "Your browser reads JPEG, PNG, and WebP files, encodes them in the requested JPEG scan mode, and checks the result before offering individual files or a ZIP.",
+      "items": [
+        {
+          "title": "Browser limits",
+          "body": "A file the browser cannot decode cannot be converted. [Read the privacy policy](/privacy/) for the distinction between image processing and other site activity."
+        }
+      ]
+    },
+    {
+      "id": "scope",
+      "title": "What we leave out",
+      "body": "The site does not publish photos to your website or manage a media library."
+    },
+    {
+      "id": "ownership",
+      "title": "Who runs the site",
+      "body": "This is an independent site run by its owner. Use the [contact form](/contact/) for a batch issue; include the file type and the result you expected, without attaching the original image."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "About Batch Progressive JPEG Converter",
+    "url": "https://site.example/about/",
+    "author": {
+      "@type": "Organization",
+      "name": "Batch Progressive JPEG Converter"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Batch Progressive JPEG Converter"
+    }
+  }
+}

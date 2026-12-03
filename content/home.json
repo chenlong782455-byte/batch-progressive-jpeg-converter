@@ -1,0 +1,171 @@
+{
+  "title": "Batch Progressive JPEG Converter | Free Browser Tool",
+  "description": "Batch Progressive JPEG Converter: check scan modes, convert to progressive or baseline JPEG, and download verified files free. No image uploads.",
+  "h1": "Batch Progressive JPEG Converter",
+  "heroText": "Check JPEG, PNG, and WebP files in one batch and deliver JPEGs in the scan mode you need. Conversion and downloads are free without an account. Local processing keeps your images in your browser.",
+  "ctas": [
+    {
+      "label": "Understand scan modes",
+      "href": "/#scan-modes",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "scan-modes",
+      "title": "Choose a scan mode",
+      "body": "A progressive JPEG can show a rough view of the entire photo before fine detail arrives. A baseline JPEG is drawn in order as its image data arrives. Choose for the place the files will be used.",
+      "items": [
+        {
+          "title": "For a storefront refresh",
+          "body": "Use progressive output when you want visitors on a slow connection to see the shape of a large product photo while details fill in. The effect is easiest to notice on large images that are still loading."
+        },
+        {
+          "title": "For an older receiver",
+          "body": "Use baseline output when an older device or a delivery specification requires it. If you're unsure about a particular receiver, test one representative image there before preparing the full batch."
+        }
+      ]
+    },
+    {
+      "id": "verification",
+      "title": "Check before handing off",
+      "body": "The filename extension does not tell you how a file was encoded. The converter reads the JPEG’s start of frame marker, which identifies its encoding process, and checks the newly encoded file separately.",
+      "items": [
+        {
+          "title": "Read the marker",
+          "body": "SOF0 identifies baseline DCT and SOF2 identifies progressive DCT, as shown in Table B.1 of the [ITU JPEG standard](https://www.itu.int/rec/T-REC-T.81/en) (December 3, 2026)."
+        },
+        {
+          "title": "Inspect before deciding",
+          "body": "If a client has already supplied a JPEG that meets your delivery requirement, keep the original. Finding out which mode it uses does not require generating another copy."
+        }
+      ]
+    },
+    {
+      "id": "quality",
+      "title": "Prepare the image",
+      "body": "Quality and background color affect what the image looks like, independently of how it loads. Test the settings on a representative source before using them on a whole product range.",
+      "items": [
+        {
+          "title": "Keep edges clean",
+          "body": "JPEG has no transparency. A transparent background is flattened to the color you choose; for a cutout product photo, match that color to the page behind it and inspect the edges at full size."
+        },
+        {
+          "title": "Look at the hardest details",
+          "body": "Check fabric weave, lettering, and soft gradients when choosing a quality setting. Lower quality can make blocks or halos easier to see there, even when a thumbnail looks fine."
+        },
+        {
+          "title": "Keep a master",
+          "body": "This tool re-encodes pixels, so the new JPEG is a lossy copy. Use the original when making a second version rather than feeding the first export back in."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Batch limits and recovery",
+      "body": "Your browser and device determine how much a batch can handle. A small file on disk can still take substantial memory when it opens into a large picture.",
+      "items": [
+        {
+          "title": "Split demanding batches",
+          "body": "If your phone struggles with a folder of full-resolution photos, try fewer at a time. Let the current batch finish before adding the next; you can work from the same source folder."
+        },
+        {
+          "title": "Keep the successful results",
+          "body": "A failed file does not stop the rest of the batch. If one image cannot be read, open the original in its source app and export a fresh copy before trying that image again."
+        }
+      ]
+    },
+    {
+      "id": "delivery",
+      "title": "Hand off the batch",
+      "body": "Download individual results when replacing a few assets, or use a ZIP download for a single handoff. Keep exported images separate from originals so the wrong version does not go into the publishing folder.",
+      "items": [
+        {
+          "title": "Label the handoff",
+          "body": "If a colleague is publishing the batch, include the target page or product range in your handoff so they know which assets the files replace."
+        },
+        {
+          "title": "Reuse delivery settings",
+          "body": "If this is a recurring job, [see Workspace pricing](/pricing/) for reusable settings and delivery records."
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "title": "Ready to convert?",
+      "body": "Start with the photos for your next update."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Will a progressive file always be smaller?",
+      "answer": "No. Scan mode alone does not guarantee a smaller download. If your publisher sets a file-size cap, check the actual bytes of the exported image against that cap before submitting it."
+    },
+    {
+      "question": "Is an interlaced PNG a progressive JPEG?",
+      "answer": "No. Interlaced PNG is a separate format that can also reveal an image in passes. If your destination requires PNG, keep a PNG copy; this tool exports JPEG only."
+    },
+    {
+      "question": "Which file should I check after publishing?",
+      "answer": "Check the actual image served by the page, not the copy on your computer. A publishing system can generate its own versions for different screen sizes, so the served file may differ from the one you uploaded."
+    },
+    {
+      "question": "Can I report an unexpected result without sending my photo?",
+      "answer": "Yes. Use the [contact form](/contact/) and describe your source format, the mode you expected, and what you saw. Include the browser and device you used. Leave the original photo out of your message."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Batch Progressive JPEG Converter",
+        "url": "https://site.example/",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Web browser",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Will a progressive file always be smaller?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Scan mode alone does not guarantee a smaller download. If your publisher sets a file-size cap, check the actual bytes of the exported image against that cap before submitting it."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is an interlaced PNG a progressive JPEG?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Interlaced PNG is a separate format that can also reveal an image in passes. If your destination requires PNG, keep a PNG copy; this tool exports JPEG only."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which file should I check after publishing?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Check the actual image served by the page, not the copy on your computer. A publishing system can generate its own versions for different screen sizes, so the served file may differ from the one you uploaded."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I report an unexpected result without sending my photo?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Use the contact form and describe your source format, the mode you expected, and what you saw. Include the browser and device you used. Leave the original photo out of your message."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

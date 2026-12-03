@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-03T17:21:20.014Z",
+  "assets": {
+    "/images/closing-return.png": {
+      "path": "/images/closing-return.png",
+      "width": 1184,
+      "height": 864,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#4b3926",
+        "#3a2919",
+        "#523a24",
+        "#68523c",
+        "#2a2114"
+      ],
+      "contentDescription": "A hand in a plaid sleeve slides a stack of printed photographs into an open yellow folder on a wooden desk, with more photos nearby.",
+      "subjectTags": [
+        "hand",
+        "photographs",
+        "yellow folder",
+        "wooden desk",
+        "photo prints"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 85,
+      "suitableRoles": [
+        "section-media",
+        "gallery-media",
+        "atmospheric-background"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-03T17:21:20.014Z",
+      "sourceEtag": "72065058ac104c457f77d0e51985582c"
+    },
+    "/images/delivery-order.png": {
+      "path": "/images/delivery-order.png",
+      "width": 1184,
+      "height": 864,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#151a17",
+        "#665546",
+        "#574939",
+        "#999492",
+        "#b2aca4"
+      ],
+      "contentDescription": "A person in a white shirt holds three printed bowl photos above matching ceramic bowls on a wooden table in a pottery shop.",
+      "subjectTags": [
+        "shopkeeper",
+        "ceramic bowls",
+        "product photos",
+        "wooden table",
+        "pottery shop"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 88,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-03T17:21:20.014Z",
+      "sourceEtag": "708ea3d293dea4af31cd723542613612"
+    },
+    "/images/edge-check.png": {
+      "path": "/images/edge-check.png",
+      "width": 1184,
+      "height": 864,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#9c9792",
+        "#a89d96",
+        "#aba7a3",
+        "#bab6b4",
+        "#837e77"
+      ],
+      "contentDescription": "A hand holds a blank white card just above the open neck of a clear patterned glass bottle on a wooden table.",
+      "subjectTags": [
+        "hand",
+        "white card",
+        "glass bottle",
+        "tabletop",
+        "photography setup"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 84,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-03T17:21:20.014Z",
+      "sourceEtag": "b28002825db0d5d01011d36e41ab2bdc"
+    },
+    "/images/frame-check.png": {
+      "path": "/images/frame-check.png",
+      "width": 1184,
+      "height": 864,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#492a16",
+        "#261708",
+        "#6b5539",
+        "#6b5641",
+        "#e5d8c5"
+      ],
+      "contentDescription": "A hand holds a small gray card against the glass of a light wood photo frame on a table, with a chair and plant in warm background light.",
+      "subjectTags": [
+        "hand",
+        "photo frame",
+        "memory card",
+        "living room",
+        "warm light"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 86,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media",
+        "gallery-media",
+        "atmospheric-background"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-03T17:21:20.014Z",
+      "sourceEtag": "bce034d3d8d0513910112334c0e1e168"
+    }
+  },
+  "vision": {
+    "lastVlmSuccessAt": "2026-12-03T17:21:20.014Z"
+  }
+}
