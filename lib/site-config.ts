@@ -189,7 +189,7 @@ export type SiteConfig = {
     /** WORKER_REQUIRED sites run the generated backend Worker and exchange the
      *  platform session against their own /api/auth/session; absent/STATIC_ONLY
      *  sites keep every runtime action (login, checkout) on the platform. */
-    backendMode?: "STATIC_ONLY" | "WORKER_REQUIRED";
+    backendMode?: "STATIC_ONLY" | "WORKER_REQUIRED"; // sign-in and checkout stay closed while the site launches free first
   };
   fontLinks?: string[];
   ogImage?: string | null;

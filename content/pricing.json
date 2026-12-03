@@ -7,23 +7,7 @@
     {
       "label": "Convert a free batch",
       "href": "/",
-      "primary": false
-    },
-    {
-      "label": "Choose monthly Workspace",
-      "href": "/checkout/",
-      "primary": true,
-      "action": "checkout",
-      "product": "workspace",
-      "provider": "stripe"
-    },
-    {
-      "label": "Choose yearly Workspace",
-      "href": "/checkout/",
-      "primary": true,
-      "action": "checkout",
-      "product": "workspace-yearly",
-      "provider": "stripe"
+      "primary": true
     }
   ],
   "sections": [
@@ -92,17 +76,17 @@
     {
       "id": "checkout-trust",
       "title": "Payment",
-      "body": "Secure hosted checkout."
+      "body": "Checkout is not available yet. Paid plans stay listed as Coming soon, with nothing to buy today."
     }
   ],
   "faq": [
     {
       "question": "When am I charged?",
-      "answer": "The first payment is due at checkout. The plan renews on the billing schedule you select."
+      "answer": "Nothing is charged today. Checkout is not available yet, so a paid plan stays Coming soon."
     },
     {
       "question": "How do I stop renewal?",
-      "answer": "You can cancel at any time through [account billing](/account/)."
+      "answer": "There is no account and nothing to cancel today. When paid plans open, cancellation will be available from the pricing page."
     },
     {
       "question": "How do I request a refund?",
@@ -119,7 +103,7 @@
         "name": "When am I charged?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "The first payment is due at checkout. The plan renews on the billing schedule you select."
+          "text": "Nothing is charged today. Checkout is not available yet, so a paid plan stays Coming soon."
         }
       },
       {
@@ -127,7 +111,7 @@
         "name": "How do I stop renewal?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "You can cancel at any time through account billing."
+          "text": "There is no account and nothing to cancel today. When paid plans open, cancellation will be available from the pricing page."
         }
       },
       {
