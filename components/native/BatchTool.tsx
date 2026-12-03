@@ -1,12 +1,137 @@
 'use client';
-import {useState,useRef,useEffect} from 'react';
-import type {uiStringsFor} from '@/lib/ui-strings';
-type Words=ReturnType<typeof uiStringsFor>;
-type Item={id:number;file:File;name:string;preview:string;previewFailed?:boolean;stage:keyof Words;src?:string;blob?:Blob;url?:string;error?:boolean;marker?:string;width?:number;height?:number;path?:keyof Words};
-function filename(f:File,used:Set<string>){const stem=f.name.replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|\x00-\x1f\x7f]/g,'_').replace(/^\.+|[. ]+$/g,'').trim()||'image';let name=stem+'.jpg',n=1;while(used.has(name.toLowerCase()))name=`${stem} (${++n}).jpg`;used.add(name.toLowerCase());return name}
-export default function BatchTool({t}:{t:Words}){const [items,set]=useState<Item[]>([]),[mode,M]=useState('progressive'),[quality,Q]=useState('85'),[recode,R]=useState(false),[width,W]=useState(''),[bg,B]=useState('white'),[busy,S]=useState(false),[drag,D]=useState(false),[hint,H]=useState(''),[zipping,Z]=useState(false);
-const input=useRef<HTMLInputElement>(null),seq=useRef(0),epoch=useRef(0),cancel=useRef<(()=>void)|null>(null),urls=useRef(new Set<string>());const url=(b:Blob)=>{let u=URL.createObjectURL(b);urls.current.add(u);return u};function release(u?:string){if(u){URL.revokeObjectURL(u);urls.current.delete(u)}}useEffect(()=>()=>{epoch.current++;cancel.current?.();urls.current.forEach(u=>URL.revokeObjectURL(u))},[]);
-function add(files:File[]){if(busy||!files.length)return;H('');const add=files.map(file=>({file,id:++seq.current,preview:url(file)}));set(old=>{const used=new Set(old.map(x=>x.name.toLowerCase()));return [...old,...add.map(x=>({...x,name:filename(x.file,used),stage:'queued' as const}))]})}useEffect(()=>{function paste(e:ClipboardEvent){if(e.clipboardData?.files.length&&!busy){e.preventDefault();add(Array.from(e.clipboardData.files))}}window.addEventListener('paste',paste);return()=>window.removeEventListener('paste',paste)},[busy]);
-const update=(id:number,p:Partial<Item>)=>set(old=>old.map(x=>x.id===id?{...x,...p}:x));function reset(){items.forEach(x=>release(x.url));set(old=>old.map(x=>({...x,stage:'queued',error:false,blob:undefined,url:undefined,marker:undefined})));H('')}
-async function run(){if(busy){epoch.current++;cancel.current?.();S(false);set(old=>old.map(x=>x.blob||x.error?x:{...x,stage:'queued'}));return}if(!items.length){H(t.selectHint);document.getElementById('pick-image')?.focus();return}if(!Number.isInteger(+quality)||+quality<1||+quality>100){H(t.qualityError);return}if(width&&(!Number.isInteger(+width)||+width<1)){H(t.fixWidth);return}let version=++epoch.current;S(true);reset();for(const x of items){if(epoch.current!==version)return;update(x.id,{stage:'inspect'});await new Promise<void>(resolve=>{const w=new Worker('/codec/process.js');function stop(){w.terminate();cancel.current=null;resolve()}cancel.current=stop;w.onerror=()=>{update(x.id,{stage:'damaged',error:true});stop()};w.onmessage=({data:d})=>{if(epoch.current!==version)return stop();if(d.stage)update(x.id,{stage:d.stage,...(d.info?{src:d.info}:{})});else if(d.error){update(x.id,{stage:d.error,error:true});stop()}else if(d.done){update(x.id,{stage:'ok',path:d.path,blob:d.blob,url:url(d.blob),...d.result});stop()}};w.postMessage({file:x.file,mode,quality,resize:+width,background:bg,recode})})}if(epoch.current===version)S(false)}
-const ready=items.filter(x=>x.blob),failed=items.filter(x=>x.error).length;async function zip(){Z(true);try{const {zipSync}=await import('fflate');let files:Record<string,Uint8Array>=Object.create(null);for(const x of ready)files[x.name]=new Uint8Array(await x.blob!.arrayBuffer());let u=url(new Blob([new Uint8Array(zipSync(files,{level:0}))],{type:'application/zip'}));let a=document.createElement('a');a.href=u;a.download=`${mode}-${ready.length}${ready.length<items.length?'-partial':''}.zip`;a.click();setTimeout(()=>release(u),60000)}finally{Z(false)}}return <section id="tool" className="stage" data-tool-id="batch-jpeg" data-tool="batch-jpeg" data-capability="batch-jpeg" data-operation="convert"><div className={'drop'+(drag?' drag-over':'')} onDragOver={e=>{e.preventDefault();D(true)}} onDragLeave={()=>D(false)} onDrop={e=>{e.preventDefault();D(false);add(Array.from(e.dataTransfer.files))}}><svg aria-hidden="true" width="38" height="38" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2"><path d="M16 21V5m-7 7 7-7 7 7M5 21v6h22v-6"/></svg><strong>{t.drop}</strong><button type="button" className="choose" disabled={busy} id="pick-image" onClick={()=>input.current?.click()}>{t.choose}</button><input hidden type="file" aria-label={t.choose} id="images" data-tool-input="images" multiple accept="image/jpeg,image/png,image/webp" ref={input} onChange={e=>{add(Array.from(e.target.files||[]));e.target.value=''}}/>{hint===t.selectHint&&<p role="status">{hint}</p>}</div><div className="side"><label htmlFor="mode">{t.mode}</label><select id="mode" data-tool-input="mode" disabled={busy} value={mode} onChange={e=>{M(e.target.value);reset()}}><option value="progressive">{t.progressive}</option><option value="baseline">{t.baseline}</option></select><details><summary>{t.more}</summary><label htmlFor="quality">{t.quality}</label><input id="quality" type="number" data-tool-input="quality" min="1" max="100" disabled={busy} value={quality} onChange={e=>{Q(e.target.value);R(true);reset()}}/><label htmlFor="resize">{t.width}</label><input type="number" min="1" id="resize" data-tool-input="resize" value={width} disabled={busy} placeholder={t.original} onChange={e=>{W(e.target.value);reset()}}/><label htmlFor="background">{t.background}</label><select id="background" data-tool-input="background" value={bg} disabled={busy} onChange={e=>{B(e.target.value);reset()}}><option value="white">{t.white}</option><option value="black">{t.black}</option></select><small>{t.settingsHint}</small></details>{hint&&hint!==t.selectHint&&<p role="alert">{hint}</p>}<button className="go" data-tool-primary aria-disabled={!items.length} onClick={run}>{busy?t.stop:items.length?t.start:t.missing}</button></div><div className="queue" data-tool-output data-state={busy?'working':ready.length?'success':failed?'error':items.length?'ready':'empty'}>{items.length>0&&<><div className="queuehead"><strong role="status">{busy?t.working+': ':''}{ready.length||failed||busy?`${ready.length} ${t.ok}, ${failed} ${t.failed}`:`${items.length} ${t.files}`}</strong><button className="quiet" disabled={busy} onClick={()=>{items.forEach(x=>{release(x.url);release(x.preview)});set([]);H('')}}>{t.clear}</button></div>{busy&&<progress aria-label={t.working} value={ready.length+failed} max={items.length}/>}<ul className="files">{items.map(x=><li key={x.id} data-verified-file={x.blob?'':undefined} data-file-error={x.error?'':undefined}><div className="thumb">{x.previewFailed?<span>{t.preview}</span>:!x.error&&<img src={x.preview} alt="" onError={()=>set(old=>old.map(item=>item.id===x.id?{...item,previewFailed:true}:item))}/>}</div><div className="fileinfo"><strong>{x.file.name}</strong><span>{x.src&&`${t.source}: ${x.src}. `}{t[x.stage]}{x.blob&&` — ${x.marker}, ${x.width} × ${x.height}. ${t[x.path!]}, ${x.blob.size>=x.file.size?'+':''}${(x.blob.size-x.file.size).toLocaleString()} ${t.bytes}.`}</span></div>{x.url&&<a data-file-download download={x.name} href={x.url}>{t.download}</a>}<button className="quiet" disabled={busy} aria-label={`${t.remove} ${x.file.name}`} onClick={()=>{release(x.url);release(x.preview);set(old=>old.filter(y=>y.id!==x.id))}}>{t.remove}</button></li>)}</ul>{ready.length>0&&<button className="zip" data-zip disabled={zipping} onClick={zip}>{ready.length===items.length?t.zip:t.partial} ({ready.length})</button>}</>}</div></section>}
+import {useEffect,useMemo,useRef,useState} from 'react';
+import type {UiStrings} from '@/lib/ui-strings';
+
+type Words = UiStrings;
+type Item = {id:string;file:File;name:string;status:'queued'|'ok'|'failed';stage:keyof Words;preview:string;previewFailed?:boolean;src?:string;path?:keyof Words;width?:number;height?:number;delta?:number;blob?:Blob;url?:string;error?:boolean;marker?:string};
+type WorkerOut = {stage?:keyof Words;info?:string;error?:keyof Words;done?:boolean;path?:keyof Words;blob?:Blob;result?:{marker?:string;width?:number;height?:number;delta?:number}};
+
+function filename(file:File, used:Set<string>) {
+  const stem = file.name.replace(/\.[^.]+$/, '').replace(/[^\p{L}\p{N}._ -]/gu, '').trim() || 'image';
+  let name = `${stem}.jpg`, n = 2;
+  while (used.has(name)) name = `${stem}-${n++}.jpg`;
+  used.add(name);
+  return name;
+}
+function url(blob:Blob) { return URL.createObjectURL(blob); }
+
+export function BatchTool({t}:{t:Words}) {
+  const [items,setItems] = useState<Item[]>([]);
+  const [mode,setMode] = useState('progressive');
+  const [quality,setQuality] = useState('85');
+  const [width,setWidth] = useState('');
+  const [background,setBackground] = useState('#ffffff');
+  const [more,setMore] = useState(false);
+  const [busy,setBusy] = useState(false);
+  const [state,setState] = useState('idle');
+  const inputRef = useRef<HTMLInputElement>(null);
+  const epoch = useRef(0);
+  const worker = useRef<Worker|null>(null);
+  const ready = items.filter(x => x.blob);
+  const failed = items.filter(x => x.error);
+  const qualityBad = quality !== '' && (Number(quality) < 1 || Number(quality) > 100 || Number.isNaN(Number(quality)));
+  const widthBad = width !== '' && (!/^\d+$/.test(width) || Number(width) < 1);
+  const canStart = items.length > 0 && !qualityBad && !widthBad && !busy;
+
+  function syncInput(next:Item[]) {
+    const input = inputRef.current;
+    if (!input) return;
+    const transfer = new DataTransfer();
+    next.forEach(item => transfer.items.add(item.file));
+    input.files = transfer.files;
+  }
+  function add(list:File[]) {
+    const accepted = list.filter(file => /image\/(jpeg|png|webp)/.test(file.type) || /\.(jpe?g|png|webp)$/i.test(file.name));
+    if (!accepted.length) return;
+    setItems(prev => {
+      const used = new Set(prev.map(item => item.name));
+      const next = [...prev, ...accepted.map(file => ({id:crypto.randomUUID(), file, name:filename(file, used), status:'queued' as const, stage:'queued' as const, preview:URL.createObjectURL(file)}))];
+      queueMicrotask(() => syncInput(next));
+      return next;
+    });
+  }
+  function remove(id:string) {
+    setItems(prev => {
+      const next = prev.filter(item => item.id !== id);
+      queueMicrotask(() => syncInput(next));
+      return next;
+    });
+  }
+  function clear() {
+    epoch.current += 1;
+    worker.current?.terminate();
+    setBusy(false);
+    setState('idle');
+    setItems([]);
+    queueMicrotask(() => syncInput([]));
+  }
+  function update(id:string, patch:Partial<Item>) {
+    setItems(prev => prev.map(item => item.id === id ? {...item, ...patch} : item));
+  }
+
+  async function start() {
+    if (!canStart) return;
+    const version = ++epoch.current;
+    setBusy(true);
+    setState('working');
+    const q = Number(quality) || 85;
+    const max = width ? Number(width) : 0;
+    for (const item of items) {
+      if (epoch.current !== version) return;
+      update(item.id, {stage:'inspect', status:'queued', error:false, blob:undefined, marker:undefined});
+      const bytes = await item.file.arrayBuffer();
+      if (epoch.current !== version) return;
+      await new Promise<void>(resolve => {
+        const w = new Worker('/codec/process.js');
+        worker.current = w;
+        const stop = () => { w.terminate(); resolve(); };
+        w.onmessage = ({data}:{data:WorkerOut}) => {
+          if (epoch.current !== version) return stop();
+          if (data.stage) update(item.id, {stage:data.stage, ...(data.info ? {src:data.info, marker:data.info} : {})});
+          else if (data.error) { update(item.id, {stage:data.error, status:'failed', error:true}); stop(); }
+          else if (data.done) {
+            const marker = data.result?.marker || '';
+            update(item.id, {stage:'ok', status:'ok', path:data.path, blob:data.blob, url:data.blob ? url(data.blob) : undefined, marker, ...data.result});
+            stop();
+          }
+        };
+        w.onerror = () => { update(item.id, {stage:'damaged', status:'failed', error:true}); stop(); };
+        w.postMessage({bytes, name:item.file.name, type:item.file.type, mode, quality:q, width:max, background}, [bytes]);
+      });
+    }
+    if (epoch.current === version) { setBusy(false); setState('success'); }
+  }
+
+  useEffect(() => () => { epoch.current += 1; worker.current?.terminate(); }, []);
+  const summary = useMemo(() => `${ready.length} ${t.ok}, ${failed.length} ${t.failed}`, [ready.length, failed.length, t]);
+
+  return <section id="tool" className="tool" data-capability="batch-jpeg" data-operation="convert" data-state={state}>
+    <div className="drop" onDragOver={e => { e.preventDefault(); e.currentTarget.classList.add('over'); }} onDragLeave={e => e.currentTarget.classList.remove('over')} onDrop={e => { e.preventDefault(); e.currentTarget.classList.remove('over'); add([...e.dataTransfer.files]); }}>
+      <p>{t.drop}</p>
+      <label className="choose">{t.choose}<input ref={inputRef} type="file" aria-label={t.choose} id="images" data-tool-input="images" multiple accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" onChange={e => add([...(e.target.files || [])])} /></label>
+    </div>
+    <div className="settings">
+      <label>{t.mode}<select data-tool-input="mode" value={mode} onChange={e => setMode(e.target.value)}><option value="progressive">{t.progressive}</option><option value="baseline">{t.baseline}</option></select></label>
+      <button type="button" className="quiet" aria-expanded={more} onClick={() => setMore(v => !v)}>{t.more}</button>
+      {more && <div className="more">
+        <label>{t.quality}<input data-tool-input="quality" inputMode="numeric" value={quality} onChange={e => setQuality(e.target.value)} />{qualityBad && <span role="alert">{t.qualityError}</span>}</label>
+        <label>{t.width}<input data-tool-input="width" inputMode="numeric" value={width} placeholder={t.original} onChange={e => setWidth(e.target.value)} />{widthBad && <span role="alert">{t.fixWidth}</span>}</label>
+        <label>{t.background}<select data-tool-input="background" value={background} onChange={e => setBackground(e.target.value)}><option value="#ffffff">{t.white}</option><option value="#000000">{t.black}</option><option value="white">white</option><option value="black">black</option></select></label>
+        <p>{t.settingsHint}</p>
+      </div>}
+    </div>
+    <button type="button" className="primary-button" data-tool-primary aria-disabled={canStart ? undefined : 'true'} onClick={() => { if (canStart) void start(); else inputRef.current?.focus(); }}>{busy ? t.working : canStart ? t.start : t.missing}</button>
+    {busy && <button type="button" onClick={clear}>{t.stop}</button>}
+    {busy && <p role="progressbar" aria-valuemin={0} aria-valuemax={items.length} aria-valuenow={ready.length + failed.length}>{t.working}: {ready.length + failed.length}/{items.length}</p>}
+    <div data-tool-output data-state={state}>
+      {items.length > 0 && <p data-tool-status>{state === 'success' ? summary : `${items.length} ${t.files}`}</p>}
+      {items.length > 0 && <ul>{items.map(item => <li key={item.id} data-verified-file={item.blob ? '' : undefined} data-file-error={item.error ? '' : undefined}>
+        <span className="name">{item.name}</span>
+        <span>{item.marker || t[item.stage]}</span>
+        {item.blob && <a href={item.url} download={item.name}>{t.download}</a>}
+        <button type="button" onClick={() => remove(item.id)}>{t.remove}</button>
+      </li>)}</ul>}
+      {ready.length > 0 && <button type="button" onClick={clear}>{t.clear}</button>}
+    </div>
+  </section>;
+}

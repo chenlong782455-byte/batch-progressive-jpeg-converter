@@ -1,6 +1,8 @@
 // The words the site's own code writes. Approved page copy stays in content/*.json.
 export const uiStrings = {
   skip: "Skip to content",
+  primary: "Primary",
+  comingSoon: "Coming soon",
   menu: "Menu",
   brandShort: "JPEG",
   signIn: "Sign in",
