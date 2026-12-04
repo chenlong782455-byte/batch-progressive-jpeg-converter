@@ -67,9 +67,11 @@ function zipStore(files: { name: string; bytes: Uint8Array }[]) {
     const nameBytes = new TextEncoder().encode(file.name);
     const crc = crc32(file.bytes);
     const local = new Uint8Array(30 + nameBytes.length);
-    const lv = new DataView(local.buffer);
+    const lv = new DataView(local.buffer, local.byteOffset, local.byteLength);
     lv.setUint32(0, 0x04034b50, true);
     lv.setUint16(4, 20, true);
+    // APPNOTE bit 11: the name and comment are UTF-8. Both headers must set it
+    // or a normal unzip reads the UTF-8 bytes as CP437 (mojibake).
     lv.setUint16(6, 0x0800, true);
     lv.setUint16(8, 0, true);
     lv.setUint32(14, crc, true);
@@ -79,7 +81,7 @@ function zipStore(files: { name: string; bytes: Uint8Array }[]) {
     local.set(nameBytes, 30);
     locals.push(local, file.bytes);
     const central = new Uint8Array(46 + nameBytes.length);
-    const cv = new DataView(central.buffer);
+    const cv = new DataView(central.buffer, central.byteOffset, central.byteLength);
     cv.setUint32(0, 0x02014b50, true);
     cv.setUint16(4, 20, true);
     cv.setUint16(6, 20, true);
@@ -95,7 +97,7 @@ function zipStore(files: { name: string; bytes: Uint8Array }[]) {
   }
   const centralSize = centrals.reduce((n, b) => n + b.length, 0);
   const end = new Uint8Array(22);
-  const ev = new DataView(end.buffer);
+  const ev = new DataView(end.buffer, end.byteOffset, end.byteLength);
   ev.setUint32(0, 0x06054b50, true);
   ev.setUint16(8, files.length, true);
   ev.setUint16(10, files.length, true);
