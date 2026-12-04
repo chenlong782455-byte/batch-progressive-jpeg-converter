@@ -79,7 +79,8 @@ export async function handleApi(request, env) {
       const bytes = new Uint8Array(8);
       crypto.getRandomValues(bytes);
       const id = "evt_" + [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
-      return stmt.bind(id, String(e.name || e.event), String(e.path || "").slice(0, 200), JSON.stringify(e.props || {}).slice(0, 2000), now, "");
+      const sid = /^[0-9a-f]{16}$/.test(String(e.sid || body.sid || "")) ? String(e.sid || body.sid) : "";
+      return stmt.bind(id, String(e.name || e.event), String(e.path || "").slice(0, 200), JSON.stringify(e.props || {}).slice(0, 2000), now, sid);
     }));
     await env.DB.prepare("DELETE FROM shipsite_events WHERE occurred_at < ?").bind(new Date(Date.now() - 90 * 864e5).toISOString()).run();
     return json({ ok: true, stored: true });
@@ -136,15 +137,7 @@ export async function handleApi(request, env) {
     await env.DB.prepare("INSERT INTO shipsite_contact_messages (id, email, message) VALUES (?, ?, ?)").bind(crypto.randomUUID(), email, message).run();
     return json({ stored: true });
   }
-  if (path === "/api/_site/events" && request.method === "POST") return json({ ok: true });
   return null;
 }
 
-async function verifyStripe(raw, header, secret) {
-  const parts = Object.fromEntries(header.split(",").map((p) => p.split("=")));
-  if (!parts.t || !parts.v1) return false;
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(parts.t + "." + raw)));
-  const hex = [...mac].map((b) => b.toString(16).padStart(2, "0")).join("");
-  return hex === parts.v1;
-}
+
