@@ -70,6 +70,7 @@ function zipStore(files: { name: string; bytes: Uint8Array }[]) {
     const lv = new DataView(local.buffer);
     lv.setUint32(0, 0x04034b50, true);
     lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true);
     lv.setUint16(8, 0, true);
     lv.setUint32(14, crc, true);
     lv.setUint32(18, file.bytes.length, true);
@@ -82,6 +83,7 @@ function zipStore(files: { name: string; bytes: Uint8Array }[]) {
     cv.setUint32(0, 0x02014b50, true);
     cv.setUint16(4, 20, true);
     cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
     cv.setUint32(16, crc, true);
     cv.setUint32(20, file.bytes.length, true);
     cv.setUint32(24, file.bytes.length, true);
@@ -109,7 +111,7 @@ export function BatchTool({ t }: { t: UiStrings }) {
   const toolRef = useRef<HTMLElement>(null);
   const workerRef = useRef<Worker | null>(null);
   const [items, setItems] = useState<Item[]>([]);
-  const [mode, setMode] = useState<Mode>('baseline');
+  const [mode, setMode] = useState<Mode>('progressive');
   const [open, setOpen] = useState(false);
   const [quality, setQuality] = useState('');
   const [width, setWidth] = useState('');
@@ -259,7 +261,7 @@ export function BatchTool({ t }: { t: UiStrings }) {
   function readLiveSettings() {
     const root = toolRef.current;
     const selected = root?.querySelector<HTMLSelectElement>('select[name="mode"]')?.value;
-    const liveMode: Mode = selected === 'progressive' ? 'progressive' : 'baseline';
+    const liveMode: Mode = selected === 'baseline' ? 'baseline' : 'progressive';
     const liveQuality = root?.querySelector<HTMLInputElement>('input[name="quality"]')?.value ?? quality;
     const liveWidth = root?.querySelector<HTMLInputElement>('input[name="width"]')?.value ?? width;
     const liveBackground = root?.querySelector<HTMLSelectElement>('select[name="background"]')?.value ?? background;
@@ -351,7 +353,7 @@ export function BatchTool({ t }: { t: UiStrings }) {
   }, [dataState]);
 
   return (
-    <section ref={toolRef} id="tool" className="tool" data-state={dataState} onPaste={onPaste}>
+    <section ref={toolRef} id="tool" className="tool" data-tool="batch-jpeg" data-state={dataState} onPaste={onPaste}>
       <div className="stage">
         <div
           className="drop"
@@ -447,7 +449,7 @@ export function BatchTool({ t }: { t: UiStrings }) {
       <div className="result" role="status" data-tool-output="" data-state={phase === 'result' ? (summary.ok > 0 ? 'success' : 'error') : phase === 'processing' ? 'working' : 'waiting'}>
         <strong>{t.resultReady}</strong>
         <p>{summary.ok} {t.ok}, {summary.failed} {t.failed}</p>
-        {summary.ok > 0 && <p data-verified-markers="">{items.filter((item) => item.state === 'done').map((item) => item.marker).filter(Boolean).join(' ')}</p>}
+        {summary.ok > 0 && <p data-verified-markers="">{items.filter((item) => item.state === 'done').map((item) => item.marker === 'SOF2' ? 'Progressive JPEG (SOF2)' : item.marker === 'SOF0' ? 'Baseline JPEG (SOF0)' : item.marker).filter(Boolean).join(' ')}</p>}
       </div>
       <ol className="queue">
         {items.map((item) => (
