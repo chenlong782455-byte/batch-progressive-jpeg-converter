@@ -79,7 +79,7 @@ export const uiStrings = {
   recommended: "Recommended",
   billed39: "Billed $39 yearly",
   save9: "save $9 a year",
-  monthToMonth: "Billed $4 each month",
+  monthToMonth: "Billed monthly",
   yourWorkspace: "Your workspace",
   signInWorkspace: "Sign in to see saved settings and delivery records.",
   signedInAs: "Signed in as",

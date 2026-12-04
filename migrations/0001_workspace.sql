@@ -38,6 +38,15 @@ CREATE TABLE IF NOT EXISTS shipsite_contact_messages (
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 
+CREATE TABLE IF NOT EXISTS shipsite_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ts TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  event TEXT NOT NULL,
+  path TEXT,
+  sid TEXT,
+  props TEXT
+);
+
 CREATE TABLE IF NOT EXISTS subscriptions (
   id TEXT PRIMARY KEY,
   account_id TEXT REFERENCES accounts(id) ON DELETE SET NULL,

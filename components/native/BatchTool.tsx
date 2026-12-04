@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { UiStrings } from '@/lib/ui-strings';
+import { track } from '@/lib/events';
 
 type Mode = 'progressive' | 'baseline';
 type PathName = 'coefficient' | 'recode' | 'unchanged';
@@ -258,7 +259,7 @@ export function BatchTool({ t }: { t: UiStrings }) {
   function readLiveSettings() {
     const root = toolRef.current;
     const selected = root?.querySelector<HTMLSelectElement>('select[name="mode"]')?.value;
-    const liveMode: Mode = selected === 'baseline' ? 'baseline' : 'progressive';
+    const liveMode: Mode = selected === 'progressive' ? 'progressive' : 'baseline';
     const liveQuality = root?.querySelector<HTMLInputElement>('input[name="quality"]')?.value ?? quality;
     const liveWidth = root?.querySelector<HTMLInputElement>('input[name="width"]')?.value ?? width;
     const liveBackground = root?.querySelector<HTMLSelectElement>('select[name="background"]')?.value ?? background;
@@ -310,6 +311,7 @@ export function BatchTool({ t }: { t: UiStrings }) {
       } catch (err) {
         const code = String(err instanceof Error ? err.message : err);
         const message = code === 'unreadable' ? t.unreadable : code === 'unconfirmed' ? t.unconfirmed : code === 'unsupported' ? t.unsupported : t.damaged;
+        track('task_error', { code, name: item.name, mode: liveMode });
         setItems((cur) => cur.map((row) => row.id === item.id ? { ...row, state: 'failed', error: message } : row));
       }
       completed += 1;
@@ -326,6 +328,7 @@ export function BatchTool({ t }: { t: UiStrings }) {
       setZipPartial(packed.length < queue.length);
     }
     setPhase('result');
+    track('tool_job', { ok: finished.length, failed: queue.length - finished.length, mode: liveMode });
   }
 
   function clearQueue() {
