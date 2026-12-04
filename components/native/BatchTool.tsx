@@ -363,7 +363,7 @@ export function BatchTool({ t }: { t: UiStrings }) {
         >
           <p>{t.drop}</p>
           <p className="hint">{t.emptyDelivery}</p>
-          <button type="button" className="quiet" onClick={() => inputRef.current?.click()}>{t.choose}</button>
+          <button type="button" className="choose" onClick={() => inputRef.current?.click()}>{t.choose}</button>
           <input
             ref={inputRef}
             name="images"

@@ -3,33 +3,12 @@
 // See owner-accounts.md, Events.
 type EventProps = Record<string, string | number | boolean>;
 
-function visitId(): string {
-  const KEY = "shipsite_sid";
-  const now = Date.now();
-  try {
-    const saved = JSON.parse(sessionStorage.getItem(KEY) || "null") as { id: string; at: number } | null;
-    if (saved && /^[0-9a-f]{16}$/.test(saved.id) && now - saved.at < 30 * 60 * 1000) {
-      sessionStorage.setItem(KEY, JSON.stringify({ id: saved.id, at: now }));
-      return saved.id;
-    }
-    const bytes = new Uint8Array(8);
-    crypto.getRandomValues(bytes);
-    const id = [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
-    sessionStorage.setItem(KEY, JSON.stringify({ id, at: now }));
-    return id;
-  } catch {
-    return "";
-  }
-}
-
 function post(name: string, props: EventProps): void {
   try {
-    const sid = visitId();
     const body = JSON.stringify({
       name,
       path: location.pathname,
       at: new Date().toISOString(),
-      sid,
       props,
     });
     const list = ((window as unknown as { __shipsiteEvents?: unknown[] }).__shipsiteEvents ||= []);
