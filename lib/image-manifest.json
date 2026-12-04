@@ -102,5 +102,41 @@
         "format": "webp"
       }
     ]
+  },
+  "/images/golden-gate-bridge.jpg": {
+    "width": 2048,
+    "height": 1365,
+    "variants": [
+      {
+        "src": "/images/derived/golden-gate-bridge.w480.avif",
+        "width": 480,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/golden-gate-bridge.w960.avif",
+        "width": 960,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/golden-gate-bridge.w1440.avif",
+        "width": 1440,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/golden-gate-bridge.w480.webp",
+        "width": 480,
+        "format": "webp"
+      },
+      {
+        "src": "/images/derived/golden-gate-bridge.w960.webp",
+        "width": 960,
+        "format": "webp"
+      },
+      {
+        "src": "/images/derived/golden-gate-bridge.w1440.webp",
+        "width": 1440,
+        "format": "webp"
+      }
+    ]
   }
 }

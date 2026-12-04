@@ -6,28 +6,27 @@
    path is "coefficient" | "recode" | "unchanged". Marker is read from the bytes that are returned. */
 importScripts("./jpegtran.js");
 
-function markerOf(bytes) {
+function framesOf(bytes) {
   const u = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
-  for (let i = 0; i < u.length - 3; i++) {
-    if (u[i] !== 0xff) continue;
-    const m = u[i + 1];
-    if (m === 0xc0) return "SOF0";
-    if (m === 0xc2) return "SOF2";
-    if (m >= 0xc1 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return "SOF?";
-  }
-  return "";
-}
-
-function dimsOf(bytes) {
-  const u = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
-  for (let i = 0; i < u.length - 8; i++) {
+  const frames = [];
+  for (let i = 0; i + 9 < u.length; i++) {
     if (u[i] !== 0xff) continue;
     const m = u[i + 1];
     if (m === 0xc0 || m === 0xc2) {
-      return { height: (u[i + 5] << 8) | u[i + 6], width: (u[i + 7] << 8) | u[i + 8] };
+      frames.push({
+        marker: m === 0xc0 ? "SOF0" : "SOF2",
+        height: (u[i + 5] << 8) | u[i + 6],
+        width: (u[i + 7] << 8) | u[i + 8],
+      });
     }
   }
-  return { width: 0, height: 0 };
+  return frames;
+}
+
+function readJpeg(bytes) {
+  const frames = framesOf(bytes);
+  if (!frames.length) return { marker: "", width: 0, height: 0 };
+  return frames.reduce((best, frame) => (frame.width * frame.height >= best.width * best.height ? frame : best));
 }
 
 let jpegtranPromise = null;
@@ -165,7 +164,7 @@ self.onmessage = async (event) => {
     const quality = Number(data.quality || 0) || 0;
     const type = String(data.type || source.type || "");
     const isJpeg = type === "image/jpeg" || (raw[0] === 0xff && raw[1] === 0xd8);
-    const inputMarker = isJpeg ? markerOf(raw) : "";
+    const inputMarker = isJpeg ? readJpeg(raw).marker : "";
     const wanted = mode === "baseline" ? "SOF0" : "SOF2";
     const already = isJpeg && inputMarker === wanted && !resize && !quality && !data.recode && !data.background;
 
@@ -186,17 +185,17 @@ self.onmessage = async (event) => {
       out = runTran(mod, encoded, mode);
       path = "recode";
     }
-    const marker = markerOf(out);
+    const dims = readJpeg(out);
+    const marker = dims.marker;
     if (marker !== wanted) {
       self.postMessage({ id, error: "unconfirmed" });
       return;
     }
-    const dims = dimsOf(out);
     const copy = out.slice ? out.slice() : new Uint8Array(out);
     self.postMessage({ id, ok: true, marker, width: dims.width, height: dims.height, bytes: copy.buffer, path, inBytes: raw.length }, [copy.buffer]);
   } catch (err) {
     const message = String(err && err.message || err || "");
     const unreadable = /decode|Image|format|not supported/i.test(message);
-    self.postMessage({ id, error: unreadable ? "unreadable" : "damaged" });
+    self.postMessage({ id, error: unreadable ? "unreadable" : "damaged", detail: message.slice(0, 400) });
   }
 };

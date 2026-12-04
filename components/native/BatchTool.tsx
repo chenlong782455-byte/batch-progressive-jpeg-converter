@@ -179,10 +179,19 @@ export function BatchTool({ t }: { t: UiStrings }) {
   }
 
   async function loadExample() {
-    const res = await fetch(EXAMPLE.href);
-    const blob = await res.blob();
-    const file = new File([blob], EXAMPLE.name, { type: blob.type || EXAMPLE.type });
-    addFiles([file]);
+    setError('');
+    try {
+      const res = await fetch(EXAMPLE.href);
+      if (!res.ok) throw new Error('missing');
+      const buf = await res.arrayBuffer();
+      const head = new Uint8Array(buf.slice(0, 3));
+      const jpeg = head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff;
+      if (!jpeg) throw new Error('not-image');
+      const file = new File([buf], EXAMPLE.name, { type: 'image/jpeg' });
+      addFiles([file]);
+    } catch {
+      setError(t.exampleMissing);
+    }
   }
 
   function onPaste(event: React.ClipboardEvent) {
@@ -311,7 +320,7 @@ export function BatchTool({ t }: { t: UiStrings }) {
   }, [dataState]);
 
   return (
-    <section ref={toolRef} id="tool" className="tool" data-state={dataState} onPaste={onPaste}>
+    <section ref={toolRef} id="tool" className="tool" data-capability="batch-jpeg" data-operation="client-image" data-state={dataState} onPaste={onPaste}>
       <div className="stage">
         <div
           className="drop"
@@ -342,13 +351,10 @@ export function BatchTool({ t }: { t: UiStrings }) {
               <option value="baseline">{t.baseline}</option>
             </select>
           </label>
-          <button type="button" className="quiet" aria-expanded={open} onClick={() => setOpen((value) => !value)}>{t.more}</button>
-          <div className="capability-actions">
-            <button type="button" className="primary" data-jtbd-action="convert" data-tool-primary="convert" data-shipsite-primary="convert" disabled={!canStart} aria-disabled={!canStart} onClick={() => void start()}>{label}</button>
-          </div>
+          <button type="button" className="quiet" aria-expanded={open} aria-controls="more-options" onClick={() => setOpen((value) => !value)}>{t.more}</button>
         </div>
       </div>
-      <div className="settings">
+      <div className="settings" id="more-options" hidden={!open}>
           <label>
             {t.quality}
             <input name="quality" id="quality" data-tool-input="quality" aria-label={t.quality} inputMode="numeric" value={quality} onChange={(event) => setQuality(event.target.value)} placeholder="85" />
@@ -368,7 +374,11 @@ export function BatchTool({ t }: { t: UiStrings }) {
         </div>
       <p className="example-row">
         <button type="button" className="quiet" data-shipsite-example="golden-gate" onClick={loadExample}>{t.example}</button>
-        <span data-shipsite-example-credit="golden-gate">{t.exampleCredit}</span>
+        <span data-shipsite-example-credit="golden-gate">
+          &quot;The Golden Gate Bridge San Francisco United States&quot; by <a href="https://commons.wikimedia.org/wiki/User:Giuseppe_Milo">Giuseppe Milo</a>,{' '}
+          <a href="https://creativecommons.org/licenses/by/3.0/" rel="license">CC BY 3.0</a>, via{' '}
+          <a href="https://commons.wikimedia.org/wiki/File:The_Golden_Gate_Bridge_San_Francisco_United_States_(90321677).jpeg">Wikimedia Commons</a>.
+        </span>
       </p>
       {qualityBad && <p className="error" role="alert">{t.qualityError}</p>}
       {widthBad && <p className="error" role="alert">{t.fixWidth}</p>}
@@ -400,10 +410,9 @@ export function BatchTool({ t }: { t: UiStrings }) {
         <button
           type="button"
           className="primary"
-          data-tool-primary="convert"
-          data-shipsite-primary="convert"
-          disabled={!canStart}
-          aria-disabled={!canStart}
+          data-tool-primary
+          data-shipsite-primary
+          aria-disabled={phase === 'processing' ? 'true' : 'false'}
           onClick={() => void start()}
         >
           {label}

@@ -26,6 +26,7 @@ export const uiStrings = {
   fixWidth: "Enter a whole width of at least 1 pixel.",
   missing: "Add images",
   example: "Try the Golden Gate sample",
+  exampleMissing: "The Golden Gate sample could not be loaded as a JPEG.",
   exampleCredit: "The Golden Gate Bridge San Francisco United States by Giuseppe Milo, CC BY 3.0, via Wikimedia Commons.",
   pasteReady: "Pasted images added to the queue.",
   processing: "Converting the batch",
