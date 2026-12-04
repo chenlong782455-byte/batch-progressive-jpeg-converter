@@ -57,6 +57,72 @@ async function readState(env, token) {
   return data;
 }
 
+const PRICE = { workspace: "price_monthly", "workspace-annual": "price_yearly" };
+
+async function startCheckout(request, env) {
+  let body = {};
+  try { body = await request.json(); } catch { body = {}; }
+  const tier = String(body.tier || body.plan || "");
+  const sid = /^[0-9a-f]{16}$/.test(String(body.sid || "")) ? String(body.sid) : "";
+  const plan = PLANS[tier];
+  if (!plan || plan.price_usd === 0) return json({ error: "unknown_plan" }, 400);
+  const key = env.PAYMENT_SECRET_KEY || env.PAYMENT_TEST_SECRET_KEY || "";
+  if (!key) return json({ error: "payments_not_connected" }, 503);
+  const form = new URLSearchParams();
+  form.set("mode", "subscription");
+  form.set("success_url", origin(request, env) + "/checkout/?result=paid");
+  form.set("cancel_url", origin(request, env) + "/pricing/");
+  form.set("line_items[0][price]", PRICE[tier] || tier);
+  form.set("line_items[0][quantity]", "1");
+  form.set("metadata[shipsite_sid]", sid);
+  form.set("metadata[shipsite_tier]", tier);
+  form.set("subscription_data[metadata][shipsite_sid]", sid);
+  form.set("subscription_data[metadata][shipsite_tier]", tier);
+  const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
+    method: "POST",
+    headers: { authorization: "Bearer " + key, "content-type": "application/x-www-form-urlencoded" },
+    body: form,
+  });
+  const data = await res.json();
+  if (!res.ok) return json({ error: "checkout_failed" }, 502);
+  return json({ url: data.url, sid });
+}
+
+async function stripeWebhook(request, env) {
+  const raw = await request.text();
+  const secret = env.PAYMENT_WEBHOOK_SECRET || "";
+  if (secret) {
+    const ok = await verifyStripe(secret, request.headers.get("stripe-signature") || "", raw);
+    if (!ok) return json({ error: "bad_signature" }, 400);
+  }
+  let event = {};
+  try { event = JSON.parse(raw); } catch { return json({ error: "bad_body" }, 400); }
+  const obj = event.data && event.data.object ? event.data.object : {};
+  const meta = obj.metadata || {};
+  const sid = /^[0-9a-f]{16}$/.test(String(meta.shipsite_sid || "")) ? String(meta.shipsite_sid) : "";
+  const tier = String(meta.shipsite_tier || "");
+  const name = event.type === "checkout.session.completed" ? "purchase" : event.type === "charge.refunded" ? "refund" : "";
+  if (name && env.DB) {
+    const bytes = new Uint8Array(8);
+    crypto.getRandomValues(bytes);
+    const id = "evt_" + [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+    const amount = typeof obj.amount_total === "number" ? obj.amount_total / 100 : 0;
+    await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)").bind(
+      id, name, "/checkout/", JSON.stringify({ tier, amount_usd: amount, provider_event: String(event.id || "") }).slice(0, 2000), new Date().toISOString(), sid
+    ).run();
+  }
+  return json({ received: true });
+}
+
+async function verifyStripe(secret, header, raw) {
+  const parts = Object.fromEntries(String(header).split(",").map((p) => p.split("=")));
+  if (!parts.t || !parts.v1) return false;
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(parts.t + "." + raw)));
+  const hex = [...sig].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return hex === parts.v1;
+}
+
 const PLANS = {
   free: { id: "free", name: "Free", price_usd: 0, period: "none", images: "unlimited in the browser", workspace: false },
   workspace: { id: "workspace", name: "Workspace", price_usd: 4, period: "month", images: "unlimited in the browser", workspace: true, presets: 20, deliveries: true },
@@ -79,7 +145,8 @@ export async function handleApi(request, env) {
       const bytes = new Uint8Array(8);
       crypto.getRandomValues(bytes);
       const id = "evt_" + [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
-      return stmt.bind(id, String(e.name || e.event), String(e.path || "").slice(0, 200), JSON.stringify(e.props || {}).slice(0, 2000), now, "");
+      const sid = /^[0-9a-f]{16}$/.test(String(e.sid || "")) ? String(e.sid) : "";
+      return stmt.bind(id, String(e.name || e.event), String(e.path || "").slice(0, 200), JSON.stringify(e.props || {}).slice(0, 2000), now, sid);
     }));
     await env.DB.prepare("DELETE FROM shipsite_events WHERE occurred_at < ?").bind(new Date(Date.now() - 90 * 864e5).toISOString()).run();
     return json({ ok: true, stored: true });
@@ -89,6 +156,12 @@ export async function handleApi(request, env) {
   }
   if (path === "/api/pay/plan") {
     return json({ plans: Object.values(PLANS), public_sales: false });
+  }
+  if (path === "/api/pay/checkout" && request.method === "POST") {
+    return startCheckout(request, env);
+  }
+  if (path === "/api/pay/webhook" && request.method === "POST") {
+    return stripeWebhook(request, env);
   }
   if (path.startsWith("/api/pay/")) {
     return json({ error: "payments_not_connected" }, 503);

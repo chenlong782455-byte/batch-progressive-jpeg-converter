@@ -9,7 +9,7 @@ nav{display:flex;gap:18px}nav a{color:var(--text);text-decoration:none;font-weig
 .account{margin-left:auto;color:var(--text);font-weight:600}
 h1{font:700 56px/0.95 var(--heading);margin:8px 0 4px;text-wrap:balance}
 .lede{margin:0 0 12px;max-width:62ch}
-.tool{background:var(--surface);border-radius:8px;padding:12px 14px}
+.tool{background:var(--surface);border:1px solid #c9d0cf;border-radius:8px;padding:12px 14px}
 	.tool .stage{padding:0;background:transparent;box-shadow:none}
 	.tool .drop{min-height:96px}
 	.tool .settings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.tool .settings[hidden]{display:none !important}
