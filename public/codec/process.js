@@ -62,9 +62,75 @@ function runTran(mod, input, mode) {
   return out;
 }
 
-async function decodeImage(blob) {
-  const bmp = await createImageBitmap(blob);
-  return bmp;
+async function decodePngGrayAlpha(raw) {
+  const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
+  let offset = 8;
+  let width = 0;
+  let height = 0;
+  const compressed = [];
+  while (offset + 12 <= raw.length) {
+    const length = view.getUint32(offset);
+    const type = String.fromCharCode(...raw.subarray(offset + 4, offset + 8));
+    const data = raw.subarray(offset + 8, offset + 8 + length);
+    if (type === "IHDR") {
+      width = view.getUint32(offset + 8);
+      height = view.getUint32(offset + 12);
+      if (data[8] !== 8 || data[9] !== 4 || data[10] !== 0 || data[11] !== 0 || data[12] !== 0) {
+        throw new Error("Unsupported PNG fallback format");
+      }
+    } else if (type === "IDAT") compressed.push(data);
+    offset += length + 12;
+    if (type === "IEND") break;
+  }
+  if (!width || !height || !compressed.length) throw new Error("Invalid PNG");
+  const stream = new Blob(compressed).stream().pipeThrough(new DecompressionStream("deflate"));
+  const inflated = new Uint8Array(await new Response(stream).arrayBuffer());
+  const stride = width * 2;
+  if (inflated.length !== (stride + 1) * height) throw new Error("Invalid PNG data");
+  const pixels = new Uint8Array(stride * height);
+  for (let y = 0; y < height; y++) {
+    const filter = inflated[y * (stride + 1)];
+    const row = y * stride;
+    const previous = row - stride;
+    for (let x = 0; x < stride; x++) {
+      const value = inflated[y * (stride + 1) + x + 1];
+      const left = x >= 2 ? pixels[row + x - 2] : 0;
+      const up = y ? pixels[previous + x] : 0;
+      const upperLeft = y && x >= 2 ? pixels[previous + x - 2] : 0;
+      let predictor = 0;
+      if (filter === 1) predictor = left;
+      else if (filter === 2) predictor = up;
+      else if (filter === 3) predictor = Math.floor((left + up) / 2);
+      else if (filter === 4) {
+        const p = left + up - upperLeft;
+        const pa = Math.abs(p - left);
+        const pb = Math.abs(p - up);
+        const pc = Math.abs(p - upperLeft);
+        predictor = pa <= pb && pa <= pc ? left : pb <= pc ? up : upperLeft;
+      } else if (filter !== 0) throw new Error("Invalid PNG filter");
+      pixels[row + x] = (value + predictor) & 255;
+    }
+  }
+  const rgba = new Uint8ClampedArray(width * height * 4);
+  for (let i = 0; i < width * height; i++) {
+    rgba[i * 4] = rgba[i * 4 + 1] = rgba[i * 4 + 2] = pixels[i * 2];
+    rgba[i * 4 + 3] = pixels[i * 2 + 1];
+  }
+  const canvas = new OffscreenCanvas(width, height);
+  canvas.getContext("2d").putImageData(new ImageData(rgba, width, height), 0, 0);
+  return canvas;
+}
+
+async function decodeImage(blob, raw) {
+  try {
+    return await createImageBitmap(blob);
+  } catch (error) {
+    const signature = [137, 80, 78, 71, 13, 10, 26, 10];
+    if (raw.length >= 8 && signature.every((value, index) => raw[index] === value)) {
+      return decodePngGrayAlpha(raw);
+    }
+    throw error;
+  }
 }
 
 async function encodeJpeg(bitmap, quality, background, maxWidth) {
@@ -113,7 +179,7 @@ self.onmessage = async (event) => {
       out = runTran(mod, raw, mode);
       path = "coefficient";
     } else {
-      const bitmap = await decodeImage(new Blob([raw], { type: type || "image/jpeg" }));
+      const bitmap = await decodeImage(new Blob([raw], { type: type || "image/jpeg" }), raw);
       const encoded = await encodeJpeg(bitmap, quality || 85, data.background, resize);
       bitmap.close?.();
       const mod = await loadJpegtran();

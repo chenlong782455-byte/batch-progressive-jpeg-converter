@@ -105,6 +105,7 @@ function zipStore(files: { name: string; bytes: Uint8Array }[]) {
 
 export function BatchTool({ t }: { t: UiStrings }) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const toolRef = useRef<HTMLElement>(null);
   const workerRef = useRef<Worker | null>(null);
   const [items, setItems] = useState<Item[]>([]);
   const [mode, setMode] = useState<Mode>('progressive');
@@ -304,8 +305,13 @@ export function BatchTool({ t }: { t: UiStrings }) {
   const label = phase === 'processing' ? t.working : canStart || phase === 'result' ? t.start : t.missing;
   const dataState = phase === 'processing' ? 'working' : phase === 'result' ? (summary.ok > 0 ? 'success' : 'error') : items.length ? 'ready' : 'empty';
 
+  useEffect(() => {
+    const surface = toolRef.current?.closest<HTMLElement>('[data-capability="batch-jpeg"][data-operation="client-image"]');
+    surface?.setAttribute('data-state', dataState);
+  }, [dataState]);
+
   return (
-    <section id="tool" className="tool" data-capability="batch-jpeg" data-operation="client-image" data-state={dataState} onPaste={onPaste}>
+    <section ref={toolRef} id="tool" className="tool" data-state={dataState} onPaste={onPaste}>
       <div className="stage">
         <div
           className="drop"
