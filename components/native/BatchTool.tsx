@@ -426,6 +426,7 @@ export function BatchTool({ t }: { t: UiStrings }) {
         <button
           type="button"
           className="primary"
+          style={{ cursor: phase === "processing" ? "progress" : "pointer" }}
           data-tool-primary
           data-jtbd-action="convert"
           data-shipsite-primary

@@ -72,18 +72,17 @@ export async function handleApi(request, env) {
     try { body = await request.json(); } catch { body = {}; }
     const events = Array.isArray(body.events) ? body.events : [body];
     const valid = events.filter((e) => e && /^[a-z][a-z0-9_]{1,39}$/.test(String(e.name || e.event || ""))).slice(0, 50);
-    if (env.DB && valid.length) {
-      const stmt = env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)");
-      const now = new Date().toISOString();
-      await env.DB.batch(valid.map((e) => {
-        const bytes = new Uint8Array(8);
-        crypto.getRandomValues(bytes);
-        const id = "evt_" + [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
-        return stmt.bind(id, String(e.name || e.event), String(e.path || "").slice(0, 200), JSON.stringify(e.props || {}).slice(0, 2000), now, "");
-      }));
-      await env.DB.prepare("DELETE FROM shipsite_events WHERE occurred_at < ?").bind(new Date(Date.now() - 90 * 864e5).toISOString()).run();
-    }
-    return json({ ok: true, stored: Boolean(env.DB) });
+    if (!env.DB) return json({ error: "events_unavailable" }, 503);
+    const stmt = env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)");
+    const now = new Date().toISOString();
+    await env.DB.batch(valid.map((e) => {
+      const bytes = new Uint8Array(8);
+      crypto.getRandomValues(bytes);
+      const id = "evt_" + [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+      return stmt.bind(id, String(e.name || e.event), String(e.path || "").slice(0, 200), JSON.stringify(e.props || {}).slice(0, 2000), now, "");
+    }));
+    await env.DB.prepare("DELETE FROM shipsite_events WHERE occurred_at < ?").bind(new Date(Date.now() - 90 * 864e5).toISOString()).run();
+    return json({ ok: true, stored: true });
   }
   if (path.startsWith("/api/auth/")) {
     return json({ error: "sign_in_not_connected", signed_in: false }, 503);
