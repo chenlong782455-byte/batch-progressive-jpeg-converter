@@ -12,11 +12,11 @@ export default function HomePage({content,config,route}:NativeRouteProps){
       <p className="lede">{renderCopy(content.heroText)}</p>
       <BatchTool t={t}/>
       <div className="tool-notes">{content.ctas.map(c=><a key={c.href} href={c.href}>{c.label}</a>)}</div>
+      <div className="home-reading">
+        {content.sections.map((s,i)=><section key={s.id} className={'lesson '+(s.image?'illustrated':'reading')} id={s.id}><Passage section={s}/>{i===content.sections.length-1&&<a className="cta" href="#tool">{t.returnTool}</a>}</section>)}
+        <Questions faq={content.faq} title={t.questionsTitle}/>
+      </div>
     </main>
-    <div className="wrap home-reading">
-      {content.sections.map((s,i)=><section key={s.id} className={'lesson '+(s.image?'illustrated':'reading')} id={s.id}><Passage section={s}/>{i===content.sections.length-1&&<a className="cta" href="#tool">{t.returnTool}</a>}</section>)}
-      <Questions faq={content.faq} title={t.questionsTitle}/>
-    </div>
     <SiteFooter config={config}/>
   </>;
 }
