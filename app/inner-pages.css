@@ -1,6 +1,8 @@
 .interior{padding-block:28px 64px;position:relative;z-index:1}.about-intro{position:relative;z-index:1}
-.about-intro,.paper-page .inner-hero{max-width:72ch}
-.about-method,.account-explain,.checkout-steps{display:grid;gap:28px;margin-top:28px}
+.about-intro{max-width:72ch}.paper-page .inner-hero{max-width:none}
+.about-method,.account-explain{display:grid;gap:28px;margin-top:28px}.checkout-steps{display:grid;gap:28px;margin:0;max-width:none}
+.pricing-page>section,.about-page section,.interior section{padding-block:32px 0}
+.checkout-steps section{padding-inline:0;background:transparent}
 .policy-grid{display:grid;grid-template-columns:220px minmax(0,72ch);gap:32px;align-items:start}
 .policy-grid nav{display:flex;flex-direction:column;gap:8px;position:sticky;top:84px}
 .policy-grid nav a{color:var(--accent);min-height:32px}
@@ -18,7 +20,7 @@
 .contact-form label,.field label{display:grid;gap:6px;font-weight:600}
 .contact-form input,.contact-form textarea,.field input,.field select{border:2px solid #3c4a46;background:#fff;color:var(--text);font:16px/1.4 var(--font);padding:10px 12px;min-height:44px;width:100%}
 .contact-form textarea{min-height:140px}
-.primary-button,.text-cta,.cta{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;background:var(--accent);color:#fff;text-decoration:none;border:0;font:600 16px var(--font);cursor:pointer}
+.primary-button,.text-cta,.cta{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;background:var(--accent);color:#fff;text-decoration:none;border:0;border-radius:8px;font:600 16px var(--font);cursor:pointer}
 .text-cta{background:transparent;color:var(--accent);text-decoration:underline;padding:0}
 .checkout-layout{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:28px;align-items:start}
 .handoff{background:var(--surface);padding:20px;display:grid;gap:12px}

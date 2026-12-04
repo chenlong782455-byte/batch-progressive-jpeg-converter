@@ -371,6 +371,9 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
   const pageGraph = mergeJsonLdGraph(ownSchema, [faqSchema, organizationSchema, websiteSchema, breadcrumbSchema]
     .filter(Boolean)
     .map((schema) => rewritePlaceholderJsonLd(schema, origin)));
+  if (typeof window !== "undefined") {
+    void import("../lib/events").then((m) => m.trackPageView());
+  }
   return (
     <html lang={pageLanguage}>
       <head>
