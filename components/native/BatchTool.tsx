@@ -108,7 +108,7 @@ export function BatchTool({ t }: { t: UiStrings }) {
   const toolRef = useRef<HTMLElement>(null);
   const workerRef = useRef<Worker | null>(null);
   const [items, setItems] = useState<Item[]>([]);
-  const [mode, setMode] = useState<Mode>('progressive');
+  const [mode, setMode] = useState<Mode>('baseline');
   const [open, setOpen] = useState(false);
   const [quality, setQuality] = useState('');
   const [width, setWidth] = useState('');
@@ -155,6 +155,8 @@ export function BatchTool({ t }: { t: UiStrings }) {
 
   function addFiles(list: File[]) {
     const images = list.filter((file) => /image\/(jpeg|png|webp)/.test(file.type) || /\.(jpe?g|png|webp)$/i.test(file.name));
+    const rejected = list.filter((file) => !images.includes(file));
+    if (rejected.length) setError(`${rejected.map((file) => file.name || 'file').join(', ')}: ${t.unsupported}`);
     if (!images.length) return;
     const next = images.map((file) => {
       const item: Item = {
@@ -175,7 +177,7 @@ export function BatchTool({ t }: { t: UiStrings }) {
     });
     setItems((cur) => [...cur, ...next]);
     setPhase('idle');
-    setError('');
+    if (!rejected.length) setError('');
   }
 
   async function loadExample() {
@@ -205,13 +207,14 @@ export function BatchTool({ t }: { t: UiStrings }) {
   function invalidateResults() {
     setItems((current) => current.map((item) => {
       if (item.outUrl) URL.revokeObjectURL(item.outUrl);
-      return { ...item, state: 'queued' as const, outUrl: undefined, outName: undefined, marker: undefined, width: undefined, height: undefined, path: undefined, delta: undefined };
+      return { ...item, state: 'queued' as const, outUrl: undefined, outName: undefined, outBlob: undefined, marker: undefined, width: undefined, height: undefined, path: undefined, delta: undefined, error: undefined };
     }));
     if (zipUrl) URL.revokeObjectURL(zipUrl);
     setZipUrl('');
     setZipPartial(false);
     setZipFiles(0);
     setError('');
+    setPhase('idle');
   }
 
   const qualityValue = quality.trim() === '' ? 0 : Number(quality);
@@ -227,7 +230,7 @@ export function BatchTool({ t }: { t: UiStrings }) {
     return { ok, failed, total: items.length };
   }, [items]);
 
-  async function convertOne(item: Item) {
+  async function convertOne(item: Item, liveMode = mode, qualityNumber = qualityValue, widthNumber = widthValue, liveBackground = background) {
     const current = worker();
     const bytes = await item.file.arrayBuffer();
     return new Promise<{ marker: string; width: number; height: number; bytes: ArrayBuffer; path: PathName }>((resolve, reject) => {
@@ -240,21 +243,34 @@ export function BatchTool({ t }: { t: UiStrings }) {
       current.addEventListener('message', onMessage);
       current.postMessage({
         id: item.id,
-        file: item.file,
         bytes,
         name: item.name,
         type: item.type,
-        mode,
-        quality: qualityValue || undefined,
-        resize: widthValue || undefined,
-        width: widthValue || undefined,
-        background: background === '#ffffff' ? undefined : background,
-      });
+        mode: liveMode,
+        quality: qualityNumber || undefined,
+        resize: widthNumber || undefined,
+        width: widthNumber || undefined,
+        background: liveBackground === '#ffffff' ? undefined : liveBackground,
+      }, [bytes]);
     });
+  }
+
+  function readLiveSettings() {
+    const root = toolRef.current;
+    const selected = root?.querySelector<HTMLSelectElement>('select[name="mode"]')?.value;
+    const liveMode: Mode = selected === 'baseline' ? 'baseline' : 'progressive';
+    const liveQuality = root?.querySelector<HTMLInputElement>('input[name="quality"]')?.value ?? quality;
+    const liveWidth = root?.querySelector<HTMLInputElement>('input[name="width"]')?.value ?? width;
+    const liveBackground = root?.querySelector<HTMLSelectElement>('select[name="background"]')?.value ?? background;
+    const qualityNumber = liveQuality.trim() === '' ? 0 : Number(liveQuality);
+    const widthNumber = liveWidth.trim() === '' ? 0 : Number(liveWidth);
+    return { liveMode, qualityNumber, widthNumber, liveBackground };
   }
 
   async function start() {
     if (!canStart) return;
+    const { liveMode, qualityNumber, widthNumber, liveBackground } = readLiveSettings();
+    if (liveMode !== mode) setMode(liveMode);
     stopRef.current = false;
     setPhase('processing');
     setDoneCount(0);
@@ -269,10 +285,10 @@ export function BatchTool({ t }: { t: UiStrings }) {
       if (stopRef.current) break;
       setItems((cur) => cur.map((row) => row.id === item.id ? { ...row, state: 'reading', error: undefined } : row));
       try {
-        const result = await convertOne(item);
+        const result = await convertOne(item, liveMode, qualityNumber, widthNumber, liveBackground);
         const marker = result.marker;
         const outBytes = new Uint8Array(result.bytes);
-        const confirmed = marker === (mode === 'baseline' ? 'SOF0' : 'SOF2');
+        const confirmed = marker === (liveMode === 'baseline' ? 'SOF0' : 'SOF2');
         if (!confirmed) throw new Error('unconfirmed');
         const blob = new Blob([new Uint8Array(outBytes)], { type: 'image/jpeg' });
         const name = outName(item.name, taken);
@@ -293,7 +309,7 @@ export function BatchTool({ t }: { t: UiStrings }) {
         setItems((cur) => cur.map((row) => row.id === item.id ? next : row));
       } catch (err) {
         const code = String(err instanceof Error ? err.message : err);
-        const message = code === 'unreadable' || code === 'damaged' || code === 'unconfirmed' ? t.damaged : t.damaged;
+        const message = code === 'unreadable' ? t.unreadable : code === 'unconfirmed' ? t.unconfirmed : code === 'unsupported' ? t.unsupported : t.damaged;
         setItems((cur) => cur.map((row) => row.id === item.id ? { ...row, state: 'failed', error: message } : row));
       }
       completed += 1;
@@ -343,6 +359,7 @@ export function BatchTool({ t }: { t: UiStrings }) {
           }}
         >
           <p>{t.drop}</p>
+          <p className="hint">{t.emptyDelivery}</p>
           <button type="button" className="choose" onClick={() => inputRef.current?.click()}>{t.choose}</button>
           <input
             ref={inputRef}
@@ -420,18 +437,20 @@ export function BatchTool({ t }: { t: UiStrings }) {
           </a>
         )}
         {zipPartial && <p>{t.partialNote}</p>}
+        {phase === 'result' && summary.ok > 0 && <p><a href="/workspace/">{t.workspacePrompt}</a></p>}
         {items.length > 0 && <button type="button" className="quiet" onClick={clearQueue}>{t.clear}</button>}
       </div>
       <div className="result" role="status" data-tool-output="" data-state={phase === 'result' ? (summary.ok > 0 ? 'success' : 'error') : phase === 'processing' ? 'working' : 'waiting'}>
         <strong>{t.resultReady}</strong>
         <p>{summary.ok} {t.ok}, {summary.failed} {t.failed}</p>
+        {summary.ok > 0 && <p data-verified-markers="">{items.filter((item) => item.state === 'done').map((item) => item.marker).filter(Boolean).join(' ')}</p>}
       </div>
       <ol className="queue">
         {items.map((item) => (
           <li key={item.id} className="row" data-item-state={item.state} {...(item.marker ? { 'data-verified-file': item.marker } : {})}>
             <span className="name">{item.name}</span>
             <span className="meta">
-              {item.state === 'done' && item.marker ? `${item.marker} · ${item.width}×${item.height} · ${item.path} · ${item.delta && item.delta > 0 ? '+' : ''}${item.delta ?? 0}` : item.state === 'failed' ? item.error : item.previewFailed ? t.preview : item.state === 'reading' ? t.inspect : t.queued}
+              {item.state === 'done' && item.marker ? `${item.marker} · ${item.width}×${item.height} · ${item.path === 'unchanged' ? t.unchanged : item.path === 'coefficient' ? t.coefficient : t.reencode} · ${item.delta && item.delta > 0 ? '+' : ''}${item.delta ?? 0}` : item.state === 'failed' ? item.error : item.previewFailed ? t.preview : item.state === 'reading' ? t.inspect : t.queued}
             </span>
             {item.state === 'done' && item.outUrl && <a href={item.outUrl} download={item.outName}>{t.download}</a>}
             <button type="button" className="quiet" onClick={() => setItems((cur) => cur.filter((row) => row.id !== item.id))}>{t.remove}</button>

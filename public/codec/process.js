@@ -9,16 +9,31 @@ importScripts("./jpegtran.js");
 function framesOf(bytes) {
   const u = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
   const frames = [];
-  for (let i = 0; i + 9 < u.length; i++) {
-    if (u[i] !== 0xff) continue;
-    const m = u[i + 1];
-    if (m === 0xc0 || m === 0xc2) {
+  if (u.length < 4 || u[0] !== 0xff || u[1] !== 0xd8) return frames;
+  let i = 2;
+  while (i + 1 < u.length) {
+    if (u[i] !== 0xff) {
+      i += 1;
+      continue;
+    }
+    while (u[i + 1] === 0xff) i += 1;
+    const marker = u[i + 1];
+    if (marker === 0xd9 || marker === 0xda) break;
+    if (marker === 0x00 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd8)) {
+      i += 2;
+      continue;
+    }
+    if (i + 3 >= u.length) break;
+    const length = (u[i + 2] << 8) | u[i + 3];
+    if (length < 2 || i + 2 + length > u.length) break;
+    if (marker === 0xc0 || marker === 0xc2) {
       frames.push({
-        marker: m === 0xc0 ? "SOF0" : "SOF2",
+        marker: marker === 0xc0 ? "SOF0" : "SOF2",
         height: (u[i + 5] << 8) | u[i + 6],
         width: (u[i + 7] << 8) | u[i + 8],
       });
     }
+    i += 2 + length;
   }
   return frames;
 }
@@ -132,6 +147,23 @@ async function decodeImage(blob, raw) {
   }
 }
 
+async function jpegHasAlpha(raw) {
+  try {
+    const bitmap = await createImageBitmap(new Blob([raw], { type: "image/jpeg" }));
+    const w = Math.min(32, bitmap.width);
+    const h = Math.min(32, bitmap.height);
+    const canvas = new OffscreenCanvas(w, h);
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(bitmap, 0, 0, w, h);
+    bitmap.close?.();
+    const pixels = ctx.getImageData(0, 0, w, h).data;
+    for (let i = 3; i < pixels.length; i += 4) if (pixels[i] !== 255) return true;
+    return false;
+  } catch (e) {
+    return false;
+  }
+}
+
 async function encodeJpeg(bitmap, quality, background, maxWidth) {
   const scale = maxWidth && bitmap.width > maxWidth ? maxWidth / bitmap.width : 1;
   const w = Math.max(1, Math.round(bitmap.width * scale));
@@ -166,20 +198,29 @@ self.onmessage = async (event) => {
     const isJpeg = type === "image/jpeg" || (raw[0] === 0xff && raw[1] === 0xd8);
     const inputMarker = isJpeg ? readJpeg(raw).marker : "";
     const wanted = mode === "baseline" ? "SOF0" : "SOF2";
-    const already = isJpeg && inputMarker === wanted && !resize && !quality && !data.recode && !data.background;
+    const background = data.background && data.background !== "#ffffff" ? data.background : "";
+    const already = isJpeg && inputMarker === wanted && !resize && !quality && !data.recode && !background;
+    const coefficient = isJpeg && !resize && !quality && !data.recode && (!background || !(await jpegHasAlpha(raw)));
 
     let out;
     let path;
     if (already) {
       out = raw;
       path = "unchanged";
-    } else if (isJpeg && !resize && !quality && !data.recode && !data.background) {
+    } else if (coefficient) {
       const mod = await loadJpegtran();
       out = runTran(mod, raw, mode);
       path = "coefficient";
+      if (readJpeg(out).marker !== wanted) {
+        const bitmap = await decodeImage(new Blob([raw], { type: type || "image/jpeg" }), raw);
+        const encoded = await encodeJpeg(bitmap, quality || 85, background, resize);
+        bitmap.close?.();
+        out = runTran(mod, encoded, mode);
+        path = "recode";
+      }
     } else {
       const bitmap = await decodeImage(new Blob([raw], { type: type || "image/jpeg" }), raw);
-      const encoded = await encodeJpeg(bitmap, quality || 85, data.background, resize);
+      const encoded = await encodeJpeg(bitmap, quality || 85, background, resize);
       bitmap.close?.();
       const mod = await loadJpegtran();
       out = runTran(mod, encoded, mode);
