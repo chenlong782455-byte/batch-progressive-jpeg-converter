@@ -202,6 +202,18 @@ export function BatchTool({ t }: { t: UiStrings }) {
     }
   }
 
+  function invalidateResults() {
+    setItems((current) => current.map((item) => {
+      if (item.outUrl) URL.revokeObjectURL(item.outUrl);
+      return { ...item, state: 'queued' as const, outUrl: undefined, outName: undefined, marker: undefined, width: undefined, height: undefined, path: undefined, delta: undefined };
+    }));
+    if (zipUrl) URL.revokeObjectURL(zipUrl);
+    setZipUrl('');
+    setZipPartial(false);
+    setZipFiles(0);
+    setError('');
+  }
+
   const qualityValue = quality.trim() === '' ? 0 : Number(quality);
   const widthValue = width.trim() === '' ? 0 : Number(width);
   const qualityBad = quality.trim() !== '' && (!Number.isInteger(qualityValue) || qualityValue < 1 || qualityValue > 100);
@@ -320,7 +332,7 @@ export function BatchTool({ t }: { t: UiStrings }) {
   }, [dataState]);
 
   return (
-    <section ref={toolRef} id="tool" className="tool" data-capability="batch-jpeg" data-operation="client-image" data-state={dataState} onPaste={onPaste}>
+    <section ref={toolRef} id="tool" className="tool" data-state={dataState} onPaste={onPaste}>
       <div className="stage">
         <div
           className="drop"
@@ -346,7 +358,7 @@ export function BatchTool({ t }: { t: UiStrings }) {
         <div className="side">
           <label className="mode">
             {t.mode}
-            <select name="mode" data-tool-input="mode" aria-label={t.mode} value={mode} onChange={(event) => setMode(event.target.value as Mode)}>
+            <select name="mode" data-tool-input="mode" aria-label={t.mode} value={mode} onChange={(event) => { invalidateResults(); setMode(event.target.value as Mode); }}>
               <option value="progressive">{t.progressive}</option>
               <option value="baseline">{t.baseline}</option>
             </select>
@@ -357,15 +369,15 @@ export function BatchTool({ t }: { t: UiStrings }) {
       <div className="settings" id="more-options" hidden={!open}>
           <label>
             {t.quality}
-            <input name="quality" id="quality" data-tool-input="quality" aria-label={t.quality} inputMode="numeric" value={quality} onChange={(event) => setQuality(event.target.value)} placeholder="85" />
+            <input name="quality" id="tool-quality" data-tool-input="quality" aria-label={t.quality} inputMode="numeric" value={quality} onChange={(event) => { invalidateResults(); setQuality(event.target.value); }} placeholder="85" />
           </label>
           <label>
             {t.width}
-            <input name="width" data-tool-input="width" aria-label={t.width} inputMode="numeric" value={width} onChange={(event) => setWidth(event.target.value)} placeholder={t.original} />
+            <input name="width" data-tool-input="width" aria-label={t.width} inputMode="numeric" value={width} onChange={(event) => { invalidateResults(); setWidth(event.target.value); }} placeholder={t.original} />
           </label>
           <label>
             {t.background}
-            <select name="background" data-tool-input="background" aria-label={t.background} value={background} onChange={(event) => setBackground(event.target.value)}>
+            <select name="background" data-tool-input="background" aria-label={t.background} value={background} onChange={(event) => { invalidateResults(); setBackground(event.target.value); }}>
               <option value="#ffffff">{t.white}</option>
               <option value="#000000">{t.black}</option>
             </select>
@@ -390,6 +402,26 @@ export function BatchTool({ t }: { t: UiStrings }) {
           <div className="bar" aria-hidden="true"><span style={{ width: `${Math.round((doneCount / Math.max(1, items.length)) * 100)}%` }} /></div>
         </div>
       )}
+      <div className="actions">
+        <button
+          type="button"
+          className="primary"
+          data-tool-primary
+          data-jtbd-action="convert"
+          data-shipsite-primary
+          aria-disabled={phase === 'processing' ? 'true' : 'false'}
+          onClick={() => void start()}
+        >
+          {label}
+        </button>
+        {zipUrl && (
+          <a data-zip="batch" href={zipUrl} download={zipPartial ? 'partial-batch.zip' : 'batch.zip'}>
+            {zipPartial ? t.partial : t.zip} · {zipFiles} {t.zipCount}
+          </a>
+        )}
+        {zipPartial && <p>{t.partialNote}</p>}
+        {items.length > 0 && <button type="button" className="quiet" onClick={clearQueue}>{t.clear}</button>}
+      </div>
       <div className="result" role="status" data-tool-output="" data-state={phase === 'result' ? (summary.ok > 0 ? 'success' : 'error') : phase === 'processing' ? 'working' : 'waiting'}>
         <strong>{t.resultReady}</strong>
         <p>{summary.ok} {t.ok}, {summary.failed} {t.failed}</p>
@@ -406,25 +438,7 @@ export function BatchTool({ t }: { t: UiStrings }) {
           </li>
         ))}
       </ol>
-      <div className="actions">
-        <button
-          type="button"
-          className="primary"
-          data-tool-primary
-          data-shipsite-primary
-          aria-disabled={phase === 'processing' ? 'true' : 'false'}
-          onClick={() => void start()}
-        >
-          {label}
-        </button>
-        {zipUrl && (
-          <a data-zip="batch" href={zipUrl} download={zipPartial ? 'partial-batch.zip' : 'batch.zip'}>
-            {zipPartial ? t.partial : t.zip} · {zipFiles} {t.zipCount}
-          </a>
-        )}
-        {zipPartial && <p>{t.partialNote}</p>}
-        {items.length > 0 && <button type="button" className="quiet" onClick={clearQueue}>{t.clear}</button>}
-      </div>
+
     </section>
   );
 }

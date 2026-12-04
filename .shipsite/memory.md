@@ -19,7 +19,9 @@ _(none yet)_
 - 2026-12-03 · Do not sell a countdown or a fabricated deadline on pricing. Free conversion has no usage cap and no account. An unchanged JPEG that already matches the chosen scan mode is delivered as the original bytes (原样); only a co — why: The expired 2026-12-03 countdown and raw ISO were invented at build time. Terms invented a free allowance. Home copy contradicted the PRD coefficient path. (from run_60a8ebdc-b4b-infra-qa)
 
 ## Open issues
-_(none yet)_
+- 2026-12-04 · QA keeps finding: route-1:tool-loop-needs-scroll:at 1440x900 before the run, the loop itself is 3548px tall (379-3927px), more than the 900px screen, so no scroll position shows it whole; below the fold: control a "Under — why: it blocked 3 QA rounds; fix its cause, and check an earlier fix did not bring it back [seen 3×] (from run_4d924aaf-cc0-infra-qa)
+- 2026-12-04 · QA keeps finding: route-1:jtbd-e2e-failed:client-image,client-image:batch-jpeg:sample:progressive-pair:tool-spec-setup-surface-invalid:batch-jpeg:expected one same-page surface, found 2 (<section> inside the tool's root  — why: it blocked 2 QA rounds; fix its cause, and check an earlier fix did not bring it back [seen 2×] (from run_4d924aaf-cc0-infra-qa)
+- 2026-12-04 · QA keeps finding: jtbd-e2e:no-tool-route-completed-a-real-browser-action — why: it blocked 2 QA rounds; fix its cause, and check an earlier fix did not bring it back [seen 2×] (from run_4d924aaf-cc0-infra-qa)
 
 ## Lessons
 - 2026-12-04 · The Golden Gate sample must be a real JPEG file at /images/golden-gate-bridge.jpg (bytes start FF D8), not a fetch that falls back to HTML. Credit is a quoted title plus a link to the Wikimedia file page, not a licence m — why: ver_d13f5f59-244 still 404s the sample (public/images has only marketing PNGs), the credit has no anchor, section.lesson.reading blocks make the loop 3689px, and two 6.2 MB water-lilies files fail in 1.6s in both browsers while smaller PNGs succeed. (from run_d13f5f59-244-infra-qa)
