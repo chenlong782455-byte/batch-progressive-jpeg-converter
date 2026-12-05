@@ -315,7 +315,7 @@ export function BatchTool({ t }: { t: UiStrings }) {
       } catch (err) {
         const code = String(err instanceof Error ? err.message : err);
         const message = code === 'unreadable' ? t.unreadable : code === 'unconfirmed' ? t.unconfirmed : code === 'unsupported' ? t.unsupported : t.damaged;
-        track('task_error', { code, name: item.name, mode: liveMode });
+        track('task_error', { code, mode: liveMode });
         setItems((cur) => cur.map((row) => row.id === item.id ? { ...row, state: 'failed', error: message } : row));
       }
       completed += 1;

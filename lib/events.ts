@@ -1,44 +1,53 @@
+"use client";
+
 // First-party analytics the owner's Studio reads. Measurement mode is
-// aggregate: every event is an anonymous count, nothing is stored in the browser.
+// aggregate: every event is an anonymous count. Nothing is kept in the
+// browser (no cookie, no sessionStorage, no localStorage, no visit id).
 // See owner-accounts.md, Events.
+import { useEffect } from "react";
+
 type EventProps = Record<string, string | number | boolean>;
 
-const SID_KEY = "shipsite_sid";
-const SID_AT_KEY = "shipsite_sid_at";
-const LANDING_KEY = "shipsite_landing";
-const IDLE_MS = 30 * 60 * 1000;
+/** Production only when this deploy was built as production. A preview build,
+ *  or a build that never named an environment, is never counted as the live site. */
+export function siteEnvironment(): "production" | "preview" {
+  const runtime = (window as unknown as { __shipsiteRuntime?: { environment?: string } }).__shipsiteRuntime?.environment;
+  const named = runtime || process.env.NEXT_PUBLIC_BUILD_ENV;
+  return named === "production" ? "production" : "preview";
+}
 
-function visitSid(): string {
-  const now = Date.now();
-  let sid = "";
-  try {
-    sid = sessionStorage.getItem(SID_KEY) || "";
-    const at = Number(sessionStorage.getItem(SID_AT_KEY) || "0");
-    if (!/^[0-9a-f]{16}$/.test(sid) || !at || now - at > IDLE_MS) {
-      const bytes = new Uint8Array(8);
-      crypto.getRandomValues(bytes);
-      sid = [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
-      sessionStorage.setItem(SID_KEY, sid);
-      if (!sessionStorage.getItem(LANDING_KEY)) sessionStorage.setItem(LANDING_KEY, location.pathname);
-    }
-    sessionStorage.setItem(SID_AT_KEY, String(now));
-  } catch {
-    if (!/^[0-9a-f]{16}$/.test(sid)) sid = "0000000000000000";
-  }
-  return sid;
+let runtimeReady: Promise<void> | null = null;
+
+/** Reads the lane the Worker is actually serving. The build also writes this
+ *  file from NEXT_PUBLIC_BUILD_ENV; a missing file leaves that compile-time
+ *  value, which is preview unless the production build set it. */
+function loadRuntime(): Promise<void> {
+  if (runtimeReady) return runtimeReady;
+  runtimeReady = fetch("/__shipsite/runtime.json", { cache: "no-store" })
+    .then(async (response) => {
+      if (!response.ok) return;
+      const data = await response.json();
+      if (data?.environment === "production" || data?.environment === "preview") {
+        (window as unknown as { __shipsiteRuntime?: { environment: string } }).__shipsiteRuntime = { environment: data.environment };
+      }
+    })
+    .catch(() => { /* the compile-time lane still applies */ });
+  return runtimeReady;
 }
 
 function post(name: string, props: EventProps): void {
   try {
+    const at = new Date().toISOString();
+    const path = location.pathname;
     const body = JSON.stringify({
       name,
-      path: location.pathname,
-      at: new Date().toISOString(),
+      path,
+      at,
       props,
-      sid: visitSid(),
+      environment: siteEnvironment(),
     });
     const list = ((window as unknown as { __shipsiteEvents?: unknown[] }).__shipsiteEvents ||= []);
-    list.push({ name, path: location.pathname, at: new Date().toISOString() });
+    list.push({ name, path, at });
     if (navigator.sendBeacon) {
       navigator.sendBeacon("/api/_site/events", new Blob([body], { type: "application/json" }));
     } else {
@@ -56,9 +65,28 @@ export function track(name: string, props: EventProps = {}): void {
   post(name, props);
 }
 
+/** A page view. entrance is true only when this navigation opens a visit:
+ *  the referrer is empty or another host, and the page was not reloaded.
+ *  Nothing is stored to decide it. */
 export function trackPageView(): void {
   const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-  const referrerHost = document.referrer ? new URL(document.referrer).host : "";
+  let referrerHost = "";
+  try {
+    referrerHost = document.referrer ? new URL(document.referrer).host : "";
+  } catch { /* an unreadable referrer is not this host */ }
   const entrance = (referrerHost === "" || referrerHost !== location.host) && nav?.type !== "reload";
   post("page_view", { entrance });
+}
+
+/** One page view per mount, through the site's existing helper. The shared
+ *  header mounts it, so every page reports once without a second pipeline. */
+export function PageViewBeacon(): null {
+  useEffect(() => {
+    let cancelled = false;
+    void loadRuntime().then(() => {
+      if (!cancelled) trackPageView();
+    });
+    return () => { cancelled = true; };
+  }, []);
+  return null;
 }

@@ -57,6 +57,38 @@ async function readState(env, token) {
   return data;
 }
 
+const EVENTS_TABLE = "CREATE TABLE shipsite_events (id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT, props TEXT, occurred_at TEXT NOT NULL, sid TEXT, environment TEXT NOT NULL DEFAULT 'preview')";
+
+/** Counts only. A file name, an image, or a credential never lands in the report. */
+function anonymousProps(props) {
+  if (!props || typeof props !== "object" || Array.isArray(props)) return {};
+  const out = {};
+  for (const [key, value] of Object.entries(props)) {
+    if (key === "name" || key === "filename" || key === "file" || key === "path") continue;
+    if (typeof value === "number" || typeof value === "boolean") out[key] = value;
+    else if (typeof value === "string" && value.length <= 80 && !/[\\/]/.test(value)) out[key] = value;
+  }
+  return out;
+}
+
+async function ensureEventsTable(db) {
+  const existing = await db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'shipsite_events'").first();
+  if (!existing) {
+    await db.prepare(EVENTS_TABLE).run();
+    await db.prepare("CREATE INDEX IF NOT EXISTS shipsite_events_occurred ON shipsite_events(occurred_at)").run();
+    return;
+  }
+  const columns = await db.prepare("PRAGMA table_info(shipsite_events)").all();
+  const names = new Set((columns.results || []).map((row) => String(row.name)));
+  // The live table is the 0002 shape and only lacks environment. Adding the
+  // column keeps the rows already stored. A table that is missing more than
+  // that column is an older shape the insert cannot write; leave it for the
+  // migration instead of dropping visitor data from the request path.
+  if (names.has("id") && names.has("name") && names.has("occurred_at") && !names.has("environment")) {
+    await db.prepare("ALTER TABLE shipsite_events ADD COLUMN environment TEXT NOT NULL DEFAULT 'preview'").run();
+  }
+}
+
 const PLANS = {
   free: { id: "free", name: "Free", price_usd: 0, period: "none", images: "unlimited in the browser", workspace: false },
   workspace: { id: "workspace", name: "Workspace", price_usd: 4, period: "month", images: "unlimited in the browser", workspace: true, presets: 20, deliveries: true },
@@ -73,14 +105,25 @@ export async function handleApi(request, env) {
     const events = Array.isArray(body.events) ? body.events : [body];
     const valid = events.filter((e) => e && /^[a-z][a-z0-9_]{1,39}$/.test(String(e.name || e.event || ""))).slice(0, 50);
     if (!env.DB) return json({ error: "events_unavailable" }, 503);
-    const stmt = env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)");
+    // Studio reads environment as its own column (production | preview). A body
+    // that omits it, or names anything else, is stored as preview so a preview
+    // visit can never be counted as the production site. A missing table, or a
+    // current table missing only this column, is completed here. An older shape
+    // is left for the migration: the request path never drops stored rows.
+    await ensureEventsTable(env.DB);
+    const stmt = env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid, environment) VALUES (?, ?, ?, ?, ?, ?, ?)");
     const now = new Date().toISOString();
     await env.DB.batch(valid.map((e) => {
       const bytes = new Uint8Array(8);
       crypto.getRandomValues(bytes);
       const id = "evt_" + [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
       const sid = /^[0-9a-f]{16}$/.test(String(e.sid || body.sid || "")) ? String(e.sid || body.sid) : "";
-      return stmt.bind(id, String(e.name || e.event), String(e.path || "").slice(0, 200), JSON.stringify(e.props || {}).slice(0, 2000), now, sid);
+      const asked = e.environment === "production" || e.environment === "preview" ? e.environment : "preview";
+      // The Worker, not the request body, decides the lane. A preview deploy
+      // serving a production build still stores preview, so it is never counted
+      // as the live site. Production stores production only when the page named it.
+      const lane = env.SHIPSITE_ENVIRONMENT === "production" && asked === "production" ? "production" : "preview";
+      return stmt.bind(id, String(e.name || e.event), String(e.path || "").slice(0, 200), JSON.stringify(anonymousProps(e.props)).slice(0, 2000), now, sid, lane);
     }));
     await env.DB.prepare("DELETE FROM shipsite_events WHERE occurred_at < ?").bind(new Date(Date.now() - 90 * 864e5).toISOString()).run();
     return json({ ok: true, stored: true });

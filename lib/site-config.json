@@ -993,7 +993,8 @@
     "reason": "no_domain",
     "deferred": [
       "own_domain",
-      "google_sign_in"
+      "google_sign_in",
+      "live_payment_keys"
     ]
   }
 }
