@@ -69,13 +69,13 @@ button.dl:hover{background:var(--accent);color:#fff}button.dl:disabled{opacity:.
 /* Footer links remain distinct, readable actions at every width. */
 p.checked{margin:0 0 12px;color:#3c4f4c;font-size:14px}
 .check-tool{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:18px;margin:0 0 8px;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none}
-.check-drop,.check-result{min-width:0;padding:18px;background:var(--surface);border:1px solid var(--line,#c9d2cc);border-radius:12px}
+.check-drop,.check-result{min-width:0;padding:0;background:transparent;border:0;border-radius:0}
 .check-drop label{display:block;font-weight:700;margin-bottom:8px}
 .check-drop input[type=file]{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .check-drop button{min-height:44px;padding:0 18px;border:0;border-radius:8px;background:var(--accent);color:#fff;font:600 16px var(--font);cursor:pointer}
 .check-drop button:hover{background:#0d3532}
 .check-drop .hint,.check-result .hint{margin:10px 0 0;color:#3c4f4c;font-size:14px}
-.check-result{background:#edf2ef;border-radius:8px;padding:16px;display:flex;flex-direction:column;justify-content:center}
+.check-result{display:flex;flex-direction:column;justify-content:center}
 .check-name{margin:0;font-weight:650;overflow-wrap:anywhere}
 .check-label{margin:6px 0 0;font:700 28px/1.2 var(--heading)}
 @media(max-width:700px){.check-tool{grid-template-columns:1fr}.check-drop button{width:100%}}
