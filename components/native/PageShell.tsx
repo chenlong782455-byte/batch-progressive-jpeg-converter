@@ -65,7 +65,7 @@ export function CopySections({ sections, page }: { sections?: PageSection[] | nu
                 ))}
               </Cards>
             ) : (
-              <Points items={section.items.map((item) => ({ title: item.title, body: mdLinks(item.body || "") }))} />
+              <Points items={section.items.map((item) => ({ title: item.title, text: mdLinks(item.body || "") }))} />
             )
           ) : null}
           {section.table ? (
