@@ -45,6 +45,29 @@
       "lastModified": "2026-12-03"
     },
     {
+      "path": "/how-it-checks/",
+      "contentKey": "how-it-checks",
+      "title": "Progressive JPEG Checker | Local File Check",
+      "description": "Select one JPEG and see if it is progressive or baseline. The check reads the start of frame on your device and does not convert, modify, or upload the file.",
+      "index": true,
+      "canonical": "/how-it-checks/",
+      "navLabel": "JPEG checker",
+      "role": "tool_adjacent",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/how-it-checks/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [],
+      "requiredActions": [],
+      "copyContractRef": null,
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-05"
+    },
+    {
       "path": "/pricing/",
       "contentKey": "pricing",
       "title": "Batch Progressive JPEG Converter | Workspace Pricing",
@@ -218,6 +241,10 @@
     {
       "label": "Converter",
       "href": "/"
+    },
+    {
+      "label": "JPEG checker",
+      "href": "/how-it-checks/"
     },
     {
       "label": "Pricing",
@@ -928,6 +955,10 @@
         {
           "label": "Converter",
           "href": "/"
+        },
+        {
+          "label": "JPEG checker",
+          "href": "/how-it-checks/"
         },
         {
           "label": "Pricing",

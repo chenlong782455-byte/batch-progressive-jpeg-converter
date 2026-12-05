@@ -1,0 +1,70 @@
+{
+  "title": "Progressive JPEG Checker | Local File Check",
+  "description": "Select one JPEG and see if it is progressive or baseline. The check reads the start of frame on your device and does not convert, modify, or upload the file.",
+  "h1": "Check whether a JPEG is progressive",
+  "heroText": "Select an existing JPEG. The site's existing inspection reads its encoding on your device. The file is not converted, modified, or uploaded. See [Privacy](/privacy/).",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "result",
+      "title": "Result beside the file",
+      "body": "The result is shown beside the selected file. The only labels are progressive JPEG, baseline JPEG, and encoding cannot be determined."
+    },
+    {
+      "id": "start-of-frame",
+      "title": "Start of frame",
+      "body": "The label comes from the JPEG start of frame in the file."
+    },
+    {
+      "id": "for-a-website",
+      "title": "What the result means for a website",
+      "body": "Progressive is the encoding this tool delivers for web publishing. Baseline is the compatibility output when a device needs it. Neither result means the file is smaller."
+    },
+    {
+      "id": "baseline-result",
+      "title": "If the result is baseline",
+      "body": "The [batch converter](/) is an optional next step. You do not need to convert to finish the check."
+    },
+    {
+      "id": "limits",
+      "title": "Limits",
+      "body": "Unreadable files and files whose start of frame cannot be read are undetermined, not guessed."
+    },
+    {
+      "id": "last-updated",
+      "title": "Last updated",
+      "body": "Last updated is shown on this page."
+    },
+    {
+      "id": "check-the-jpeg",
+      "title": "Check this JPEG",
+      "body": "[Check](#check) this JPEG."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does the filename set the label?",
+      "answer": "No. The check never infers the label from the filename."
+    },
+    {
+      "question": "Does a fast preview set the label?",
+      "answer": "No. The check never infers the label from how fast a preview appears."
+    },
+    {
+      "question": "Does this page change quality?",
+      "answer": "No. This page does not change quality."
+    },
+    {
+      "question": "Does this page re-encode the file?",
+      "answer": "No. This page does not re-encode."
+    },
+    {
+      "question": "Does this page set a background color?",
+      "answer": "No. This page does not set a background color."
+    },
+    {
+      "question": "Does this page make a ZIP download?",
+      "answer": "No. This page does not make a ZIP download."
+    }
+  ]
+}

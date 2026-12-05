@@ -8,7 +8,7 @@
     {
       "id": "method",
       "title": "How conversion works",
-      "body": "Your browser reads JPEG, PNG, and WebP files, encodes them in the requested JPEG scan mode, and checks the result before offering individual files or a ZIP.",
+      "body": "Your browser reads JPEG, PNG, and WebP files, encodes them in the requested JPEG scan mode, and checks the result before offering individual files or a ZIP. [How the JPEG check works](/how-it-checks/) explains what SOF0 and SOF2 mean when you only need to inspect a file.",
       "items": [
         {
           "title": "Browser limits",
