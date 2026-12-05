@@ -19,8 +19,9 @@ export function SiteHeader({ config, currentPath }: Props) {
   const strings = uiStringsFor(config.language || "en");
   const nav = config.nav || [];
   return (
+    <>
+    <a className="skip" href="#content">{strings.skipToContent}</a>
     <header className="site-header">
-      <a className="skip" href="#content">{strings.skipToContent}</a>
       <div className="header-inner">
         <a className="brand" href="/">
           {config.brandLogo ? <img src={config.brandLogo} alt="" width={32} height={32} /> : null}
@@ -47,6 +48,7 @@ export function SiteHeader({ config, currentPath }: Props) {
         ))}
       </div>
     </header>
+    </>
   );
 }
 

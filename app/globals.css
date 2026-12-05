@@ -154,6 +154,9 @@ img { max-width: 100%; height: auto; display: block; }
   padding-inline: 0;
 }
 .page .ss-section.ss-band {
+  padding-inline: 0;
+}
+.page .ss-section.ss-band > .ss-container {
   padding-inline: 16px;
 }
 .hero { padding: 4px 0 2px; }

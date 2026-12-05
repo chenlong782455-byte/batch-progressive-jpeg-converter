@@ -26,7 +26,7 @@ const LAYOUT_CSS = `@layer theme, base, components, utilities;
 	.ss-section{box-sizing:border-box;width:min(100%,var(--container,1120px));margin-inline:auto;padding-block:var(--space-section,clamp(56px,8vw,96px));padding-inline:var(--gutter,clamp(16px,4vw,32px))}
 	.ss-section>.ss-container{box-sizing:border-box;width:100%;max-width:none;margin-inline:0;padding-inline:0}
 .ss-section:not(.ss-band)+.ss-section:not(.ss-band){padding-block-start:0}
-.ss-band{background:var(--surface-alt,var(--surface,transparent));padding-inline:var(--gutter,clamp(16px,4vw,32px))}
+.ss-band{background:var(--surface-alt,var(--surface,transparent));padding-inline:0}
 .ss-section>.ss-container{display:flex;flex-direction:column;gap:var(--space-group,clamp(20px,3vw,32px))}
 .ss-head,.ss-flow,.ss-point{display:flex;flex-direction:column;gap:var(--space-related,12px);min-width:0}
 .ss-head{max-width:880px}
