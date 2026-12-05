@@ -9,7 +9,7 @@ export default function HowItChecksPage({ config, content }: NativeRouteProps) {
   return (
     <>
       <SiteHeader config={config} currentPath="/how-it-checks/" />
-      <main id="main-content" className="paper-page">
+      <main id="main-content" className="paper-page wrap check-page">
         <article>
           <header className="inner-hero">
             <div>
