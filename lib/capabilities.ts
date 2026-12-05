@@ -4,27 +4,20 @@ import { run as textTransform } from "./capability-ops/text-transform";
 
 export const capabilityContracts: CapabilityContract[] = [
   {
-    "id": "contact-message",
-    "title": "Contact",
-    "summary": "Send a conversion, billing, accessibility or privacy message.",
+    "id": "contact-note",
+    "title": "Contact note",
+    "summary": "Trim the message before the contact form sends it",
     "operation": "text-transform",
     "params": {
       "pipeline": [
-        "trim",
-        "collapse-whitespace"
+        "trim"
       ],
       "sourceInput": "message"
     },
     "execution": "client",
     "privacy": "in-browser",
-    "privacyNote": "The message goes to the site's contact handler, not into the image queue.",
+    "privacyNote": "The message is sent through the site contact form. Images are not attached by this step.",
     "inputs": [
-      {
-        "id": "email",
-        "kind": "text",
-        "label": "Email",
-        "required": true
-      },
       {
         "id": "message",
         "kind": "text",
@@ -35,25 +28,26 @@ export const capabilityContracts: CapabilityContract[] = [
     "outputs": [
       {
         "kind": "text",
-        "label": "Prepared message"
+        "label": "Note"
       }
     ],
     "states": {
-      "idle": "The form is empty.",
-      "working": "The message is being sent.",
-      "success": "The status line says the message was sent.",
-      "error": "The status line says it was not sent and the fields stay filled.",
-      "empty": "Required fields are named."
+      "idle": "Write the input and the result you expected.",
+      "working": "Sending.",
+      "success": "Sent.",
+      "error": "Could not send. Try again.",
+      "empty": "Write the input and the result you expected."
     },
     "validation": [
       {
-        "id": "email",
-        "rule": "an email address",
-        "message": "Enter an email address."
+        "id": "need-message",
+        "rule": "non-empty",
+        "message": "Include the input you gave and the result you expected."
       }
     ],
     "limits": {
-      "notes": "No images are attached."
+      "maxInputBytes": 8000,
+      "notes": "One message"
     },
     "telemetry": [
       "contact-submit"
@@ -62,7 +56,7 @@ export const capabilityContracts: CapabilityContract[] = [
 ];
 
 export const capabilityRunners: Record<string, CapabilityRunner> = {
-  "contact-message": textTransform,
+  "contact-note": textTransform,
 };
 
 export function capabilityById(id?: string): CapabilityContract | undefined {

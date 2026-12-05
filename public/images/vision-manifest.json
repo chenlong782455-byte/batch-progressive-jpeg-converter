@@ -1,7 +1,41 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T17:21:20.014Z",
+  "updatedAt": "2026-12-05T06:18:07.386Z",
   "assets": {
+    "/images/browser-desk.png": {
+      "path": "/images/browser-desk.png",
+      "width": 1184,
+      "height": 864,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#070d0c",
+        "#181915",
+        "#13130e",
+        "#0d110f",
+        "#0c1211"
+      ],
+      "contentDescription": "A person sits at a wooden kitchen table using an open laptop, with a stack of photo prints, a plate of bread and greens, and a glass of water nearby.",
+      "subjectTags": [
+        "person",
+        "laptop",
+        "photo prints",
+        "kitchen table",
+        "workspace"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 86,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media",
+        "gallery-media",
+        "atmospheric-background"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-05T06:18:07.386Z",
+      "sourceEtag": "3e7d18f56085d72b279fdbf85db341a2"
+    },
     "/images/closing-return.png": {
       "path": "/images/closing-return.png",
       "width": 1184,
@@ -107,36 +141,168 @@
       "height": 864,
       "orientation": "landscape",
       "dominantColors": [
-        "#492a16",
-        "#261708",
-        "#6b5539",
-        "#6b5641",
-        "#e5d8c5"
+        "#050200",
+        "#271709",
+        "#150a02",
+        "#382513",
+        "#64472c"
       ],
-      "contentDescription": "A hand holds a small gray card against the glass of a light wood photo frame on a table, with a chair and plant in warm background light.",
+      "contentDescription": "A hand holds a plain gray card against the glass of a wood photo frame showing a loaf of bread, on a dark wooden table in warm light.",
       "subjectTags": [
         "hand",
         "photo frame",
-        "memory card",
-        "living room",
-        "warm light"
+        "gray card",
+        "bread print",
+        "wooden table"
       ],
       "composition": "full-scene",
       "textDensity": "none",
-      "qualityScore": 86,
+      "qualityScore": 88,
       "suitableRoles": [
         "hero-subject",
         "section-media",
-        "gallery-media",
-        "atmospheric-background"
+        "gallery-media"
       ],
       "usage": "page",
       "annotator": "vlm",
-      "annotatedAt": "2026-12-03T17:21:20.014Z",
-      "sourceEtag": "bce034d3d8d0513910112334c0e1e168"
+      "annotatedAt": "2026-12-05T06:17:09.099Z",
+      "sourceEtag": "0cf43bb7fd656b36ad99a1ca9d037a26"
+    },
+    "/images/marker-read.png": {
+      "path": "/images/marker-read.png",
+      "width": 1184,
+      "height": 864,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#07161a",
+        "#2a3639",
+        "#494747",
+        "#524a48",
+        "#0c1c23"
+      ],
+      "contentDescription": "A hand holds a small loupe over the corner of a printed photograph on a dark wooden desk, lit by a desk lamp.",
+      "subjectTags": [
+        "hand",
+        "loupe",
+        "photograph",
+        "desk lamp",
+        "inspection"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 84,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-05T06:18:07.386Z",
+      "sourceEtag": "fc6f1cbea857419e531dd76b79f8378e"
+    },
+    "/images/preset-tabs.png": {
+      "path": "/images/preset-tabs.png",
+      "width": 1184,
+      "height": 864,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#050b0b",
+        "#191712",
+        "#211c15",
+        "#12120d",
+        "#54493c"
+      ],
+      "contentDescription": "A hand reaches into an open dark wooden desk drawer holding a row of blank manila folder tabs, lit from the side.",
+      "subjectTags": [
+        "drawer",
+        "folder tabs",
+        "hand",
+        "desk",
+        "filing",
+        "wood"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 84,
+      "suitableRoles": [
+        "atmospheric-background",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-05T06:17:09.099Z",
+      "sourceEtag": "9be3331e81ec40ed58509dff8874c299"
+    },
+    "/images/proof-folder.png": {
+      "path": "/images/proof-folder.png",
+      "width": 1248,
+      "height": 832,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#171612",
+        "#0d1413",
+        "#28221a",
+        "#241d15",
+        "#35251b"
+      ],
+      "contentDescription": "Two hands place a yellow folder over a thick stack of photo prints tied with a red rubber band on a green table.",
+      "subjectTags": [
+        "hands",
+        "yellow folder",
+        "photo prints",
+        "rubber band",
+        "desk"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 85,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-05T06:18:07.386Z",
+      "sourceEtag": "b4eb15899f38ed4889406f30eb614a8a"
+    },
+    "/images/tick-pass.png": {
+      "path": "/images/tick-pass.png",
+      "width": 1184,
+      "height": 864,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#181512",
+        "#14110e",
+        "#100f0e",
+        "#988a77",
+        "#342d25"
+      ],
+      "contentDescription": "Two photo prints rest on a pale wooden table; the bread print has a pencil tick, while the salad print is unmarked. A hand holds a mug.",
+      "subjectTags": [
+        "photo prints",
+        "pencil tick",
+        "table",
+        "mug",
+        "selection"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 84,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-05T06:18:07.386Z",
+      "sourceEtag": "136a8b2a116ec402ad98ab3875a6e379"
     }
   },
   "vision": {
-    "lastVlmSuccessAt": "2026-12-03T17:21:20.014Z"
+    "lastVlmSuccessAt": "2026-12-05T06:18:07.386Z"
   }
 }

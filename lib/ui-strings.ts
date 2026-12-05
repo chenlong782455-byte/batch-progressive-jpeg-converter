@@ -1,133 +1,54 @@
-// The words the site's own code writes. Approved page copy stays in content/*.json.
-export const uiStrings = {
-  skip: "Skip to content",
-  primary: "Primary",
-  comingSoon: "Coming soon",
-  menu: "Menu",
-  brandShort: "JPEG",
-  signIn: "Sign in",
-  checkout: "Checkout",
-  credit: "Made with ShipSite",
-  drop: "Drop or paste JPEG, PNG or WebP files",
-  emptyDelivery: "Each converted image downloads as a JPEG, and the batch downloads as a ZIP.",
-  workspacePrompt: "Save this delivery in your workspace.",
-  choose: "Choose images",
-  mode: "Output scan mode",
-  progressive: "Progressive JPEG",
-  baseline: "Baseline JPEG",
-  more: "More options",
-  quality: "Re-encoding quality",
-  width: "Maximum width",
-  original: "Keep original size",
-  background: "Background for transparent pixels",
-  white: "White",
-  black: "Black",
-  settingsHint: "Quality, width, or a non-JPEG source uses the re-encode path. Unchanged JPEG uses the coefficient path.",
-  selectHint: "Choose JPEG, PNG, or WebP images first.",
-  qualityError: "Choose a quality from 1 to 100.",
-  fixWidth: "Enter a whole width of at least 1 pixel.",
-  missing: "Add images",
-  example: "Try the Golden Gate sample",
-  exampleMissing: "The Golden Gate sample could not be loaded as a JPEG.",
-  exampleCredit: "The Golden Gate Bridge San Francisco United States by Giuseppe Milo, CC BY 3.0, via Wikimedia Commons.",
-  pasteReady: "Pasted images added to the queue.",
-  processing: "Converting the batch",
-  resultReady: "Verified results",
-  zipCount: "files in this ZIP",
-  partialNote: "Some files failed. This ZIP contains only the verified files.",
-  start: "Convert batch",
-  stop: "Stop",
-  working: "Converting",
-  files: "files ready",
-  ok: "verified",
-  failed: "failed",
-  clear: "Clear queue",
-  queued: "Queued",
-  inspect: "Reading source",
-  damaged: "This file is damaged. Replace or remove it.",
-  unreadable: "Cannot read this file. Replace or remove it.",
-  unconfirmed: "The output marker could not be confirmed. Try again or remove this file.",
-  unsupported: "This file type is not supported. Replace or remove it.",
-  preview: "Preview failed. The file can still be converted if it can be read.",
-  source: "Source",
-  download: "Download JPEG",
-  remove: "Remove",
-  zip: "Download ZIP",
-  partial: "Download partial ZIP",
-  bytes: "bytes",
-  coefficient: "Coefficient conversion",
-  reencode: "Re-encode",
-  unchanged: "Unchanged original",
-  questionsTitle: "Questions about JPEG conversion",
-  returnTool: "Convert images",
-  priceTrust: "Cancel anytime. Images stay in your browser.",
-  checked: "Checked ",
-  monthly: "Monthly",
-  yearly: "Yearly",
-  buyMonthly: "Start monthly",
-  buyAnnual: "Start yearly",
-  cancelAnytime: "Cancel anytime.",
-  billingPeriod: "Billing period",
-  freePlan: "Use the tool",
-  saveYear: "Save",
-  billedYearly: "billed yearly",
-  perMonth: "/month",
-  forever: "forever",
-  save19: "save 19%",
-  useFree: "Convert a batch",
-  noAccount: "No account required.",
-  recommended: "Recommended",
-  billed39: "Billed $39 yearly",
-  save9: "save $9 a year",
-  monthToMonth: "Billed monthly",
-  yourWorkspace: "Your workspace",
-  signInWorkspace: "Sign in to see saved settings and delivery records.",
-  signedInAs: "Signed in as",
-  signOut: "Sign out",
-  savedPresets: "Saved settings",
-  deliveryHistory: "Delivery records",
-  verified: "verified",
-  planUnavailable: "That plan is not available.",
-  orderSummary: "Order summary",
-  year: "year",
-  month: "month",
-  annualCharge: "Charged $39 once a year.",
-  monthlyCharge: "Charged $4 each month.",
-  loadingPlan: "Loading the plan",
-  continueSecure: "Continue to secure checkout",
-  stripeHandoff: "Payment is handled by the payment provider. Images never leave your browser.",
-  email: "Email for the reply",
-  subject: "Subject",
-  message: "Message",
-  messageStored: "Message stored. The owner can reply to the address you gave.",
-  replyChannel: "Reply channel",
-  contactPromise: "The owner reads messages stored here.",
-  writeOwner: "Write to the owner",
-  accountUnavailable: "Sign-in is not connected yet. Conversion still works without an account.",
-  loadingAccount: "Loading your workspace",
-  signedOut: "Sign in to see saved settings and delivery records.",
-  noPresets: "No saved settings yet.",
-  noDeliveries: "No delivery records yet.",
-  startBatch: "Start a new batch",
-  savePreset: "Save these settings",
-  presetName: "Settings name",
-  presetSaved: "Settings saved.",
-  deliverySaved: "Delivery record saved.",
-  workspaceError: "The workspace could not be reached. Try again.",
-  checkoutReady: "Continue to checkout",
-  checkoutMissing: "Choose a plan on the pricing page.",
-  checkoutWait: "Opening checkout",
-  checkoutFailed: "Checkout is not available yet.",
-  sendMessage: "Send message",
-  sending: "Sending",
-  messageSent: "Message stored. The owner can reply to the address you gave.",
-  messageFailed: "The message was not stored. Try again.",
-  emailLabel: "Email for the reply",
-  messageLabel: "Message",
-} as const;
+// The words the site's own code writes, in every language the site serves.
+//
+// Page copy lives in content/*.json. Everything else a visitor reads comes
+// from here: a tool's labels, buttons, placeholders, progress and result
+// states, error messages and their fixes, aria-labels, the header's and the
+// footer's own words. A component never writes a sentence inline.
+//
+// How a page uses it: the page (a server component) knows its language
+// (the resolved locale's code, or siteConfig.language) and passes
+// `uiStringsFor(language)` to its "use client" tool as a prop; the tool
+// renders `t.someKey`. This module imports nothing, so a client component
+// that does import it ships only these strings, never lib/site-config.json.
+// A new language is then a data change: add its entry below and its pages
+// under /{code}/, and no component changes.
+//
+// The site's to write and extend: the starter ships it empty.
 
-export type UiStringKey = keyof typeof uiStrings;
-export type UiStrings = { [K in UiStringKey]: string };
-export function uiStringsFor(_language?: string): UiStrings {
-  return uiStrings;
+/** Every string the site's code uses, in the primary language. */
+const primary = {
+  // toolStart: "Start",
+  // toolErrorTooLarge: "This file is over {limit}. Trim it or pick a smaller one.",
+} satisfies Record<string, string>;
+
+export type UiStringKey = keyof typeof primary;
+export type UiStrings = Record<UiStringKey, string>;
+
+/** Each secondary language, keyed by its locale code ("es", "pt"). Written
+ * for that market, not translated word for word: its examples, units and
+ * genres are the ones its visitors know. A key left out shows the primary
+ * text, which QA reports on that locale's pages. */
+const translations: Record<string, Partial<UiStrings>> = {
+};
+
+/** The strings of one language, the primary text filling any key it lacks. */
+export function uiStringsFor(language: string): UiStrings {
+  const code = (language || "").trim().toLowerCase();
+  const own = translations[code] ?? translations[code.split("-")[0]] ?? {};
+  return { ...primary, ...own } as UiStrings;
+}
+
+/** Fill "{name}" slots: formatMessage(t.toolErrorTooLarge, { limit: "50 MB" }). */
+export function formatMessage(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (slot, name: string) => (name in values ? String(values[name]) : slot));
+}
+
+/** A number as this language writes it (1,234.5 or 1.234,5). */
+export function formatNumber(value: number, language: string, options?: Intl.NumberFormatOptions): string {
+  return new Intl.NumberFormat(language || "en", options).format(value);
+}
+
+/** A price in its own currency, as this language writes it (R$ 29,90, 9,99 €). */
+export function formatPrice(amount: number, currency: string, language: string): string {
+  return new Intl.NumberFormat(language || "en", { style: "currency", currency }).format(amount);
 }

@@ -1,41 +1,51 @@
 {
-  "title": "Batch Progressive JPEG Converter | Contact",
-  "description": "Report a conversion problem, ask about billing or accessibility, or make a privacy request.",
+  "title": "Batch Progressive JPEG Converter: contact",
+  "description": "Contact Batch Progressive JPEG Converter through the form on this page. For a wrong result, include the input you gave and the result you expected.",
   "h1": "Contact",
-  "heroText": "Use the form on this page to reach the owner. This is an independent site run by its owner.",
-  "ctas": [],
+  "heroText": "Write through the form on this page. Say what you need, and include the details below so the message can be acted on. If you only need the check, start at [the check](/).",
+  "ctas": [
+    {
+      "label": "Send a message",
+      "href": "/contact/",
+      "primary": true
+    }
+  ],
   "sections": [
     {
-      "id": "conversion-issues",
-      "title": "Report a conversion issue",
-      "body": "Include your browser, source format, pixel dimensions, and the result you expected. For a baseline JPEG or ZIP download issue, include the exact status shown in the [batch conversion tool](/).",
+      "id": "what-to-include",
+      "title": "What to include",
+      "body": "A useful message names the problem and the facts needed to look it up. One specific note is enough.",
       "items": [
         {
-          "title": "Conversion and publishing details",
-          "body": "Describe the quality setting or whether the source had a transparent background, if relevant. If the image exceeds your publishing platform’s maximum width, include that limit. Do not send the original image."
+          "title": "A wrong result",
+          "body": "Include the input you gave and the result you expected. Add what you saw, in a sentence."
         },
         {
-          "title": "Outside this tool",
-          "body": "Support cannot repair damaged source files or troubleshoot your site's publishing software."
+          "title": "A plan or a charge",
+          "body": "Include the plan name, the date, and the amount on the receipt. Prices sit on [Workspace pricing](/pricing/), and charge outcomes on the [refunds page](/refund/)."
+        },
+        {
+          "title": "Privacy or deletion",
+          "body": "Include the account email and what you want removed. What the site holds is on the [privacy page](/privacy/)."
         }
       ]
     },
     {
-      "id": "other-requests",
-      "title": "Other requests",
-      "body": "Leave a reply address and include only the information needed to handle your request.",
+      "id": "what-we-cannot-do",
+      "title": "What we cannot do",
+      "body": "Some requests cannot be finished from this form, even when the note is complete.",
       "items": [
         {
-          "title": "Accessibility",
-          "body": "Name the page, the step you could not finish, and any assistive technology you used."
+          "title": "An image never sent",
+          "body": "An image that was only checked in the browser cannot be mailed back. Download it from the check while that page is open."
         },
         {
-          "title": "Billing",
-          "body": "Include the receipt reference or billing date. Do not share card numbers or passwords."
+          "title": "Another company's account",
+          "body": "A license, bill or login at another company has to be handled with that company."
         },
         {
-          "title": "Privacy and rights",
-          "body": "Describe what you want corrected, removed, or reviewed. See the [privacy notice](/privacy/) for what information the site handles."
+          "title": "A feature date",
+          "body": "A missing feature can be requested. A date for building it is not promised from this form."
         }
       ]
     }
@@ -44,10 +54,18 @@
     "@context": "https://schema.org",
     "@type": "Article",
     "headline": "Contact",
+    "inLanguage": "en",
     "url": "https://site.example/contact/",
+    "mainEntityOfPage": "https://site.example/contact/",
+    "author": {
+      "@type": "Organization",
+      "name": "Batch Progressive JPEG Converter",
+      "url": "https://site.example/"
+    },
     "publisher": {
       "@type": "Organization",
-      "name": "Batch Progressive JPEG Converter"
+      "name": "Batch Progressive JPEG Converter",
+      "url": "https://site.example/"
     }
   }
 }

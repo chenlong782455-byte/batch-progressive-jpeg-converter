@@ -1,55 +1,93 @@
 {
-  "title": "Terms of Service — Batch Progressive JPEG Converter",
-  "description": "Terms of Service for Batch Progressive JPEG Converter: data practices, commitments, and how to reach the operator.",
-  "h1": "Terms of Service",
-  "heroText": "This page states the terms of service for Batch Progressive JPEG Converter. Practices change only after this page is updated.",
-  "ctas": [],
+  "title": "Batch Progressive JPEG Converter: terms",
+  "description": "Terms for Batch Progressive JPEG Converter: what you may use the check for, what a passed check does not promise, and where plan and refund rules live.",
+  "h1": "Terms",
+  "heroText": "These terms cover use of Batch Progressive JPEG Converter, the account, and paid plans. The check itself is on the [home page](/).",
+  "ctas": [
+    {
+      "label": "Read refunds and cancellation",
+      "href": "/refund/",
+      "primary": true
+    }
+  ],
   "sections": [
     {
-      "id": "terms",
-      "title": "Terms",
-      "body": "By using Batch Progressive JPEG Converter you agree to these terms. If you do not agree, please stop using the site. The basic tool is free to use, with no usage cap and no account required. A paid plan is optional; its price, renewal, cancellation and refund are as stated on the pricing page and in the refund policy."
+      "id": "using-the-check",
+      "title": "Using the check",
+      "body": "You may run the check on images you have the right to convert. You may not use the site to break into another system.",
+      "items": [
+        {
+          "title": "Your images",
+          "body": "You are responsible for the images you convert and for where you publish the JPEG you download."
+        },
+        {
+          "title": "No disruption",
+          "body": "Do not attempt to disrupt the site, the checkout, or another visitor's account."
+        }
+      ]
     },
     {
-      "id": "acceptable-use",
-      "title": "Acceptable Use",
-      "body": "Use the site lawfully. Only process files and content you have the right to use, do not use it to infringe anyone else's copyright or other rights, do not try to disrupt, overload or get around how the site works, and do not scrape it at volume with automated tools. Use that breaks these rules may be blocked."
+      "id": "what-is-not-promised",
+      "title": "What is not promised",
+      "body": "The check reports encoding. It does not promise a pass in every other tool, or a legal clearance.",
+      "items": [
+        {
+          "title": "Encoding only",
+          "body": "A progressive or baseline result means the file was written that way and checked. It is not a certificate from a standards body."
+        },
+        {
+          "title": "No rights clearance",
+          "body": "Paying, or passing the check, does not transfer ownership of an image or of this site."
+        }
+      ]
     },
     {
-      "id": "your-content",
-      "title": "Your Content",
-      "body": "Files, text and settings you provide stay yours. The site uses them only to do the processing you asked for, and processing that runs in your browser does not send your content to the operator. You are responsible for the content you provide and for how you use the results."
-    },
-    {
-      "id": "intellectual-property",
-      "title": "Intellectual Property",
-      "body": "The site's text, design, code and images belong to the operator of Batch Progressive JPEG Converter or its licensors. You may use the results you create with the site's tools for personal or commercial purposes; you may not copy or resell the site itself without permission."
-    },
-    {
-      "id": "no-warranty",
-      "title": "No Warranty",
-      "body": "The site is provided “as is”, without warranties of any kind, express or implied, including accuracy of results, fitness for a particular purpose, or uninterrupted availability. Treat results as a starting point and check them before relying on them for anything important."
-    },
-    {
-      "id": "limitation-of-liability",
-      "title": "Limitation Of Liability",
-      "body": "To the extent the law allows, the operator is not liable for any indirect, incidental or consequential loss arising from using or being unable to use the site, including loss of data or files. Keep a copy of your original files."
+      "id": "plans-and-payment",
+      "title": "Plans and payment",
+      "body": "Paid use is Workspace, billed as shown on [Workspace pricing](/pricing/). Cancellation and refunds are only on the [refunds page](/refund/).",
+      "items": [
+        {
+          "title": "The period you choose",
+          "body": "The period you confirm at checkout is the period you buy. A later change is a billing question, not a second set of rules."
+        },
+        {
+          "title": "Who runs the site",
+          "body": "Who runs the site is stated on the [about page](/about/). These terms do not add a person, a team or a credential."
+        }
+      ]
     },
     {
       "id": "changes-to-these-terms",
-      "title": "Changes To These Terms",
-      "body": "These terms may change as the site changes. The updated terms are published on this page and apply from then on; continuing to use the site after an update means you accept them."
-    },
-    {
-      "id": "non-affiliation",
-      "title": "Non-Affiliation",
-      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
+      "title": "Changes to these terms",
+      "body": "If these terms change, the new text is published on this page. Use after that publication is use under the new text.",
+      "items": [
+        {
+          "title": "No separate notice period",
+          "body": "This page does not promise a number of days of advance notice. The published text is the text in force."
+        },
+        {
+          "title": "Older copies",
+          "body": "A saved copy of an older page is not the agreement. The page at this address is."
+        }
+      ]
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "WebPage",
-    "name": "Terms of Service",
-    "dateModified": "2026-12-03"
+    "@type": "Article",
+    "headline": "Terms",
+    "inLanguage": "en",
+    "url": "https://site.example/terms/",
+    "mainEntityOfPage": "https://site.example/terms/",
+    "author": {
+      "@type": "Organization",
+      "name": "Batch Progressive JPEG Converter",
+      "url": "https://site.example/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Batch Progressive JPEG Converter",
+      "url": "https://site.example/"
+    }
   }
 }

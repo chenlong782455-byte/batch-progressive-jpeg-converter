@@ -24,12 +24,11 @@
 //
 // Every word is a prop (lib/ui-strings.ts and the contract), never a literal here, and every price comes from the
 // pricing contract's entry offer: offer.button, offer.terms and offer.href are the contract's own (Shipsite's brief
-// gives them). While the site launches free first, the button is Coming soon, not a checkout link.
+// gives them). The button links /api/pay/checkout only. There is no slot for counts, reviews or deadlines.
 //
 // Funnel and experiment marks (selling funnel contract): each card carries data-shipsite-paywall with
 // data-shipsite-moment, data-shipsite-offer and, when given, data-shipsite-variant; its button carries
-// data-shipsite-cta with the same tags. This site launches free first (no domain, Google sign-in or
-// payment platform yet), so the button is not a buy control. With `experiment` the card also carries
+// data-shipsite-cta with the same tags, data-shipsite-checkout and data-product. With `experiment` the card also carries
 // data-experiment and data-variant (lib/experiments.ts applyExperimentAttributes shows the assigned one).
 
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from "react";
@@ -41,13 +40,13 @@ export type PaywallMoment = "wait" | "limit" | "result" | "export" | "return";
 export type PaywallOffer = {
   /** The offer's id for the funnel (data-shipsite-offer): short, no spaces, such as "studio-intro". */
   id: string;
-  /** The plan's tier id. Not rendered while sales are off. */
+  /** The plan's tier id (data-product). */
   tierId: string;
   /** The button's words with today's price: "Get Studio — $2 first month". */
   button: string;
   /** The terms line under it: "then $9/month"; null when nothing follows today's price. */
   terms: string | null;
-  /** Unused while the site launches free first. A later change may point this at checkout. */
+  /** Straight to the plan's checkout: "/api/pay/checkout?plan=studio". */
   href: string;
 };
 
@@ -155,7 +154,7 @@ function cardMarks(moment: PaywallMoment, offer: PaywallOffer, marks: Marks): Re
 }
 
 function ctaMarks(moment: PaywallMoment, offer: PaywallOffer, marks: Marks): Record<string, string> {
-  const out: Record<string, string> = { "data-shipsite-cta": "", "data-shipsite-moment": moment, "data-shipsite-offer": offer.id };
+  const out: Record<string, string> = { "data-shipsite-cta": "", "data-shipsite-moment": moment, "data-shipsite-offer": offer.id, "data-shipsite-checkout": "", "data-product": offer.tierId };
   if (marks.variant && TAG.test(marks.variant)) out["data-shipsite-variant"] = marks.variant;
   return out;
 }
@@ -195,11 +194,10 @@ function Title({ level, id, children }: { level: HeadingLevel; id: string; child
   return <Tag id={id} style={look.title}>{children}</Tag>;
 }
 
-function Checkout({ offer }: { moment: PaywallMoment; offer: PaywallOffer; marks: Marks }) {
-  // Free-first launch: nothing to buy, so this is never a checkout control.
+function Checkout({ moment, offer, marks }: { moment: PaywallMoment; offer: PaywallOffer; marks: Marks }) {
   return (
     <>
-      <span role="text" style={look.button}>Coming soon</span>
+      <a href={offer.href} {...ctaMarks(moment, offer, marks)} style={look.button}>{offer.button}</a>
       {offer.terms ? <p style={look.terms}>{offer.terms}</p> : null}
     </>
   );

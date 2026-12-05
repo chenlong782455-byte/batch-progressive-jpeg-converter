@@ -1,13 +1,22 @@
 {
   "available": [
+    "/images/browser-desk.png",
     "/images/closing-return.png",
     "/images/delivery-order.png",
     "/images/edge-check.png",
     "/images/frame-check.png",
+    "/images/marker-read.png",
+    "/images/preset-tabs.png",
+    "/images/proof-folder.png",
+    "/images/tick-pass.png",
     "/images/vision-manifest.json",
+    "/images/entities/vayce-progressive.svg",
+    "/images/entities/theimgapp-progressive.svg",
+    "/images/entities/convertft-interlace.svg",
     "/images/entities/saved-presets.svg",
-    "/images/entities/delivery-records.svg",
-    "/images/entities/workspace-access.svg"
+    "/images/entities/new-delivery-records.svg",
+    "/images/entities/retained-delivery-records.svg",
+    "/images/entities/seats.svg"
   ],
   "missing": []
 }

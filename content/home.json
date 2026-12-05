@@ -1,132 +1,190 @@
 {
-  "title": "Batch Progressive JPEG Converter | Free Browser Tool",
-  "description": "Batch Progressive JPEG Converter: check scan modes, convert to progressive or baseline JPEG, and download verified files free. No image uploads.",
+  "title": "Batch Progressive JPEG Converter: free, in your browser",
+  "description": "Batch Progressive JPEG Converter checks JPEG, PNG, and WebP files, writes progressive or baseline JPEG, and downloads the files that passed. Free, no upload.",
   "h1": "Batch Progressive JPEG Converter",
-  "heroText": "Check JPEG, PNG, and WebP files in one batch and deliver JPEGs in the scan mode you need. Conversion and downloads are free without an account. Local processing keeps your images in your browser.",
+  "heroText": "Drop JPEG, PNG, and WebP files and get each one back as a progressive JPEG, or as baseline JPEG when an older viewer needs it. Conversion runs in your browser with no file count cap, and the pictures are not uploaded. Download a single file or the whole batch as a zip of the files that passed.",
   "ctas": [
     {
-      "label": "Understand scan modes",
-      "href": "/#scan-modes",
+      "label": "Convert this batch",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "See Workspace pricing",
+      "href": "/pricing/",
       "primary": false
     }
   ],
   "sections": [
     {
-      "id": "scan-modes",
-      "title": "Choose a scan mode",
-      "body": "A progressive JPEG can show a rough view of the entire photo before fine detail arrives. A baseline JPEG is drawn in order as its image data arrives. Choose for the place the files will be used.",
+      "id": "what-you-get",
+      "title": "What you get back",
+      "body": "The batch is judged file by file. A failed file is named in the result list and does not stop the rest.",
       "items": [
         {
-          "title": "For a storefront refresh",
-          "body": "Use progressive output when you want visitors on a slow connection to see the shape of a large product photo while details fill in. The effect is easiest to notice on large images that are still loading."
+          "title": "Pass or fail, per file",
+          "body": "Each file is marked baseline or progressive before conversion, then checked again on the file you download."
         },
         {
-          "title": "For an older receiver",
-          "body": "Use baseline output when an older device or a delivery specification requires it. If you're unsure about a particular receiver, test one representative image there before preparing the full batch."
+          "title": "Either encoding",
+          "body": "Ask for progressive JPEG for the web, or baseline JPEG when an older viewer cannot read scans."
+        },
+        {
+          "title": "A background color for transparency",
+          "body": "PNG and WebP with transparent pixels are flattened onto a background color you choose, because JPEG has no transparency."
         }
       ]
     },
     {
-      "id": "verification",
-      "title": "Check before handing off",
-      "body": "The filename extension does not tell you how a file was encoded. The converter reads the JPEG’s start of frame marker, which identifies its encoding process, and checks the newly encoded file separately.",
-      "items": [
-        {
-          "title": "Read the marker",
-          "body": "SOF0 identifies baseline DCT and SOF2 identifies progressive DCT, as shown in Table B.1 of the [ITU JPEG standard](https://www.itu.int/rec/T-REC-T.81/en) (December 3, 2026)."
-        },
-        {
-          "title": "Inspect before deciding",
-          "body": "If a client has already supplied a JPEG that meets your delivery requirement, keep the original. Finding out which mode it uses does not require generating another copy. [Check whether a JPEG is progressive](/how-it-checks/) reads the marker without writing a new file."
-        }
-      ]
+      "id": "why-here",
+      "title": "Same queue, both encodings",
+      "body": "Three free tools already convert. None of them, as read on 3 December 2026, returns a checked baseline JPEG in the same queue.",
+      "table": {
+        "caption": "What three free converters return, as read on 3 December 2026",
+        "columns": [
+          "Tool",
+          "Where it runs",
+          "What it returns"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Vayce",
+              "Not stated on the page read that day",
+              "Progressive JPEG, one file or a ZIP of the batch"
+            ],
+            "status": "working",
+            "recordKey": "vayce-progressive",
+            "evidenceRefs": [
+              "ev_022"
+            ],
+            "observedAt": "2026-12-03",
+            "sourceUrl": "https://vayce.app/tools/progressive-jpeg-converter"
+          },
+          {
+            "cells": [
+              "theimgapp",
+              "Not stated on the result read that day",
+              "Progressive JPEG, up to 50 files, no signup"
+            ],
+            "status": "working",
+            "recordKey": "theimgapp-progressive",
+            "evidenceRefs": [
+              "ev_074"
+            ],
+            "observedAt": "2026-12-03",
+            "sourceUrl": "https://www.theimgapp.com/tools/progressive-jpeg"
+          },
+          {
+            "cells": [
+              "ConvertFT",
+              "On ConvertFT's servers",
+              "Progressive JPEG or PNG, from WebP, HEIC, and AVIF, in a batch"
+            ],
+            "status": "working",
+            "recordKey": "convertft-interlace",
+            "evidenceRefs": [
+              "ev_031"
+            ],
+            "observedAt": "2026-12-03",
+            "sourceUrl": "https://convertft.com/image-tools/interlacing"
+          }
+        ],
+        "lastCheckedAt": "2026-12-03"
+      }
     },
     {
-      "id": "quality",
-      "title": "Prepare the image",
-      "body": "Quality and background color affect what the image looks like, independently of how it loads. Test the settings on a representative source before using them on a whole product range.",
+      "id": "two-ways",
+      "title": "Two ways a JPEG can change",
+      "body": "A JPEG that already exists can change encoding without being painted again. A PNG or WebP has to be painted first. The [jpegtran manual](https://man.archlinux.org/man/jpegtran.1.en) describes the first path.",
       "items": [
         {
-          "title": "Keep edges clean",
-          "body": "JPEG has no transparency. A transparent background is flattened to the color you choose; for a cutout product photo, match that color to the page behind it and inspect the edges at full size."
+          "title": "Rearrange, do not repaint",
+          "body": "An existing JPEG can move between baseline and progressive by rearranging its compressed data, so the picture is not decoded and painted again."
         },
         {
-          "title": "Look at the hardest details",
-          "body": "Check fabric weave, lettering, and soft gradients when choosing a quality setting. Lower quality can make blocks or halos easier to see there, even when a thumbnail looks fine."
+          "title": "Paint, then encode",
+          "body": "PNG and WebP have no JPEG data to rearrange, so they are painted onto the chosen background color and encoded fresh."
         },
         {
-          "title": "Keep a master",
-          "body": "A JPEG that already matches the scan mode you chose is delivered as the original bytes, without rewriting its pixels. Quality, a width limit, a background color, or a PNG or WebP source uses the re-encode path, which writes a new lossy JPEG. Keep the original when making a second version."
+          "title": "Scans, not file size",
+          "body": "Progressive stores the picture as several scans. A slow connection can show a rough image before the last scan arrives; the file is not promised to be smaller. [MDN](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Support_issues) names progressive JPEG as a way to show a low-quality image while it is still loading."
         }
       ]
     },
     {
       "id": "limits",
-      "title": "Batch limits and recovery",
-      "body": "Your browser and device determine how much a batch can handle. A small file on disk can still take substantial memory when it opens into a large picture.",
+      "title": "What stays free, and what Workspace keeps",
+      "body": "Conversion and download need no account. Workspace is for the next release, when the same settings and a written record should still be there.",
       "items": [
         {
-          "title": "Split demanding batches",
-          "body": "If your phone struggles with a folder of full-resolution photos, try fewer at a time. Let the current batch finish before adding the next; you can work from the same source folder."
+          "title": "Free, no file count cap",
+          "body": "Check, convert, and download with no account and no monthly file cap. Pictures stay in the browser for that visit."
         },
         {
-          "title": "Keep the successful results",
-          "body": "A failed file does not stop the rest of the batch. If one image cannot be read, open the original in its source app and export a fresh copy before trying that image again."
+          "title": "Workspace, $4 a month",
+          "body": "One seat, 10 saved presets, 100 new delivery records a month, and the latest 100 records kept. Sign in to save them."
+        },
+        {
+          "title": "Or $39 a year",
+          "body": "The same seat, presets, and records, billed $39 today and renewed yearly. Cancel and renewal stops at the period's end; no refund is promised."
+        },
+        {
+          "title": "Records are settings, not pictures",
+          "body": "A saved record stores the preset and the pass or fail note. It does not store the image, and it does not name the file."
         }
       ]
     },
     {
-      "id": "delivery",
-      "title": "Hand off the batch",
-      "body": "Download individual results when replacing a few assets, or use a ZIP download for a single handoff. Keep exported images separate from originals so the wrong version does not go into the publishing folder.",
-      "items": [
-        {
-          "title": "Label the handoff",
-          "body": "If a colleague is publishing the batch, include the target page or product range in your handoff so they know which assets the files replace."
-        },
-        {
-          "title": "Reuse delivery settings",
-          "body": "If this is a recurring job, [see Workspace pricing](/pricing/) for reusable settings and delivery records."
-        }
-      ]
-    },
-    {
-      "id": "closing",
-      "title": "Ready to convert?",
-      "body": "Start with the photos for your next update."
+      "id": "close",
+      "title": "Run the batch",
+      "body": "Open the converter above when the files are ready."
     }
   ],
   "faq": [
     {
-      "question": "Will a progressive file always be smaller?",
-      "answer": "No. Scan mode alone does not guarantee a smaller download. If your publisher sets a file-size cap, check the actual bytes of the exported image against that cap before submitting it."
+      "question": "Will a browser show a progressive JPEG?",
+      "answer": "Current browsers paint a progressive JPEG. Ask for baseline when the viewer is an older device album that still expects one scan, as Rockbox users do for album art."
     },
     {
-      "question": "Is an interlaced PNG a progressive JPEG?",
-      "answer": "No. Interlaced PNG is a separate format that can also reveal an image in passes. If your destination requires PNG, keep a PNG copy; this tool exports JPEG only."
+      "question": "Can I share a preset without an account?",
+      "answer": "No. A preset is saved to the signed-in Workspace, so the next batch can reuse it. There is no public link for a preset, and conversion itself does not need the account."
     },
     {
-      "question": "Which file should I check after publishing?",
-      "answer": "Check the actual image served by the page, not the copy on your computer. A publishing system can generate its own versions for different screen sizes, so the served file may differ from the one you uploaded."
+      "question": "What happens if I close the tab before downloading?",
+      "answer": "The pictures exist only for that visit. Closing the tab, clearing the batch, or leaving the page releases them. Download the files you need before you go."
     },
     {
-      "question": "Can I report an unexpected result without sending my photo?",
-      "answer": "Yes. Use the [contact form](/contact/) and describe your source format, the mode you expected, and what you saw. Include the browser and device you used. Leave the original photo out of your message."
+      "question": "Who runs Batch Progressive JPEG Converter?",
+      "answer": "It is an independent site run by its owner. It is not affiliated with Vayce, theimgapp, ConvertFT, or the JPEG standards bodies. How a file is judged is on [How it checks](/how-it-checks/)."
+    },
+    {
+      "question": "What if one result looks wrong?",
+      "answer": "Write through the form on [Contact](/contact/). Include the input you used and the result you expected, so the message can be checked against that batch."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "SoftwareApplication",
+        "@type": "WebPage",
         "name": "Batch Progressive JPEG Converter",
         "url": "https://site.example/",
+        "description": "Check JPEG, PNG, and WebP files and download progressive or baseline JPEG, in the browser."
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "Batch Progressive JPEG Converter",
         "applicationCategory": "MultimediaApplication",
-        "operatingSystem": "Web browser",
+        "operatingSystem": "Web",
         "offers": {
           "@type": "Offer",
           "price": "0",
           "priceCurrency": "USD"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Batch Progressive JPEG Converter"
         }
       },
       {
@@ -134,34 +192,42 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "Will a progressive file always be smaller?",
+            "name": "Will a browser show a progressive JPEG?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. Scan mode alone does not guarantee a smaller download. If your publisher sets a file-size cap, check the actual bytes of the exported image against that cap before submitting it."
+              "text": "Current browsers paint a progressive JPEG. Ask for baseline when the viewer is an older device album that still expects one scan, as Rockbox users do for album art."
             }
           },
           {
             "@type": "Question",
-            "name": "Is an interlaced PNG a progressive JPEG?",
+            "name": "Can I share a preset without an account?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. Interlaced PNG is a separate format that can also reveal an image in passes. If your destination requires PNG, keep a PNG copy; this tool exports JPEG only."
+              "text": "No. A preset is saved to the signed-in Workspace, so the next batch can reuse it. There is no public link for a preset, and conversion itself does not need the account."
             }
           },
           {
             "@type": "Question",
-            "name": "Which file should I check after publishing?",
+            "name": "What happens if I close the tab before downloading?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Check the actual image served by the page, not the copy on your computer. A publishing system can generate its own versions for different screen sizes, so the served file may differ from the one you uploaded."
+              "text": "The pictures exist only for that visit. Closing the tab, clearing the batch, or leaving the page releases them. Download the files you need before you go."
             }
           },
           {
             "@type": "Question",
-            "name": "Can I report an unexpected result without sending my photo?",
+            "name": "Who runs Batch Progressive JPEG Converter?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. Use the contact form and describe your source format, the mode you expected, and what you saw. Include the browser and device you used. Leave the original photo out of your message."
+              "text": "It is an independent site run by its owner. It is not affiliated with Vayce, theimgapp, ConvertFT, or the JPEG standards bodies. How a file is judged is on [How it checks](/how-it-checks/)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What if one result looks wrong?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Write through the form on [Contact](/contact/). Include the input you used and the result you expected, so the message can be checked against that batch."
             }
           }
         ]

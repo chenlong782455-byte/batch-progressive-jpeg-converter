@@ -1,123 +1,199 @@
 {
-  "title": "Batch Progressive JPEG Converter | Workspace Pricing",
-  "description": "Compare free batch conversion with Workspace for recurring deliveries. See monthly and yearly billing.",
-  "h1": "Workspace Pricing",
-  "heroText": "Use Free for occasional jobs. Choose Workspace if you prepare batches for the same site or client and want to keep settings and delivery details together.",
+  "title": "Batch Progressive JPEG Converter pricing",
+  "description": "Workspace pricing for Batch Progressive JPEG Converter. For people who want a plan rather than a one-off check. The card is what you pay.",
+  "h1": "Workspace pricing",
+  "heroText": "Workspace is for someone who runs the check more than once. The check on the [home page](/) runs before any plan; this page is only the plan.",
   "ctas": [
     {
-      "label": "Convert a free batch",
-      "href": "/",
-      "primary": true
+      "label": "Get Workspace",
+      "href": "/checkout/",
+      "primary": true,
+      "action": "checkout",
+      "product": "workspace",
+      "provider": "stripe"
+    },
+    {
+      "label": "Get Workspace for the year",
+      "href": "/checkout/",
+      "primary": false,
+      "action": "checkout",
+      "product": "workspace-yearly",
+      "provider": "stripe"
     }
   ],
   "sections": [
     {
       "id": "plans",
       "title": "Plans",
-      "body": "This is an independent site run by its owner.",
+      "body": "Free sits beside the two Workspace periods. The billing view opens on monthly.",
       "items": [
         {
           "title": "Free",
-          "body": "$0. Convert batches in your browser, verify the output, and download files individually or together."
+          "body": "For a one-off check. Run [the check on the homepage](/). $0."
         },
         {
           "title": "Workspace",
-          "body": "Saved presets: 10. New delivery records per month: 100. Retained delivery records: 100. Seats: 1."
+          "body": "For one person who repeats the check. $4 a month."
         },
         {
           "title": "Workspace",
-          "body": "$3.25 a month equivalent, billed $39 a year. Save about 19% compared with twelve monthly payments. Same Workspace features and limits with yearly billing."
+          "body": "For the same person, billed once a year. $3.25 a month, save 19%, billed $39 yearly. Best value."
         }
       ]
     },
     {
-      "id": "comparison",
-      "title": "Plan comparison",
-      "body": "Both plans use the same conversion and verification process.",
+      "id": "allowances",
+      "title": "Allowances",
+      "body": "Both periods include the allowances below.",
       "table": {
-        "caption": "What Workspace adds",
+        "caption": "Workspace allowances",
         "columns": [
-          "Feature",
-          "Free",
-          "Workspace"
+          "Allowance",
+          "Monthly",
+          "Yearly"
         ],
         "rows": [
           {
             "cells": [
               "Saved presets",
-              "Not included",
-              "Reuse conversion settings"
+              "10",
+              "10"
             ],
-            "recordKey": "saved-presets"
+            "status": "working",
+            "recordKey": "saved-presets",
+            "observedAt": "2026-12-03",
+            "sourceUrl": "https://site.example/pricing/"
           },
           {
             "cells": [
-              "Delivery records",
-              "Not included",
-              "Keep batch delivery details"
+              "New delivery records per month",
+              "100",
+              "100"
             ],
-            "recordKey": "delivery-records"
+            "status": "working",
+            "recordKey": "new-delivery-records",
+            "observedAt": "2026-12-03",
+            "sourceUrl": "https://site.example/pricing/"
           },
           {
             "cells": [
-              "Workspace access",
-              "Not included",
-              "Individual account"
+              "Retained delivery records",
+              "100",
+              "100"
             ],
-            "recordKey": "workspace-access"
+            "status": "working",
+            "recordKey": "retained-delivery-records",
+            "observedAt": "2026-12-03",
+            "sourceUrl": "https://site.example/pricing/"
+          },
+          {
+            "cells": [
+              "Seats",
+              "1",
+              "1"
+            ],
+            "status": "working",
+            "recordKey": "seats",
+            "observedAt": "2026-12-03",
+            "sourceUrl": "https://site.example/pricing/"
           }
         ],
-        "lastCheckedAt": ""
+        "lastCheckedAt": "2026-12-03"
       }
     },
     {
-      "id": "checkout-trust",
-      "title": "Payment",
-      "body": "Checkout is not available yet. Paid plans stay listed as Coming soon, with nothing to buy today."
+      "id": "trust",
+      "title": "Before you pay",
+      "body": "Secure checkout. Cancel anytime."
     }
   ],
   "faq": [
     {
-      "question": "When am I charged?",
-      "answer": "Nothing is charged today. Checkout is not available yet, so a paid plan stays Coming soon."
+      "question": "Does the price change after the first charge?",
+      "answer": "No. There is no intro offer. The figure on the card is the price that renews, monthly or yearly."
     },
     {
-      "question": "How do I stop renewal?",
-      "answer": "There is no account and nothing to cancel today. When paid plans open, cancellation will be available from the pricing page."
+      "question": "What if I cancel?",
+      "answer": "Cancellation and refunds are on [Refunds and cancellation](/refund/). Saved presets and delivery records follow the rules on that page."
     },
     {
-      "question": "How do I request a refund?",
-      "answer": "Follow the refund request instructions in the [subscription terms](/terms/)."
+      "question": "Do you store card numbers?",
+      "answer": "No. Checkout hands the card to the payment provider. This site does not keep the card number."
+    },
+    {
+      "question": "Can I change plans later?",
+      "answer": "Yes. The account page is where a plan change starts. The new price applies on the next charge."
+    },
+    {
+      "question": "Is yearly a different plan?",
+      "answer": "No. It is the same Workspace plan, billed once a year instead of each month."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "url": "https://site.example/pricing/",
-    "mainEntity": [
+    "@graph": [
       {
-        "@type": "Question",
-        "name": "When am I charged?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Nothing is charged today. Checkout is not available yet, so a paid plan stays Coming soon."
+        "@type": "WebPage",
+        "@id": "https://site.example/pricing/",
+        "url": "https://site.example/pricing/",
+        "name": "Batch Progressive JPEG Converter pricing",
+        "description": "Workspace pricing for Batch Progressive JPEG Converter. For people who want a plan rather than a one-off check. The card is what you pay.",
+        "inLanguage": "en",
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "Batch Progressive JPEG Converter",
+          "url": "https://site.example/"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Batch Progressive JPEG Converter",
+          "url": "https://site.example/"
         }
       },
       {
-        "@type": "Question",
-        "name": "How do I stop renewal?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "There is no account and nothing to cancel today. When paid plans open, cancellation will be available from the pricing page."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "How do I request a refund?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Follow the refund request instructions in the subscription terms."
-        }
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does the price change after the first charge?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. There is no intro offer. The figure on the card is the price that renews, monthly or yearly."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What if I cancel?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Cancellation and refunds are on the refunds page. Saved presets and delivery records follow the rules on that page."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do you store card numbers?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Checkout hands the card to the payment provider. This site does not keep the card number."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I change plans later?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The account page is where a plan change starts. The new price applies on the next charge."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is yearly a different plan?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. It is the same Workspace plan, billed once a year instead of each month."
+            }
+          }
+        ]
       }
     ]
   }

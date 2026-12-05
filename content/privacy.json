@@ -1,40 +1,107 @@
 {
-  "title": "Privacy Policy — Batch Progressive JPEG Converter",
-  "description": "Privacy Policy for Batch Progressive JPEG Converter: data practices, commitments, and how to reach the operator.",
-  "h1": "Privacy Policy",
-  "heroText": "This page states the privacy policy for Batch Progressive JPEG Converter. Practices change only after this page is updated.",
-  "ctas": [],
+  "title": "Batch Progressive JPEG Converter: privacy",
+  "description": "Privacy for Batch Progressive JPEG Converter: the image from a check is not received by this site, what an account and a message hold, and how to ask for deletion.",
+  "h1": "Privacy",
+  "heroText": "This page says what Batch Progressive JPEG Converter holds about you, and what it does not hold. It is the record of that handling, not a manual for the check.",
+  "ctas": [
+    {
+      "label": "Ask for deletion",
+      "href": "/contact/",
+      "primary": true
+    }
+  ],
   "sections": [
     {
-      "id": "data-categories",
-      "title": "Data Categories",
-      "body": "This site does not actively collect personal data; browsing requires no account and no identifying information."
+      "id": "files-from-a-check",
+      "title": "Files from a check",
+      "body": "This site does not receive the image as part of the check, so it cannot show that picture back later.",
+      "items": [
+        {
+          "title": "No image library",
+          "body": "Files you only run through the check are not kept as an image library on this site."
+        },
+        {
+          "title": "A message is different",
+          "body": "Text you send on the [contact form](/contact/) is kept as a message. That holding is described below."
+        }
+      ]
     },
     {
-      "id": "rights-contact",
-      "title": "Rights/Contact",
-      "body": "You may ask what data relates to you, request corrections, or request deletion. Use the contact options available on this site; the operator responds within a reasonable time."
+      "id": "account-and-messages",
+      "title": "Account and messages",
+      "body": "Sign-in and the contact form are the two places this site holds something you typed or approved.",
+      "items": [
+        {
+          "title": "Google sign-in",
+          "body": "Sign-in from the [sign-in page](/login/) attaches that Google account to the plan. This site does not take the Google password."
+        },
+        {
+          "title": "Messages",
+          "body": "A message sent through the contact form is stored so the owner can read it and act on it."
+        },
+        {
+          "title": "Delivery records",
+          "body": "A delivery record, when the plan includes one, is a note of a delivery, not a copy of the image. Allowances are on [Workspace pricing](/pricing/)."
+        }
+      ]
     },
     {
-      "id": "cookies",
-      "title": "Cookies",
-      "body": "This site uses no non-essential cookies, so no consent banner is required. If analytics or advertising cookies are ever introduced, this policy will be updated first and consent collected as described. Usage is measured only after you explicitly opt in through this site's consent control; until then no measurement data is sent, and you can withdraw consent at any time."
+      "id": "payments",
+      "title": "Payments",
+      "body": "This site stores that a plan is active on the account. It does not store a card number.",
+      "items": [
+        {
+          "title": "Card handling",
+          "body": "The card is entered at [checkout](/checkout/), and Stripe charges it."
+        },
+        {
+          "title": "A charge question",
+          "body": "A question about a charge already made starts on the [refunds page](/refund/)."
+        }
+      ]
     },
     {
-      "id": "non-affiliation",
-      "title": "Non-Affiliation",
-      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
+      "id": "deletion-requests",
+      "title": "Deletion requests",
+      "body": "Ask through the contact form. Include the account email, and say whether you mean the account, the messages, or both.",
+      "items": [
+        {
+          "title": "What the form covers",
+          "body": "The owner can remove the account tie and the messages stored here. The request itself arrives as a message."
+        },
+        {
+          "title": "Outside this form",
+          "body": "A payment record Stripe holds is Stripe's. This form cannot delete that record."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Can I run a check without an account?",
+      "answer": "Yes. The check runs without sign-in. An account is only for a Workspace plan."
     },
     {
-      "id": "your-files",
-      "title": "Your Files",
-      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as its length, format and whether it succeeded), never a file's content or name."
+      "question": "Do you sell the email address from sign-in?",
+      "answer": "No. The address is used to keep the account and to reply if you write. It is not sold."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "WebPage",
-    "name": "Privacy Policy",
-    "dateModified": "2026-12-03"
+    "@type": "Article",
+    "headline": "Privacy",
+    "inLanguage": "en",
+    "url": "https://site.example/privacy/",
+    "mainEntityOfPage": "https://site.example/privacy/",
+    "author": {
+      "@type": "Organization",
+      "name": "Batch Progressive JPEG Converter",
+      "url": "https://site.example/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Batch Progressive JPEG Converter",
+      "url": "https://site.example/"
+    }
   }
 }

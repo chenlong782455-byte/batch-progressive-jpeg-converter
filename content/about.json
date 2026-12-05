@@ -1,44 +1,95 @@
 {
-  "title": "Batch Progressive JPEG Converter | About",
-  "description": "Who runs the site, how it prepares JPEGs for web publishing, and how to get help with a batch.",
-  "h1": "About Batch Progressive JPEG Converter",
-  "heroText": "A publishing tool for site owners and web producers who need to hand off photos in a specific JPEG scan mode.",
-  "ctas": [],
+  "title": "Batch Progressive JPEG Converter: about",
+  "description": "About Batch Progressive JPEG Converter: who it is for, how a result is made in your browser, what the check leaves out, and who runs the site.",
+  "h1": "About this site",
+  "heroText": "Batch Progressive JPEG Converter is for people who need a batch of files as progressive or baseline JPEG before those files go on a page. Run it on [the check](/).",
+  "ctas": [
+    {
+      "label": "Run the check",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "How the encoding check works",
+      "href": "/how-it-checks/",
+      "primary": false
+    }
+  ],
   "sections": [
     {
-      "id": "method",
-      "title": "How conversion works",
-      "body": "Your browser reads JPEG, PNG, and WebP files, encodes them in the requested JPEG scan mode, and checks the result before offering individual files or a ZIP. [How the JPEG check works](/how-it-checks/) explains what SOF0 and SOF2 mean when you only need to inspect a file.",
-      "items": [
+      "id": "how-a-result-is-made",
+      "title": "How a result is made",
+      "body": "What is read, where the check runs, and what you download. The markers are in [how the encoding check works](/how-it-checks/).",
+      "steps": [
         {
-          "title": "Browser limits",
-          "body": "A file the browser cannot decode cannot be converted. [Read the privacy policy](/privacy/) for the distinction between image processing and other site activity."
+          "title": "What it reads",
+          "body": "Each file is a JPEG, a PNG, or a WebP. A progressive JPEG is read from its start of frame marker. The Library of Congress says a decoded progressive image shows every other line first, then the missing lines are filled in ([JPEG DCT Compression Encoding, Progressive](https://www.loc.gov/preservation/digital/formats/fdd/fdd000333.shtml)). An interlaced PNG uses Adam7, the seven-pass order in the PNG specification ([PNG Specification: Data Representation](https://www.libpng.org/pub/png/spec/1.2/PNG-DataRep.html))."
+        },
+        {
+          "title": "Where it runs",
+          "body": "Local processing means the check runs in your browser, on the file you open there. Nothing from that file is uploaded."
+        },
+        {
+          "title": "What you get back",
+          "body": "One converted JPEG, or a zip when the batch has more than one file. The output is checked again before the download starts."
         }
       ]
     },
     {
-      "id": "scope",
-      "title": "What we leave out",
-      "body": "The site does not publish photos to your website or manage a media library."
+      "id": "what-it-leaves-out",
+      "title": "What it leaves out",
+      "body": "The check converts and verifies encoding. It does not edit the picture, host it, or decide whether you may publish it.",
+      "items": [
+        {
+          "title": "No retouching",
+          "body": "Cropping, filters and redraws are outside this check. The pixels you download are the conversion, not a new composition."
+        },
+        {
+          "title": "No hosting",
+          "body": "The site does not publish the JPEG to a content network. You download it and place it yourself."
+        },
+        {
+          "title": "No rights grant",
+          "body": "A passed check does not make the picture yours to post. You still need the right to use the image."
+        },
+        {
+          "title": "Plans are separate",
+          "body": "A paid plan is not part of how a file is checked. Plans are described on [Workspace pricing](/pricing/)."
+        }
+      ]
     },
     {
-      "id": "ownership",
-      "title": "Who runs the site",
-      "body": "This is an independent site run by its owner. Use the [contact form](/contact/) for a batch issue; include the file type and the result you expected, without attaching the original image."
+      "id": "who-runs-it",
+      "title": "Who runs it",
+      "body": "It is an independent site run by its owner. No staff list, credential or founder story is claimed beyond that.",
+      "items": [
+        {
+          "title": "Not affiliated",
+          "body": "This site is not affiliated with the Joint Photographic Experts Group, the authors of the PNG specification, Google or Stripe."
+        },
+        {
+          "title": "Questions",
+          "body": "A question about the site goes through the [contact form](/contact/)."
+        }
+      ]
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "Article",
-    "headline": "About Batch Progressive JPEG Converter",
+    "headline": "About this site",
+    "inLanguage": "en",
     "url": "https://site.example/about/",
+    "mainEntityOfPage": "https://site.example/about/",
     "author": {
       "@type": "Organization",
-      "name": "Batch Progressive JPEG Converter"
+      "name": "Batch Progressive JPEG Converter",
+      "url": "https://site.example/"
     },
     "publisher": {
       "@type": "Organization",
-      "name": "Batch Progressive JPEG Converter"
+      "name": "Batch Progressive JPEG Converter",
+      "url": "https://site.example/"
     }
   }
 }

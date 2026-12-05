@@ -1,0 +1,132 @@
+{
+  "title": "Batch Progressive JPEG Converter: Account",
+  "description": "Open your Workspace account to see saved presets and delivery records, then run another batch or change the plan.",
+  "h1": "Workspace account",
+  "heroText": "Your Workspace account keeps saved presets and delivery records from batches you finish. Run another batch on [Batch Progressive JPEG Converter: free, in your browser](/).",
+  "ctas": [
+    {
+      "label": "Convert a batch",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "See Workspace pricing",
+      "href": "/pricing/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "saved-presets",
+      "title": "Saved presets",
+      "body": "The list starts empty, and the cap is 10. Each entry stores the choices the next batch should reuse.",
+      "items": [
+        {
+          "title": "Quality setting",
+          "body": "The quality setting is the JPEG quality number saved on that entry and reused later."
+        },
+        {
+          "title": "Maximum width",
+          "body": "An entry has no maximum width. Output pixels stay the size of each source file."
+        },
+        {
+          "title": "Encoding and background",
+          "body": "Progressive JPEG or baseline JPEG is stored with the background color. What the check verifies is on [How the encoding check works](/how-it-checks/)."
+        }
+      ]
+    },
+    {
+      "id": "delivery-records",
+      "title": "Delivery records",
+      "body": "Nothing is listed until a batch finishes. The line is a log of that batch, not a stored copy of the image files.",
+      "items": [
+        {
+          "title": "New records",
+          "body": "You can add 100 new delivery records per month."
+        },
+        {
+          "title": "Records kept",
+          "body": "Retained delivery records: 100."
+        },
+        {
+          "title": "ZIP download",
+          "body": "The record notes whether the batch returned one JPEG or a ZIP download."
+        }
+      ]
+    },
+    {
+      "id": "plan-and-seat",
+      "title": "Plan and seat",
+      "body": "The plan on this account is Workspace. Change it on [Workspace pricing](/pricing/), and read cancellation terms on [Refunds and cancellation](/refund/).",
+      "items": [
+        {
+          "title": "Monthly price",
+          "body": "Workspace is $4 a month."
+        },
+        {
+          "title": "Yearly price",
+          "body": "Workspace yearly is $39 a year."
+        },
+        {
+          "title": "Seat",
+          "body": "The plan has 1 seat."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Do I need this account to convert a batch?",
+      "answer": "No. A batch runs on [Batch Progressive JPEG Converter: free, in your browser](/) before any sign-in. Opening this page is optional."
+    },
+    {
+      "question": "What if a delivery record looks wrong?",
+      "answer": "Use the form on the [contact page](/contact/). Include the time on the record, the files you gave the batch, the result you saw, and the result you expected."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://site.example/account/#webpage",
+        "url": "https://site.example/account/",
+        "name": "Batch Progressive JPEG Converter: Account",
+        "description": "Open your Workspace account to see saved presets and delivery records, then run another batch or change the plan.",
+        "inLanguage": "en",
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "Batch Progressive JPEG Converter",
+          "url": "https://site.example/"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Batch Progressive JPEG Converter",
+          "url": "https://site.example/"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://site.example/account/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Do I need this account to convert a batch?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. A batch runs on the homepage before any sign-in. Opening this page is optional."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What if a delivery record looks wrong?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Use the form on the contact page. Include the time on the record, the files you gave the batch, the result you saw, and the result you expected."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

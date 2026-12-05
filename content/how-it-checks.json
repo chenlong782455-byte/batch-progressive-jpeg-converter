@@ -1,70 +1,139 @@
 {
-  "title": "Progressive JPEG Checker | Local File Check",
-  "description": "Select one JPEG and see if it is progressive or baseline. The check reads the start of frame on your device and does not convert, modify, or upload the file.",
-  "h1": "Check whether a JPEG is progressive",
-  "heroText": "Select an existing JPEG. The site's existing inspection reads its encoding on your device. The file is not converted, modified, or uploaded. See [Privacy](/privacy/).",
-  "ctas": [],
+  "title": "Progressive JPEG checker — Batch Converter: how",
+  "description": "A progressive JPEG checker reads the frame marker, skips a match, and re-encodes only what needs it. Learn the markers, the limits, and what the batch returns.",
+  "h1": "How the encoding check works",
+  "heroText": "A progressive JPEG checker reads the JPEG frame marker, skips a matching file, and re-encodes only what needs it. You get one verified JPEG, or a zip of the batch.",
+  "ctas": [
+    {
+      "label": "Convert a batch",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "See workspace plans",
+      "href": "/pricing/",
+      "primary": false
+    }
+  ],
   "sections": [
     {
-      "id": "result",
-      "title": "Result beside the file",
-      "body": "The result is shown beside the selected file. The only labels are progressive JPEG, baseline JPEG, and encoding cannot be determined."
+      "id": "answer",
+      "title": "What the check reads",
+      "body": "The check looks for one JPEG frame marker, then re-encodes only files that need a new encoding. A match with quality and size unchanged is skipped as-is, not requantized. It runs in your browser.",
+      "steps": [
+        {
+          "title": "Read the first marker",
+          "body": "A JPEG file starts with FF D8. The next frame marker says which encoding is already there. The first read only names that marker. It does not decide whether the picture is worth keeping."
+        },
+        {
+          "title": "Choose the encoding",
+          "body": "You choose progressive or baseline JPEG, and a background color. Only files that need a new encoding are re-encoded. A match with quality and size unchanged is skipped as-is."
+        },
+        {
+          "title": "Read the marker again",
+          "body": "The second read must find the marker for the encoding you asked for. A match is the only pass condition. The check does not score sharpness or file size."
+        },
+        {
+          "title": "Finish the batch",
+          "body": "When the second read is done, that file is the result of the check. A batch of one returns that JPEG. A larger batch returns a zip."
+        }
+      ]
     },
     {
-      "id": "start-of-frame",
-      "title": "Start of frame",
-      "body": "The label comes from the JPEG start of frame in the file."
-    },
-    {
-      "id": "for-a-website",
-      "title": "What the result means for a website",
-      "body": "Progressive is the encoding this tool delivers for web publishing. Baseline is the compatibility output when a device needs it. Neither result means the file is smaller."
-    },
-    {
-      "id": "baseline-result",
-      "title": "If the result is baseline",
-      "body": "The [batch converter](/) is an optional next step. You do not need to convert to finish the check."
+      "id": "marker-check",
+      "title": "Frame markers the check names",
+      "body": "The second read reports the frame marker. The [Library of Congress baseline description](https://www.loc.gov/preservation/digital/formats/fdd/fdd000149.shtml) names hex 0xFFC0 for baseline sequential DCT. Its [progressive description](https://www.loc.gov/preservation/digital/formats/fdd/fdd000333.shtml) names hex 0xFFC2 for progressive DCT.",
+      "items": [
+        {
+          "title": "Baseline sequential DCT",
+          "body": "That name is the encoding behind a baseline JPEG. The check accepts it only when you asked for baseline, and it does not grade the picture. The published note for that marker is 0xFFC0."
+        },
+        {
+          "title": "Progressive DCT",
+          "body": "That name is the encoding behind a progressive JPEG. The check accepts it only when you asked for progressive. It does not grade how the picture appears while loading. The published note for that marker is 0xFFC2."
+        },
+        {
+          "title": "Same two specifications",
+          "body": "Both descriptions cite ISO/IEC 10918-1:1994 and ITU-T Recommendation T.81 (1992). The check uses those marker names, not a private code. It does not look for an extended sequential marker."
+        }
+      ]
     },
     {
       "id": "limits",
-      "title": "Limits",
-      "body": "Unreadable files and files whose start of frame cannot be read are undetermined, not guessed."
+      "title": "What the check does not do",
+      "body": "The check reports the marker it found. It does not judge whether a scan order looks pleasant, and it does not keep a transparent background.",
+      "items": [
+        {
+          "title": "Transparent pixels get a color",
+          "body": "JPEG has no alpha channel. A transparent background is flattened to the color you chose before the re-encode. The original PNG or WebP is not returned."
+        },
+        {
+          "title": "A second encode changes pixels",
+          "body": "Quality is lossy. Re-encoding a JPEG again can move pixels even when the marker matches. A lower quality setting discards more detail than a higher one."
+        },
+        {
+          "title": "Loading appearance is not scored",
+          "body": "How a slow page reveals the picture is outside this check. Only the marker is named. A progressive file can still look soft on a slow connection."
+        },
+        {
+          "title": "Other formats stay out",
+          "body": "A file that is not JPEG, PNG, or WebP cannot be re-encoded. The verified JPEG or the zip is still the return."
+        }
+      ]
     },
     {
-      "id": "last-updated",
-      "title": "Last updated",
-      "body": "Last updated is shown on this page."
-    },
-    {
-      "id": "check-the-jpeg",
-      "title": "Check this JPEG",
-      "body": "[Check](#check) this JPEG."
+      "id": "faq",
+      "title": "Use the check",
+      "body": "Run the batch on the [Batch Progressive JPEG Converter](/). The returned JPEG or zip is the verified result.",
+      "steps": [
+        {
+          "title": "Choose quality and color",
+          "body": "Pick the quality and the background color before the batch starts. Both apply to every file in that run. Changing either starts a new re-encode."
+        },
+        {
+          "title": "Open the returned file",
+          "body": "Open the single JPEG or the zip. That file is the second read, already verified."
+        },
+        {
+          "title": "Ask about a wrong result",
+          "body": "If a result looks wrong, write through the [contact form](/contact/). Include the input and the result you expected so the report can be checked."
+        }
+      ]
     }
   ],
-  "faq": [
-    {
-      "question": "Does the filename set the label?",
-      "answer": "No. The check never infers the label from the filename."
-    },
-    {
-      "question": "Does a fast preview set the label?",
-      "answer": "No. The check never infers the label from how fast a preview appears."
-    },
-    {
-      "question": "Does this page change quality?",
-      "answer": "No. This page does not change quality."
-    },
-    {
-      "question": "Does this page re-encode the file?",
-      "answer": "No. This page does not re-encode."
-    },
-    {
-      "question": "Does this page set a background color?",
-      "answer": "No. This page does not set a background color."
-    },
-    {
-      "question": "Does this page make a ZIP download?",
-      "answer": "No. This page does not make a ZIP download."
-    }
-  ]
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "How the encoding check works",
+        "description": "A progressive JPEG checker reads the frame marker, then re-encodes and verifies the file.",
+        "author": {
+          "@type": "Organization",
+          "name": "Batch Progressive JPEG Converter"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Batch Progressive JPEG Converter"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Batch Progressive JPEG Converter",
+            "item": "https://site.example/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "How it checks",
+            "item": "https://site.example/how-it-checks/"
+          }
+        ]
+      }
+    ]
+  }
 }

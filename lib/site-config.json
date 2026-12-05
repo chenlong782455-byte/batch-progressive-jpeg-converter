@@ -1,321 +1,412 @@
 {
   "title": "Batch Progressive JPEG Converter",
-  "description": "Check JPEG scan modes, convert photos to progressive or baseline JPEG, and download verified files individually or as a ZIP. Images stay on your device.",
+  "description": "Convert JPEG, PNG, and WebP to progressive or baseline JPEG in your browser, check each file, and download the ones that passed.",
   "brandName": "Batch Progressive JPEG Converter",
   "domain": "batch-progressive-jpeg-converter.shipsite-preview.dev",
   "language": "en",
   "locales": [],
   "routes": [
-    {
-      "path": "/",
-      "contentKey": "home",
-      "title": "Batch Progressive JPEG Converter | Free Browser Tool",
-      "description": "Batch Progressive JPEG Converter: check scan modes, convert to progressive or baseline JPEG, and download verified files free. No image uploads.",
-      "index": true,
-      "canonical": "/",
-      "navLabel": "Converter",
-      "role": "home",
-      "routeArchetype": "home_tool",
-      "indexPolicy": "index",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/",
-      "coverageMode": "direct_screen",
-      "representativeScreenId": null,
-      "designIrHash": "503e03d8f968963b441da06058339370a5c67da7b83ffc723bda23dd5926c3d2",
-      "requiredStates": [
-        "empty",
-        "selected_or_uploaded",
-        "processing",
-        "success",
-        "validation_error",
-        "runtime_error",
-        "reset"
-      ],
-      "requiredActions": [
-        "select_or_upload",
-        "preview_source",
-        "start_or_confirm_processing",
-        "preview_result",
-        "download",
-        "replace_or_reset"
-      ],
-      "copyContractRef": "copy:00765f55cd21e1eb66fb903d622f3339fbf497df7037bac241529cf61884ab3e",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-03"
-    },
-    {
-      "path": "/how-it-checks/",
-      "contentKey": "how-it-checks",
-      "title": "Progressive JPEG Checker | Local File Check",
-      "description": "Select one JPEG and see if it is progressive or baseline. The check reads the start of frame on your device and does not convert, modify, or upload the file.",
-      "index": true,
-      "canonical": "/how-it-checks/",
-      "navLabel": "JPEG checker",
-      "role": "tool_adjacent",
-      "routeArchetype": "article_guide",
-      "indexPolicy": "index",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/how-it-checks/",
-      "coverageMode": "direct_screen",
-      "representativeScreenId": null,
-      "designIrHash": null,
-      "requiredStates": [],
-      "requiredActions": [],
-      "copyContractRef": null,
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-05"
-    },
-    {
-      "path": "/pricing/",
-      "contentKey": "pricing",
-      "title": "Batch Progressive JPEG Converter | Workspace Pricing",
-      "description": "Compare free batch conversion with Workspace for recurring deliveries. See monthly and yearly billing.",
-      "index": true,
-      "canonical": "/pricing/",
-      "navLabel": "Pricing",
-      "role": "pricing",
-      "routeArchetype": "pricing",
-      "indexPolicy": "index",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/pricing/",
-      "coverageMode": "direct_screen",
-      "representativeScreenId": null,
-      "designIrHash": "09c0277c0a056fe18481fcfd406d9982c8f95f1e17980d384e194e0ce69a0576",
-      "requiredStates": [
-        "plans_ready",
-        "checkout_unavailable_or_removed"
-      ],
-      "requiredActions": [
-        "inspect_plan_limits",
-        "select_plan_or_contact"
-      ],
-      "copyContractRef": "copy:46cc253197084c52643762f1ed44a8886f8f0d57fed0f004c3fe49de3ed0e1e3",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-03"
-    },
-    {
-      "path": "/checkout/",
-      "contentKey": "checkout",
-      "title": "Batch Progressive JPEG Converter | Checkout",
-      "description": "Continue to hosted checkout and confirm the result of your Workspace payment.",
-      "index": false,
-      "canonical": "/checkout/",
-      "navLabel": "Checkout",
-      "role": "feature",
-      "routeArchetype": "article_guide",
-      "indexPolicy": "noindex",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/checkout/",
-      "coverageMode": "inherited_template",
-      "representativeScreenId": null,
-      "designIrHash": "ff5af73b44f0099423b56a1ca24df6eca38099573dadcbf4143df7a2dd2374d3",
-      "requiredStates": [
-        "ready"
-      ],
-      "requiredActions": [
-        "navigate_context",
-        "follow_contextual_cta"
-      ],
-      "copyContractRef": "copy:0a85ef39c2d8f93ad00613822976cb9b6cf30dfd5f5da727fa012db6b5b490c8",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-03"
-    },
-    {
-      "path": "/contact/",
-      "contentKey": "contact",
-      "title": "Batch Progressive JPEG Converter | Contact",
-      "description": "Report a conversion problem, ask about billing or accessibility, or make a privacy request.",
-      "index": false,
-      "canonical": "/contact/",
-      "navLabel": "Contact",
-      "role": "contact",
-      "routeArchetype": "article_guide",
-      "indexPolicy": "noindex",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/contact/",
-      "coverageMode": "inherited_template",
-      "representativeScreenId": null,
-      "designIrHash": "2dbe0470a96de0bb8b8f618c168199ad337da43f38bfa0a4d62a847a079e4c08",
-      "requiredStates": [
-        "ready"
-      ],
-      "requiredActions": [
-        "navigate_context",
-        "follow_contextual_cta"
-      ],
-      "copyContractRef": "copy:3baab6c664af34cfa68fce52cd5c1f415dd4dd96c24a2bca164842bc08b6038b",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-03"
-    },
-    {
-      "path": "/privacy/",
-      "contentKey": "privacy",
-      "title": "Batch Progressive JPEG Converter | Privacy",
-      "description": "See what stays in your browser and what is used for accounts, billing, and support.",
-      "index": false,
-      "canonical": "/privacy/",
-      "navLabel": "Privacy",
-      "role": "legal",
-      "routeArchetype": "legal",
-      "indexPolicy": "noindex",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/privacy/",
-      "coverageMode": "inherited_template",
-      "representativeScreenId": null,
-      "designIrHash": "6f4b1f92181691334c18a50e87f3ce147bd83a49a59d6b7999375c77ace129e8",
-      "requiredStates": [
-        "ready"
-      ],
-      "requiredActions": [
-        "navigate_document",
-        "return_to_product"
-      ],
-      "copyContractRef": "copy:f176c5084f1b97e42ebc6be27b34965d6a6ab18164cbc5c48439abced09d8ea0",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-03"
-    },
-    {
-      "path": "/terms/",
-      "contentKey": "terms",
-      "title": "Batch Progressive JPEG Converter | Terms",
-      "description": "Read the terms for using the browser tool and managing a Workspace subscription.",
-      "index": false,
-      "canonical": "/terms/",
-      "navLabel": "Terms",
-      "role": "legal",
-      "routeArchetype": "legal",
-      "indexPolicy": "noindex",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/terms/",
-      "coverageMode": "inherited_template",
-      "representativeScreenId": null,
-      "designIrHash": "aeba0ec41d1bfabb5e0d8296a36e919c533d0ddd82322e11707e540aa7f8b3e5",
-      "requiredStates": [
-        "ready"
-      ],
-      "requiredActions": [
-        "navigate_document",
-        "return_to_product"
-      ],
-      "copyContractRef": "copy:7cbf3c2e8fa5b1a5cf0a7f7e1385df436179954831ae4a9c8d2bca8e2714a369",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-03"
-    },
-    {
-      "path": "/about/",
-      "contentKey": "about",
-      "title": "Batch Progressive JPEG Converter | About",
-      "description": "Who runs the site, how it prepares JPEGs for web publishing, and how to get help with a batch.",
-      "index": false,
-      "canonical": "/about/",
-      "navLabel": "About",
-      "role": "about",
-      "routeArchetype": "article_guide",
-      "indexPolicy": "noindex",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/about/",
-      "coverageMode": "inherited_template",
-      "representativeScreenId": null,
-      "designIrHash": "03e3513653c3026cbd26462315af50bfda71d6a71e2ec65dad78873639050ad3",
-      "requiredStates": [
-        "ready"
-      ],
-      "requiredActions": [
-        "navigate_context",
-        "follow_contextual_cta"
-      ],
-      "copyContractRef": "copy:0c618d414bb17784489cabdbb4f440ef6b7ecb56d2c6afdac0b98b89ae714756",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-03"
-    }
-  ],
+  {
+    "path": "/",
+    "contentKey": "home",
+    "title": "Batch Progressive JPEG Converter: free, in your browser",
+    "description": "Batch Progressive JPEG Converter checks JPEG, PNG, and WebP files, writes progressive or baseline JPEG, and downloads the files that passed. Free, no upload.",
+    "index": true,
+    "canonical": "/",
+    "navLabel": "Converter",
+    "role": "home",
+    "routeArchetype": "home_tool",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/",
+    "coverageMode": "direct_screen",
+    "representativeScreenId": null,
+    "designIrHash": "7d4fe81aa7a90304fc1ef8ef6701be8a7620dbf372ddd8e1f8d05926d133cbe7",
+    "requiredStates": [
+      "empty",
+      "selected_or_uploaded",
+      "processing",
+      "success",
+      "validation_error",
+      "runtime_error",
+      "reset"
+    ],
+    "requiredActions": [
+      "select_or_upload",
+      "preview_source",
+      "start_or_confirm_processing",
+      "preview_result",
+      "download",
+      "replace_or_reset"
+    ],
+    "copyContractRef": "copy:5dd84273d224fabb0c14608c4d714fdd2fef2034f31948705c00e1479e4739ac",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-05"
+  },
+  {
+    "path": "/pricing/",
+    "contentKey": "pricing",
+    "title": "Batch Progressive JPEG Converter pricing",
+    "description": "Workspace pricing for Batch Progressive JPEG Converter. For people who want a plan rather than a one-off check. The card is what you pay.",
+    "index": true,
+    "canonical": "/pricing/",
+    "navLabel": "Pricing",
+    "role": "pricing",
+    "routeArchetype": "pricing",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/pricing/",
+    "coverageMode": "direct_screen",
+    "representativeScreenId": null,
+    "designIrHash": "96162e12e01bb606e3b682410729fb7edff4378463bf9fe705f45ee38d4f15f4",
+    "requiredStates": [
+      "plans_ready",
+      "checkout_unavailable_or_removed"
+    ],
+    "requiredActions": [
+      "inspect_plan_limits",
+      "select_plan_or_contact"
+    ],
+    "copyContractRef": "copy:a00df79e1390748393edf33219d48b226fdf0e63d403e4fe253bf46256af8748",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-05"
+  },
+  {
+    "path": "/checkout/",
+    "contentKey": "checkout",
+    "title": "Batch Progressive JPEG Converter: checkout",
+    "description": "Confirm the Workspace period you chose. Stripe charges the card. The amount on this screen is what you pay today.",
+    "index": false,
+    "canonical": "/checkout/",
+    "navLabel": "Checkout",
+    "role": "pricing",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/checkout/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "1c334f0b8a519b543dfce6a1e0e51f81995675470c2196d00c9655644e2f2e3a",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:aa74618ccc2eea811ce1cb1d3511e75fa468ad09fd11e850568af4146ecca7c7",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-05"
+  },
+  {
+    "path": "/how-it-checks/",
+    "contentKey": "how-it-checks",
+    "title": "Progressive JPEG checker — Batch Converter: how",
+    "description": "A progressive JPEG checker reads the frame marker, skips a match, and re-encodes only what needs it. Learn the markers, the limits, and what the batch returns.",
+    "index": true,
+    "canonical": "/how-it-checks/",
+    "navLabel": "How it checks",
+    "role": "guide",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/how-it-checks/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "09af8404764a30534c5e4a8c5182e3b31577f0e4f4f05f8daa0efb70c81d181b",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:c0305cebf538b22aac0bd2d0bb2d7858d33da9214496dad0357bcf629e19f2dd",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-05"
+  },
+  {
+    "path": "/about/",
+    "contentKey": "about",
+    "title": "Batch Progressive JPEG Converter: about",
+    "description": "About Batch Progressive JPEG Converter: who it is for, how a result is made in your browser, what the check leaves out, and who runs the site.",
+    "index": false,
+    "canonical": "/about/",
+    "navLabel": "About",
+    "role": "about",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/about/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "7cc9bdce4c80e811dfd5df013019229b986ff6637f202195df8748902d31f27f",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:c3762c72255db9ef1bd6a2f8e48422b715d7bfc91dceeeaa8c775c09e0cdc556",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-05"
+  },
+  {
+    "path": "/contact/",
+    "contentKey": "contact",
+    "title": "Batch Progressive JPEG Converter: contact",
+    "description": "Contact Batch Progressive JPEG Converter through the form on this page. For a wrong result, include the input you gave and the result you expected.",
+    "index": false,
+    "canonical": "/contact/",
+    "navLabel": "Contact",
+    "role": "contact",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/contact/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "63e36a39dbccf18c5aeb25844987dec04034aa6caa6fe38d59e7a3256ffd7466",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:711397aaf714e1fcd2a0d19861da781ff765b64810c9fce164b61b91dd9a709d",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-05"
+  },
+  {
+    "path": "/privacy/",
+    "contentKey": "privacy",
+    "title": "Batch Progressive JPEG Converter: privacy",
+    "description": "Privacy for Batch Progressive JPEG Converter: the image from a check is not received by this site, what an account and a message hold, and how to ask for deletion.",
+    "index": false,
+    "canonical": "/privacy/",
+    "navLabel": "Privacy",
+    "role": "legal",
+    "routeArchetype": "legal",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/privacy/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "dbeaf42d28d988d4a4a11bb0a5cbfbd39acd17832756606a5429156b5df04055",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:58652e293e706b88678d6e96deb290b2613a60004b4910a1609978a9ddaab1df",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-05"
+  },
+  {
+    "path": "/terms/",
+    "contentKey": "terms",
+    "title": "Batch Progressive JPEG Converter: terms",
+    "description": "Terms for Batch Progressive JPEG Converter: what you may use the check for, what a passed check does not promise, and where plan and refund rules live.",
+    "index": false,
+    "canonical": "/terms/",
+    "navLabel": "Terms",
+    "role": "legal",
+    "routeArchetype": "legal",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/terms/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "6c0fd33124bdda20dd61bcb70ab99fee846c1cd7735167b0a9d6eb0c343ff889",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:f8d223dfc33f82d3f125fa1d03d7a87347b949495ca1dedb62cc0e44482c333f",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-05"
+  }
+],
   "nav": [
-    {
-      "label": "Converter",
-      "href": "/"
-    },
-    {
-      "label": "JPEG checker",
-      "href": "/how-it-checks/"
-    },
-    {
-      "label": "Pricing",
-      "href": "/pricing/"
-    }
-  ],
+  {
+    "label": "Converter",
+    "href": "/"
+  },
+  {
+    "label": "Pricing",
+    "href": "/pricing/"
+  },
+  {
+    "label": "How it checks",
+    "href": "/how-it-checks/"
+  }
+],
   "navGroups": [],
   "navMore": [],
   "design": {
-    "background": "#ebc84b",
-    "surface": "#f4f5f1",
-    "text": "#182827",
-    "accent": "#184844",
-    "font": "system-ui, sans-serif"
-  },
+  "background": "#12312c",
+  "surface": "#1c4540",
+  "text": "#f4f1ea",
+  "accent": "#f0b429",
+  "font": "Atkinson Hyperlegible, Segoe UI, sans-serif"
+},
   "visual": {
-    "sectionSequence": [],
-    "density": "compact",
-    "motion": "subtle",
-    "motionMotifs": [
-      "verified row fades and rises 8px in 200ms when its marker is",
-      "progress bar width tracks the named stage"
-    ],
-    "typeScale": 1.35,
-    "headingWeight": 700,
-    "headingCase": "none",
-    "contentMeasure": 72,
-    "maxWidth": 1200,
-    "colors": {
-      "background": "#ebc84b",
-      "surface": "#f4f5f1",
-      "text": "#182827",
-      "accent": "#184844",
-      "secondary": "#d6dfd8",
-      "gradient": {
-        "angle": 180,
-        "from": "#d2b94a",
-        "to": "#aca249"
-      },
-      "font": "'Public Sans', Arial, sans-serif",
-      "headingFont": "'Barlow Condensed', Arial, sans-serif"
+  "layoutArchetype": "",
+  "navigationModel": "",
+  "heroComposition": "",
+  "radiusFamily": "",
+  "buttonGeometry": "",
+  "surfaceTreatment": "",
+  "backgroundTexture": "",
+  "dataDisplay": "",
+  "iconLanguage": "",
+  "sectionSequence": [
+    "tool",
+    "what-you-get",
+    "why-here",
+    "two-ways",
+    "limits",
+    "faq",
+    "close"
+  ],
+  "density": "compact",
+  "motion": "subtle",
+  "motionMotifs": [
+    "",
+    ""
+  ],
+  "typeScale": 1.25,
+  "headingWeight": 650,
+  "headingCase": "none",
+  "contentMeasure": 68,
+  "maxWidth": 1120,
+  "colors": {
+    "background": "#12312c",
+    "surface": "#1c4540",
+    "text": "#f4f1ea",
+    "accent": "#f0b429",
+    "secondary": "#d85a3a",
+    "gradient": {
+      "angle": 180,
+      "from": "#2d412c",
+      "to": "#55582b"
     },
-    "variantDefaults": {
-      "select": "",
-      "slider": "",
-      "tool": "",
-      "shell": ""
-    },
-    "aestheticDirection": "",
-    "customDialect": {
-      "space": {
-        "related": 0.8,
-        "group": 1,
-        "section": 1.25
-      },
-      "textureOpacity": 0,
-      "motion": {
-        "duration": 0.8,
-        "distance": 0.6,
-        "ease": "cubic-bezier(0.2,0,0.2,1)"
-      }
-    },
-    "firstScreenBrief": "",
-    "brandVoice": {
-      "headline": "Know which JPEG you’re delivering",
-      "lede": "Check each file’s scan mode and take the verified batch with you."
-    },
-    "signatureObject": "",
-    "subjectInventory": []
+    "font": "Atkinson Hyperlegible, Segoe UI, sans-serif",
+    "headingFont": "Besley, Iowan Old Style, Palatino, serif"
   },
+  "variantDefaults": {
+    "hero": "",
+    "tool": "",
+    "button": ""
+  },
+  "aestheticDirection": "",
+  "customDialect": {
+    "space": {
+      "related": 0.85,
+      "group": 1.1,
+      "section": 1.25
+    },
+    "displayFloorBoost": 1.05,
+    "textureOpacity": 0,
+    "motion": {
+      "duration": 0.6,
+      "distance": 1,
+      "ease": "cubic-bezier(0.2,0.7,0.2,1)"
+    }
+  },
+  "firstScreenBrief": "",
+  "brandVoice": {
+    "headline": "The marker decides, not the filename.",
+    "lede": "Drop a batch, pick progressive or baseline, and download only files whose frame marker matches."
+  },
+  "signatureObject": "",
+  "subjectInventory": []
+},
   "composition": {
+  "root": {
+    "type": "shell",
+    "children": [
+      {
+        "type": "nav"
+      },
+      {
+        "type": "row",
+        "children": [
+          {
+            "type": "group",
+            "span": 5,
+            "collapse": "stack",
+            "children": [
+              {
+                "type": "hero",
+                "variant": "一句标题加一句说明，不压过工具卡",
+                "emphasis": "lead"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "span": 7,
+            "collapse": "stack",
+            "children": [
+              {
+                "type": "tool",
+                "variant": "一张有边界的核验卡：拖放、编码两选、唯一实心按钮；扫描带只在处理时出现",
+                "emphasis": "lead",
+                "capability": "batch-scan-check"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "source": "what-you-get"
+      },
+      {
+        "type": "table",
+        "source": "why-here",
+        "mobilePresentation": "cards"
+      },
+      {
+        "type": "steps",
+        "source": "two-ways"
+      },
+      {
+        "type": "cards",
+        "source": "limits"
+      },
+      {
+        "type": "faq"
+      },
+      {
+        "type": "actions",
+        "source": "close",
+        "label": "Convert this batch"
+      },
+      {
+        "type": "footer"
+      }
+    ]
+  }
+},
+  "routeCompositions": {
+  "/pricing/": {
     "root": {
       "type": "shell",
       "children": [
@@ -324,50 +415,24 @@
         },
         {
           "type": "hero",
-          "source": "scan-modes"
+          "emphasis": "lead"
         },
         {
-          "type": "tool",
-          "variant": "drop and target side by side above the shared verified queue",
-          "capability": "batch-jpeg"
+          "type": "cards",
+          "variant": "两张并排方案卡，月付与年付由账期开关切换",
+          "source": "plans"
         },
         {
-          "type": "row",
-          "children": [
-            {
-              "type": "prose",
-              "source": "scan-modes",
-              "span": 7
-            },
-            {
-              "type": "media",
-              "source": "scan-modes",
-              "span": 5
-            }
-          ]
-        },
-        {
-          "type": "steps",
-          "source": "verification"
+          "type": "table",
+          "source": "allowances",
+          "mobilePresentation": "cards"
         },
         {
           "type": "prose",
-          "source": "quality"
-        },
-        {
-          "type": "prose",
-          "source": "limits"
-        },
-        {
-          "type": "prose",
-          "source": "delivery"
+          "source": "trust"
         },
         {
           "type": "faq"
-        },
-        {
-          "type": "actions",
-          "source": "closing"
         },
         {
           "type": "footer"
@@ -375,625 +440,821 @@
       ]
     }
   },
-  "routeCompositions": {
-    "/pricing/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "hero",
-            "source": "plans"
-          },
-          {
-            "type": "cards",
-            "source": "plans"
-          },
-          {
-            "type": "table",
-            "source": "comparison"
-          },
-          {
-            "type": "faq",
-            "source": "checkout-trust"
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/contact/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "hero",
-            "source": "conversion-issues"
-          },
-          {
-            "type": "prose",
-            "source": "other-requests"
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/about/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "hero",
-            "source": "method"
-          },
-          {
-            "type": "steps",
-            "source": "method"
-          },
-          {
-            "type": "prose",
-            "source": "scope"
-          },
-          {
-            "type": "prose",
-            "source": "ownership"
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/privacy/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "hero",
-            "source": "workspace-data"
-          },
-          {
-            "type": "prose",
-            "source": "workspace-data"
-          },
-          {
-            "type": "prose",
-            "source": "payment-and-support"
-          },
-          {
-            "type": "actions",
-            "source": "privacy-requests"
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/terms/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "hero",
-            "source": "output-review"
-          },
-          {
-            "type": "prose",
-            "source": "output-review"
-          },
-          {
-            "type": "prose",
-            "source": "subscription-terms"
-          },
-          {
-            "type": "actions",
-            "source": "refund-requests"
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "hero",
-            "source": "scan-modes"
-          },
-          {
-            "type": "tool",
-            "variant": "drop and target side by side above the shared verified queue",
-            "capability": "batch-jpeg"
-          },
-          {
-            "type": "row",
-            "children": [
-              {
-                "type": "prose",
-                "source": "scan-modes",
-                "span": 7
-              },
-              {
-                "type": "media",
-                "source": "scan-modes",
-                "span": 5
-              }
-            ]
-          },
-          {
-            "type": "steps",
-            "source": "verification"
-          },
-          {
-            "type": "prose",
-            "source": "quality"
-          },
-          {
-            "type": "prose",
-            "source": "limits"
-          },
-          {
-            "type": "prose",
-            "source": "delivery"
-          },
-          {
-            "type": "faq"
-          },
-          {
-            "type": "actions",
-            "source": "closing"
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/checkout/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "hero",
-            "source": "before-payment"
-          },
-          {
-            "type": "actions",
-            "source": "before-payment"
-          },
-          {
-            "type": "statusStrip",
-            "source": "payment-result"
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
+  "/checkout/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero",
+          "emphasis": "lead"
+        },
+        {
+          "type": "cards",
+          "source": "how-payment-works"
+        },
+        {
+          "type": "steps",
+          "source": "wrong-period"
+        },
+        {
+          "type": "actions",
+          "label": "Pay with Stripe"
+        },
+        {
+          "type": "footer"
+        }
+      ]
     }
   },
+  "/login/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero",
+          "emphasis": "lead"
+        },
+        {
+          "type": "cards",
+          "source": "why-sign-in"
+        },
+        {
+          "type": "actions",
+          "label": "Sign in with Google"
+        },
+        {
+          "type": "prose",
+          "source": "without-an-account"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/account/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero",
+          "emphasis": "lead"
+        },
+        {
+          "type": "cards",
+          "source": "saved-presets"
+        },
+        {
+          "type": "table",
+          "source": "delivery-records",
+          "mobilePresentation": "cards"
+        },
+        {
+          "type": "prose",
+          "source": "plan-and-seat"
+        },
+        {
+          "type": "faq"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/how-it-checks/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero",
+          "emphasis": "lead"
+        },
+        {
+          "type": "steps",
+          "source": "answer"
+        },
+        {
+          "type": "prose",
+          "source": "marker-check"
+        },
+        {
+          "type": "cards",
+          "source": "limits"
+        },
+        {
+          "type": "steps",
+          "source": "faq"
+        },
+        {
+          "type": "actions",
+          "label": "Convert a batch"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/about/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "steps",
+          "source": "how-a-result-is-made"
+        },
+        {
+          "type": "prose",
+          "source": "what-it-leaves-out"
+        },
+        {
+          "type": "prose",
+          "source": "who-runs-it"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/contact/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "form",
+          "source": "what-to-include",
+          "capability": "contact-note",
+          "children": [
+            {
+              "type": "textarea",
+              "label": "Message",
+              "name": "message",
+              "placeholder": "The input you gave and the result you expected",
+              "required": true
+            }
+          ]
+        },
+        {
+          "type": "prose",
+          "source": "what-we-cannot-do"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/privacy/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "prose",
+          "source": "files-from-a-check"
+        },
+        {
+          "type": "prose",
+          "source": "account-and-messages"
+        },
+        {
+          "type": "prose",
+          "source": "payments"
+        },
+        {
+          "type": "prose",
+          "source": "deletion-requests"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/terms/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "prose",
+          "source": "using-the-check"
+        },
+        {
+          "type": "prose",
+          "source": "what-is-not-promised"
+        },
+        {
+          "type": "prose",
+          "source": "plans-and-payment"
+        },
+        {
+          "type": "prose",
+          "source": "changes-to-these-terms"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 5,
+              "collapse": "stack",
+              "children": [
+                {
+                  "type": "hero",
+                  "variant": "一句标题加一句说明，不压过工具卡",
+                  "emphasis": "lead"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "span": 7,
+              "collapse": "stack",
+              "children": [
+                {
+                  "type": "tool",
+                  "variant": "一张有边界的核验卡：拖放、编码两选、唯一实心按钮；扫描带只在处理时出现",
+                  "emphasis": "lead",
+                  "capability": "batch-scan-check"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "prose",
+          "source": "what-you-get"
+        },
+        {
+          "type": "table",
+          "source": "why-here",
+          "mobilePresentation": "cards"
+        },
+        {
+          "type": "steps",
+          "source": "two-ways"
+        },
+        {
+          "type": "cards",
+          "source": "limits"
+        },
+        {
+          "type": "faq"
+        },
+        {
+          "type": "actions",
+          "source": "close",
+          "label": "Convert this batch"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  }
+},
   "capabilities": [
-    {
-      "id": "contact-message",
-      "title": "Contact",
-      "summary": "Send a conversion, billing, accessibility or privacy message.",
-      "operation": "text-transform",
-      "params": {
-        "pipeline": [
-          "trim",
-          "collapse-whitespace"
-        ],
-        "sourceInput": "message"
-      },
-      "execution": "client",
-      "privacy": "in-browser",
-      "privacyNote": "The message goes to the site's contact handler, not into the image queue.",
-      "inputs": [
-        {
-          "id": "email",
-          "kind": "text",
-          "label": "Email",
-          "required": true
-        },
-        {
-          "id": "message",
-          "kind": "text",
-          "label": "Message",
-          "required": true
-        }
+  {
+    "id": "contact-note",
+    "title": "Contact note",
+    "summary": "Trim the message before the contact form sends it",
+    "operation": "text-transform",
+    "params": {
+      "pipeline": [
+        "trim"
       ],
-      "outputs": [
-        {
-          "kind": "text",
-          "label": "Prepared message"
-        }
-      ],
-      "states": {
-        "idle": "The form is empty.",
-        "working": "The message is being sent.",
-        "success": "The status line says the message was sent.",
-        "error": "The status line says it was not sent and the fields stay filled.",
-        "empty": "Required fields are named."
-      },
-      "validation": [
-        {
-          "id": "email",
-          "rule": "an email address",
-          "message": "Enter an email address."
-        }
-      ],
-      "limits": {
-        "notes": "No images are attached."
-      },
-      "telemetry": [
-        "contact-submit"
-      ]
-    }
-  ],
-  "toolSpecs": [
-    {
-      "id": "batch-jpeg",
-      "title": "Batch Progressive JPEG Converter",
-      "jtbd": "Inspect a batch of JPEG, PNG and WebP files locally, convert readable images to progressive or baseline JPEG with selectable quality and background, then verify each output and return individual files or a ZIP.",
-      "inputs": [
-        {
-          "id": "images",
-          "kind": "file",
-          "label": "Select images",
-          "required": true,
-          "multiple": true,
-          "typical": {
-            "kind": "photo",
-            "profile": "12 MP shop photos, 3–6 MB JPEG each, with transparent PNG or WebP product cutouts"
-          }
-        },
-        {
-          "id": "mode",
-          "kind": "select",
-          "label": "Output mode",
-          "options": [
-            {
-              "value": "progressive",
-              "label": "Progressive JPEG"
-            },
-            {
-              "value": "baseline",
-              "label": "Baseline JPEG"
-            }
-          ]
-        },
-        {
-          "id": "quality",
-          "kind": "number",
-          "label": "Re-encoding quality"
-        },
-        {
-          "id": "background",
-          "kind": "text",
-          "label": "Background color"
-        },
-        {
-          "id": "width",
-          "kind": "number",
-          "label": "Maximum width (px)"
-        }
-      ],
-      "output": {
-        "label": "Verified files",
-        "description": "Keep each filename, source scan mode and dimensions together. Show actual exported SOF marker, output dimensions, signed byte change and processing path only after checking the bytes; offer individual"
-      },
-      "acceptance": [
-        {
-          "id": "progressive-pair",
-          "given": {
-            "mode": "progressive"
-          },
-          "expect": [
-            {
-              "kind": "contains",
-              "value": "SOF2"
-            }
-          ],
-          "actions": [
-            {
-              "do": "upload",
-              "target": "images",
-              "fixture": "image-png",
-              "count": 2
-            },
-            {
-              "do": "click",
-              "target": "@primary"
-            },
-            {
-              "do": "wait-for",
-              "target": "[data-tool-output]",
-              "attr": "data-state",
-              "value": "success",
-              "timeoutMs": 8000
-            },
-            {
-              "do": "assert-count",
-              "target": "[data-verified-file]",
-              "min": 2,
-              "max": 2
-            },
-            {
-              "do": "download",
-              "target": "[data-zip]",
-              "minBytes": 200,
-              "type": "zip"
-            }
-          ]
-        },
-        {
-          "id": "baseline-pair",
-          "given": {
-            "mode": "baseline",
-            "quality": "80",
-            "background": "#ffffff"
-          },
-          "expect": [
-            {
-              "kind": "contains",
-              "value": "SOF0"
-            },
-            {
-              "kind": "contains",
-              "value": "cutout"
-            }
-          ],
-          "files": {
-            "images": {
-              "name": "cutout.png",
-              "mimeType": "image/png",
-              "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aF1sAAAAASUVORK5CYII="
-            }
-          }
-        }
-      ],
-      "execution": "client",
-      "privacy": "in-browser",
-      "privacyNote": "Load the self-hosted encoder in a worker on demand; images do not leave the browser."
-    }
-  ],
-  "runtimeRequirements": {
-    "requiresCapability": true,
-    "requiredCapabilityOperations": [],
-    "toolPromises": [
-      "Inspect a batch of JPEG, PNG and WebP files locally, convert readable images to progressive or baseline JPEG with selectable quality and background, then verify each output and return individual files or a ZIP."
+      "sourceInput": "message"
+    },
+    "execution": "client",
+    "privacy": "in-browser",
+    "privacyNote": "The message is sent through the site contact form. Images are not attached by this step.",
+    "inputs": [
+      {
+        "id": "message",
+        "kind": "text",
+        "label": "Message",
+        "required": true
+      }
     ],
-    "requiresAuth": false,
-    "requiresBilling": false
-  },
-  "publicSalesAllowed": false,
-  "runtimePrivacy": {
-    "analytics": "session",
-    "requiresConsent": true
-  },
-  "demandSelectionHash": "8d85f46f13551d6b61faec964df67654d7eb463e630ff4b3a88eb2e774cbe951",
-  "assetPlan": [
-    {
-      "path": "/images/frame-check.png",
-      "subject": "A hand inserting a memory card into an older photo frame",
-      "purpose": "",
-      "alt": "A hand inserting a memory card into a digital photo frame.",
-      "source": "ai-image-generated",
-      "sourcePage": null,
-      "license": "ai-image-generated",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "section-media",
-      "route": "/",
-      "sectionId": "scan-modes",
-      "recordKey": null,
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null,
-      "treatment": "Set beside the baseline explanation at the same height."
-    },
-    {
-      "path": "/images/edge-check.png",
-      "subject": "A photographer sliding a white card behind a glass bottle",
-      "purpose": "",
-      "alt": "A photographer sliding a white backdrop behind a clear glass bottle.",
-      "source": "ai-image-generated",
-      "sourcePage": null,
-      "license": "ai-image-generated",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "section-media",
-      "route": "/",
-      "sectionId": "quality",
-      "recordKey": null,
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null,
-      "treatment": "Cropped to the width of the background note."
-    },
-    {
-      "path": "/images/delivery-order.png",
-      "subject": "A shopkeeper matching bowl photographs to bowls",
-      "purpose": "",
-      "alt": "A shopkeeper matching three product prints to the ceramic bowls they show.",
-      "source": "ai-image-generated",
-      "sourcePage": null,
-      "license": "ai-image-generated",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "section-media",
-      "route": "/",
-      "sectionId": "delivery",
-      "recordKey": null,
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null,
-      "treatment": "One wide photograph after the delivery note."
-    },
-    {
-      "path": "/images/closing-return.png",
-      "subject": "A finished product photo set back in the yellow folder",
-      "purpose": "",
-      "alt": "A hand sliding finished product photographs back into a yellow folder.",
-      "source": "ai-image-generated",
-      "sourcePage": null,
-      "license": "ai-image-generated",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "section-media",
-      "route": "/",
-      "sectionId": "closing",
-      "recordKey": null,
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null,
-      "treatment": "Narrow crop under the closing action."
-    },
-    {
-      "path": "/images/entities/saved-presets.svg",
-      "subject": "Saved presets",
-      "purpose": "",
-      "alt": "Saved presets",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "saved-presets",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/delivery-records.svg",
-      "subject": "Delivery records",
-      "purpose": "",
-      "alt": "Delivery records",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "delivery-records",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/workspace-access.svg",
-      "subject": "Workspace access",
-      "purpose": "",
-      "alt": "Workspace access",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "workspace-access",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    }
-  ],
-  "recipeCss": ":root{--background:#EBC84B;--surface:#F4F5F1;--text:#182827;--accent:#184844;--secondary:#D6DFD8;--heading:'Barlow Condensed',Arial,sans-serif;--font:'Public Sans',Arial,sans-serif}*{box-sizing:border-box}html{color:var(--text);background:var(--background)}body{margin:0;font:17px/1.55 var(--font)}.container{max-width:1200px;margin-inline:auto;padding-inline:clamp(16px,4vw,32px)}h1,h2,h3,.lead{text-wrap:balance}h1,h2{font-family:var(--heading);line-height:1.03}h1{font-size:clamp(40px,5vw,72px)}h2{font-size:36px}.reading{max-width:72ch;margin-inline:auto}p,li{ text-wrap:pretty}.tool{background:var(--surface);padding:clamp(16px,3vw,32px)}button,input,select{font:inherit;border-radius:4px;min-height:44px}button{cursor:pointer}.go{background:var(--accent);color:white;min-height:48px}.go[aria-disabled=true],button:disabled{background:var(--secondary);color:var(--text)}.dl:active,.choose:active,.go:not([aria-disabled=true]):active{background:#103431;color:white;transform:translateY(2px)}:focus-visible{outline:3px solid var(--text);outline-offset:3px}.filename{overflow-wrap:anywhere}.result-row[data-verified=true] .verdict{animation:arrive .2s ease-out both}@keyframes arrive{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}.mobile-nav{display:none}@media(max-width:700px){header .wordmark,header .desktop-nav{display:none}.mobile-nav{display:flex;align-items:center;gap:12px;margin-inline-start:auto}.tool-grid{display:grid;grid-template-columns:minmax(0,1fr)}.tool-grid>*{min-width:0}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}",
-  "qualityContractVersion": "site-factory-v2.1@2.1.0",
-  "runtimeCapabilityTruth": {
-    "executableCapabilityIds": [
-      "contact-message",
-      "batch-jpeg"
+    "outputs": [
+      {
+        "kind": "text",
+        "label": "Note"
+      }
     ],
-    "authE2E": false,
-    "billingE2E": false,
-    "backendMode": "WORKER_REQUIRED"
-  },
-  "fontLinks": [
-    "https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;700&display=swap",
-    "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;700&display=swap"
-  ],
-  "ogImage": "/images/closing-return.png",
-  "brandLogo": "/brand/logo.svg",
-  "footerGroups": [
-    {
-      "title": "Conversion",
-      "links": [
-        {
-          "label": "Converter",
-          "href": "/"
-        },
-        {
-          "label": "JPEG checker",
-          "href": "/how-it-checks/"
-        },
-        {
-          "label": "Pricing",
-          "href": "/pricing/"
-        }
-      ]
+    "states": {
+      "idle": "Write the input and the result you expected.",
+      "working": "Sending.",
+      "success": "Sent.",
+      "error": "Could not send. Try again.",
+      "empty": "Write the input and the result you expected."
     },
-    {
-      "title": "Site",
-      "links": [
-        {
-          "label": "About",
-          "href": "/about/"
-        },
-        {
-          "label": "Contact",
-          "href": "/contact/"
-        },
-        {
-          "label": "Privacy",
-          "href": "/privacy/"
-        },
-        {
-          "label": "Terms",
-          "href": "/terms/"
-        }
-      ]
-    }
-  ],
-  "footerNote": "An independent site run by its owner.",
-  "freeFirstLaunch": {
-    "reason": "no_domain",
-    "deferred": [
-      "own_domain",
-      "google_sign_in"
+    "validation": [
+      {
+        "id": "need-message",
+        "rule": "non-empty",
+        "message": "Include the input you gave and the result you expected."
+      }
+    ],
+    "limits": {
+      "maxInputBytes": 8000,
+      "notes": "One message"
+    },
+    "telemetry": [
+      "contact-submit"
     ]
   }
+],
+  "toolSpecs": [
+  {
+    "id": "batch-scan-check",
+    "title": "Batch Progressive JPEG Converter",
+    "jtbd": "本地检查一批 JPEG、PNG 和 WebP，按可选质量和底色转成渐进式或基线 JPEG，再核验并返回单张或压缩包。",
+    "inputs": [
+      {
+        "id": "files",
+        "kind": "file",
+        "label": "Images",
+        "required": true,
+        "multiple": true,
+        "typical": {
+          "kind": "photo",
+          "profile": "a batch of product or article images, JPEG PNG or WebP, about 1-6 MB each"
+        }
+      },
+      {
+        "id": "encoding",
+        "kind": "select",
+        "label": "Encoding",
+        "required": true,
+        "options": [
+          {
+            "value": "progressive",
+            "label": "Progressive JPEG"
+          },
+          {
+            "value": "baseline",
+            "label": "Baseline JPEG"
+          }
+        ]
+      },
+      {
+        "id": "quality",
+        "kind": "select",
+        "label": "Quality",
+        "options": [
+          {
+            "value": "75",
+            "label": "75"
+          },
+          {
+            "value": "85",
+            "label": "85"
+          },
+          {
+            "value": "95",
+            "label": "95"
+          }
+        ]
+      },
+      {
+        "id": "background",
+        "kind": "text",
+        "label": "Background color",
+        "placeholder": "#ffffff"
+      }
+    ],
+    "output": {
+      "label": "Verified batch",
+      "description": "Each file row shows pass, skip, or fail, the marker read after writing (SOF2 or SOF0), dimensions, and signed byte change. One passed file downloads as JPEG. More than one downloads as a ZIP of the fi"
+    },
+    "acceptance": [
+      {
+        "id": "two-png-progressive",
+        "given": {
+          "encoding": "progressive",
+          "quality": "85",
+          "background": "#ffffff"
+        },
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "SOF2"
+          },
+          {
+            "kind": "contains",
+            "value": "sample"
+          }
+        ],
+        "files": {
+          "files": {
+            "name": "sample.png",
+            "mimeType": "image/png",
+            "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+          }
+        }
+      },
+      {
+        "id": "two-png-baseline",
+        "given": {
+          "encoding": "baseline",
+          "quality": "85",
+          "background": "#ffffff"
+        },
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "SOF0"
+          }
+        ],
+        "files": {
+          "files": {
+            "name": "sample.png",
+            "mimeType": "image/png",
+            "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+          }
+        }
+      },
+      {
+        "id": "reject-csv",
+        "given": {
+          "encoding": "progressive"
+        },
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "Not a JPEG, PNG, or WebP"
+          }
+        ],
+        "files": {
+          "files": {
+            "name": "notes.csv",
+            "mimeType": "text/csv",
+            "base64": "bmFtZSxhZ2UKQWRhLDM2Cg=="
+          }
+        },
+        "expectedState": "error"
+      }
+    ],
+    "execution": "client",
+    "privacy": "in-browser",
+    "privacyNote": "Files stay in the browser for that visit. Nothing is uploaded."
+  }
+],
+  "runtimeRequirements": {"requiresCapability":true,"requiredCapabilityOperations":["file-transform"],"toolPromises":["本地检查一批 JPEG、PNG 和 WebP，按可选质量和底色转成渐进式或基线 JPEG，再核验并返回单张或压缩包。"],"requiresAuth":true,"requiresBilling":false},
+  "publicSalesAllowed": false,
+  "freeFirstLaunch": {"reason":"no_domain","deferred":["own_domain","google_sign_in"]},
+  "runtimePrivacy": {"analytics":"aggregate","requiresConsent":false},
+  "demandSelectionHash": "8d85f46f13551d6b61faec964df67654d7eb463e630ff4b3a88eb2e774cbe951",
+  "assetPlan": [
+  {
+    "path": "/images/proof-folder.png",
+    "subject": "A publisher slides prints into a yellow proof folder",
+    "purpose": "",
+    "alt": "A hand slides a stack of photo prints into a yellow folder held by a red rubber band",
+    "source": "ai-image-generated",
+    "sourcePage": null,
+    "license": "ai-image-generated",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "hero-subject",
+    "route": "/",
+    "sectionId": null,
+    "recordKey": null,
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null,
+    "treatment": "Sits as a quiet 160px proof at the card's lower edge, never behind the drop zone",
+    "caption": "The batch leaves as a folder of prints, not as a filename guess."
+  },
+  {
+    "path": "/images/tick-pass.png",
+    "subject": "A pencil tick on one print and none on the next",
+    "purpose": "",
+    "alt": "Two photo prints on a table, the top one marked with a pencil tick",
+    "source": "ai-image-generated",
+    "sourcePage": null,
+    "license": "ai-image-generated",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "section-media",
+    "route": "/",
+    "sectionId": "what-you-get",
+    "recordKey": null,
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null,
+    "treatment": "Full width of the section column, caption under it"
+  },
+  {
+    "path": "/images/frame-check.png",
+    "subject": "A hand holding a gray card against a photo frame",
+    "purpose": "",
+    "alt": "A hand holds a small gray card against the glass of a wood photo frame",
+    "source": "ai-image-generated",
+    "sourcePage": null,
+    "license": "ai-image-generated",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "section-media",
+    "route": "/",
+    "sectionId": "limits",
+    "recordKey": null,
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null,
+    "treatment": "Small figure, subordinate to the limits text"
+  },
+  {
+    "path": "/images/marker-read.png",
+    "subject": "A loupe over the corner of a print",
+    "purpose": "",
+    "alt": "A loupe held over the corner of a printed photograph",
+    "source": "ai-image-generated",
+    "sourcePage": null,
+    "license": "ai-image-generated",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "section-media",
+    "route": "/how-it-checks/",
+    "sectionId": "answer",
+    "recordKey": null,
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null,
+    "treatment": "Editorial figure beside the first step"
+  },
+  {
+    "path": "/images/browser-desk.png",
+    "subject": "A laptop on a kitchen table with prints beside it",
+    "purpose": "",
+    "alt": "An open laptop beside a stack of photo prints on a kitchen table",
+    "source": "ai-image-generated",
+    "sourcePage": null,
+    "license": "ai-image-generated",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "section-media",
+    "route": "/about/",
+    "sectionId": "how-a-result-is-made",
+    "recordKey": null,
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null,
+    "treatment": "Figure under the how-it-is-made heading"
+  },
+  {
+    "path": "/images/preset-tabs.png",
+    "subject": "A row of blank folder tabs in a drawer",
+    "purpose": "",
+    "alt": "Blank folder tabs standing in a desk drawer",
+    "source": "ai-image-generated",
+    "sourcePage": null,
+    "license": "ai-image-generated",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "section-media",
+    "route": "/account/",
+    "sectionId": "saved-presets",
+    "recordKey": null,
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null,
+    "treatment": "Figure above the empty preset list"
+  },
+  {
+    "path": "/images/entities/vayce-progressive.svg",
+    "subject": "Vayce",
+    "purpose": "",
+    "alt": "Vayce",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "vayce-progressive",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/theimgapp-progressive.svg",
+    "subject": "theimgapp",
+    "purpose": "",
+    "alt": "theimgapp",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "theimgapp-progressive",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/convertft-interlace.svg",
+    "subject": "ConvertFT",
+    "purpose": "",
+    "alt": "ConvertFT",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "convertft-interlace",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/saved-presets.svg",
+    "subject": "Saved presets",
+    "purpose": "",
+    "alt": "Saved presets",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "saved-presets",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/new-delivery-records.svg",
+    "subject": "New delivery records per month",
+    "purpose": "",
+    "alt": "New delivery records per month",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "new-delivery-records",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/retained-delivery-records.svg",
+    "subject": "Retained delivery records",
+    "purpose": "",
+    "alt": "Retained delivery records",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "retained-delivery-records",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/seats.svg",
+    "subject": "Seats",
+    "purpose": "",
+    "alt": "Seats",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "seats",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  }
+],
+  "recipeCss": ":root{--background:#12312c;--surface:#1c4540;--text:#f4f1ea;--accent:#f0b429;--secondary:#d85a3a;--ink:#14211e;--heading-font:Besley,Iowan Old Style,Palatino,serif;--font:Atkinson Hyperlegible,Segoe UI,sans-serif;--space:8px;--radius:10px;--content:1120px}html,body{background:var(--background);color:var(--text);font-family:var(--font);font-size:16px;line-height:1.6;margin:0}h1,h2,h3{font-family:var(--heading-font);font-weight:650;line-height:1.2;text-wrap:balance}p,li{text-wrap:pretty;max-width:72ch}.tool-card{background:var(--surface);border-radius:var(--radius);padding:24px;color:var(--text)}.btn{min-height:48px;padding:0 20px;border-radius:10px;border:0;font:inherit;cursor:pointer}.btn-primary{background:var(--accent);color:var(--ink)}.btn-primary:hover{background:#ffc84a}.btn-primary:active{background:#c99212}.btn-primary:focus-visible{outline:2px solid var(--text);outline-offset:3px}.btn-primary[aria-disabled=true]{background:#8a7340;color:#efe6cf}.drop{border:2px dashed #c9c2b4;border-radius:10px;min-height:160px}.drop.drag-over{border-color:var(--accent);background:#24564e}@media (prefers-reduced-motion:reduce){.scan{animation:none}}",
+  "qualityContractVersion": "site-factory-v2.1@2.1.0",
+  "runtimeCapabilityTruth": {
+  "executableCapabilityIds": [
+    "contact-note",
+    "batch-scan-check"
+  ],
+  "authE2E": false,
+  "billingE2E": false,
+  "backendMode": "WORKER_REQUIRED"
+},
+  "fontLinks": ["https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap","https://fonts.googleapis.com/css2?family=Besley:wght@400;700&display=swap"],
+  "ogImage": "/images/proof-folder.png",
+  "brandLogo": "/brand/logo.svg",
+  "footerGroups": [
+  {
+    "title": "Product",
+    "links": [
+      {
+        "label": "Converter",
+        "href": "/"
+      },
+      {
+        "label": "How it checks",
+        "href": "/how-it-checks/"
+      },
+      {
+        "label": "Pricing",
+        "href": "/pricing/"
+      }
+    ]
+  },
+  {
+    "title": "Company",
+    "links": [
+      {
+        "label": "About",
+        "href": "/about/"
+      },
+      {
+        "label": "Contact",
+        "href": "/contact/"
+      }
+    ]
+  },
+  {
+    "title": "Trust",
+    "links": [
+      {
+        "label": "Privacy",
+        "href": "/privacy/"
+      },
+      {
+        "label": "Terms",
+        "href": "/terms/"
+      },
+      {
+        "label": "Checkout",
+        "href": "/checkout/"
+      }
+    ]
+  }
+],
+  "footerNote": "An independent site run by its owner. Not affiliated with Vayce, theimgapp, ConvertFT, or the JPEG standards bodies. Pictures from a check stay in your browser for that visit."
 }

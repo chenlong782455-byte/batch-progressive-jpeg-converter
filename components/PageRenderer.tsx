@@ -88,7 +88,8 @@ function latestCheckedAt(content: PageContent): string | null {
   add(content.heroText);
   for (const section of content.sections ?? []) {
     add(section.body);
-    for (const row of section.table?.rows ?? []) add(row.cells?.join(' '));
+    add(section.table?.lastCheckedAt);
+    for (const row of section.table?.rows ?? []) add(row.observedAt);
     for (const item of section.items ?? []) add(item.body);
   }
   const scan = (value: unknown): void => {
@@ -371,9 +372,6 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
   const pageGraph = mergeJsonLdGraph(ownSchema, [faqSchema, organizationSchema, websiteSchema, breadcrumbSchema]
     .filter(Boolean)
     .map((schema) => rewritePlaceholderJsonLd(schema, origin)));
-  if (typeof window !== "undefined") {
-    void import("../lib/events").then((m) => m.trackPageView());
-  }
   return (
     <html lang={pageLanguage}>
       <head>

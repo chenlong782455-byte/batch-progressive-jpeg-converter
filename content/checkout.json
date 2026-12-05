@@ -1,37 +1,47 @@
 {
-  "title": "Batch Progressive JPEG Converter | Checkout",
-  "description": "Continue to hosted checkout and confirm the result of your Workspace payment.",
+  "title": "Batch Progressive JPEG Converter: checkout",
+  "description": "Confirm the Workspace period you chose. Stripe charges the card. The amount on this screen is what you pay today.",
   "h1": "Checkout",
-  "heroText": "Paid checkout is not available yet. Conversion stays free in your browser, with no account and no image upload.",
+  "heroText": "Confirm the Workspace period you chose on [Workspace pricing](/pricing/). The amount on this screen is what you pay today.",
   "ctas": [
     {
-      "label": "Convert a free batch",
-      "href": "/",
+      "label": "Choose a different period",
+      "href": "/pricing/",
       "primary": true
     }
   ],
   "sections": [
     {
-      "id": "before-payment",
-      "title": "Before you pay",
-      "body": "Nothing is charged today. Paid plans stay Coming soon. To compare plans, return to [Workspace pricing](/pricing/)."
-    },
-    {
-      "id": "payment-result",
-      "title": "After checkout",
-      "body": "There is no payment to confirm because checkout is not open.",
+      "id": "how-payment-works",
+      "title": "How payment works",
+      "body": "Stripe charges the card on this step. The card number is entered with Stripe, not in a form this site stores.",
       "items": [
         {
-          "title": "Coming soon",
-          "body": "Workspace checkout will open here when payments are connected. Nothing to buy today."
+          "title": "The receipt",
+          "body": "Stripe sends the receipt for the charge. Keep it if you later ask about that charge."
         },
         {
-          "title": "Keep converting",
-          "body": "The [batch conversion tool](/) still verifies and downloads progressive or baseline JPEG files on your device."
+          "title": "After you pay",
+          "body": "The plan is tied to the account you use at [sign in](/login/)."
+        }
+      ]
+    },
+    {
+      "id": "wrong-period",
+      "title": "Wrong period",
+      "body": "If this is the wrong period, leave this step before you pay and pick the other one.",
+      "items": [
+        {
+          "title": "Where the periods are",
+          "body": "Both periods, and what they include, are on Workspace pricing. Use the button above to go back."
         },
         {
-          "title": "Questions",
-          "body": "If you need help with a conversion, [contact support](/contact/)."
+          "title": "A charge already made",
+          "body": "What a later cancellation does to a charge is only on the [refunds page](/refund/)."
+        },
+        {
+          "title": "The check itself",
+          "body": "You can still run [the check](/) while you decide. Paying is not required to finish a file already open."
         }
       ]
     }
@@ -39,6 +49,13 @@
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "url": "https://site.example/checkout/"
+    "url": "https://site.example/checkout/",
+    "name": "Checkout",
+    "inLanguage": "en",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "Batch Progressive JPEG Converter",
+      "url": "https://site.example/"
+    }
   }
 }
