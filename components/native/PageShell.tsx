@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { SiteConfig } from "@/lib/site-config";
-import type { PageSection } from "@/lib/content";
+import type { PageContent, PageSection } from "@/lib/content";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { renderCopy } from "@/lib/copy";
 import { Container, Section, Points, Cards } from "@/components/Layout";
@@ -39,9 +39,11 @@ export function PageIntro({ h1, lede, ctas }: { h1: string; lede?: string | null
   );
 }
 
-export function CopySections({ sections }: { sections?: PageSection[] | null }) {
+export function CopySections({ sections, page }: { sections?: PageSection[] | null; page?: PageContent }) {
+  const updated = page?.lastUpdated;
   return (
     <>
+      {updated ? <p className="updated">Last updated <time dateTime={updated}>{updated}</time></p> : null}
       {(sections ?? []).map((section) => (
         <Section key={section.id} id={section.id} title={section.title}>
           {section.body ? <p>{mdLinks(section.body)}</p> : null}
@@ -84,6 +86,18 @@ export function CopySections({ sections }: { sections?: PageSection[] | null }) 
           ) : null}
         </Section>
       ))}
+      {page?.faq?.length ? (
+        <Section id="faq" title="Questions">
+          <div className="faq">
+            {page.faq.map((item) => (
+              <details key={item.question}>
+                <summary>{item.question}</summary>
+                <p>{mdLinks(item.answer)}</p>
+              </details>
+            ))}
+          </div>
+        </Section>
+      ) : null}
     </>
   );
 }

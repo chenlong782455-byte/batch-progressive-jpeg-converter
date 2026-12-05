@@ -8,17 +8,13 @@
       "label": "Get Workspace",
       "href": "/checkout/",
       "primary": true,
-      "action": "checkout",
-      "product": "workspace",
-      "provider": "stripe"
+      "note": "coming-soon"
     },
     {
       "label": "Get Workspace for the year",
       "href": "/checkout/",
       "primary": false,
-      "action": "checkout",
-      "product": "workspace-yearly",
-      "provider": "stripe"
+      "note": "coming-soon"
     }
   ],
   "sections": [
@@ -29,11 +25,11 @@
       "items": [
         {
           "title": "Free",
-          "body": "For a one-off check. Run [the check on the homepage](/). $0."
+          "body": "Run [the check on the homepage](/). $0."
         },
         {
           "title": "Workspace",
-          "body": "For one person who repeats the check. $4 a month."
+          "body": "$4 a month."
         },
         {
           "title": "Workspace",

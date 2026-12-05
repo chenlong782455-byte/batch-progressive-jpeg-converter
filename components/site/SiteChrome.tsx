@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import type { SiteConfig } from "@/lib/site-config";
-import { AccountArea } from "@/components/AccountArea";
 import { uiStringsFor } from "@/lib/ui-strings";
 
 type Props = { config: SiteConfig; currentPath: string };
@@ -14,6 +14,7 @@ function isCurrent(href: string, path: string): boolean {
 }
 
 export function SiteHeader({ config, currentPath }: Props) {
+  const path = usePathname() || currentPath;
   const [open, setOpen] = useState(false);
   const strings = uiStringsFor(config.language || "en");
   const nav = config.nav || [];
@@ -27,13 +28,12 @@ export function SiteHeader({ config, currentPath }: Props) {
         </a>
         <nav className="nav" aria-label="Primary">
           {nav.map((item) => (
-            <a key={item.href} href={item.href} aria-current={isCurrent(item.href, currentPath) ? "page" : undefined}>
+            <a key={item.href} href={item.href} aria-current={isCurrent(item.href, path) ? "page" : undefined}>
               {item.label}
             </a>
           ))}
         </nav>
         <div className="header-end">
-          <div className="header-account"><AccountArea /></div>
           <button type="button" className="menu-btn" aria-expanded={open} aria-controls="site-menu" aria-label={open ? strings.menuClose : strings.menuOpen} onClick={() => setOpen((v) => !v)}>
             {open ? "✕" : "☰"}
           </button>
@@ -41,11 +41,10 @@ export function SiteHeader({ config, currentPath }: Props) {
       </div>
       <div id="site-menu" className={open ? "menu open" : "menu"}>
         {nav.map((item) => (
-          <a key={item.href} href={item.href} aria-current={isCurrent(item.href, currentPath) ? "page" : undefined} onClick={() => setOpen(false)}>
+          <a key={item.href} href={item.href} aria-current={isCurrent(item.href, path) ? "page" : undefined} onClick={() => setOpen(false)}>
             {item.label}
           </a>
         ))}
-        <AccountArea layout="list" />
       </div>
     </header>
   );

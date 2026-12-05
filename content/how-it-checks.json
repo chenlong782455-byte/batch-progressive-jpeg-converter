@@ -27,7 +27,7 @@
         },
         {
           "title": "Choose the encoding",
-          "body": "You choose progressive or baseline JPEG, and a background color. Only files that need a new encoding are re-encoded. A match with quality and size unchanged is skipped as-is."
+          "body": "You choose progressive or baseline JPEG, and a background color. Only files that need a new encoding are re-encoded."
         },
         {
           "title": "Read the marker again",
@@ -101,6 +101,7 @@
       ]
     }
   ],
+  "lastUpdated": "2026-12-03",
   "schema": {
     "@context": "https://schema.org",
     "@graph": [
