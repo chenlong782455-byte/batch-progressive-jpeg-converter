@@ -61,10 +61,11 @@ a { color: var(--accent); }
 .lede a, .prose a, .card a, .ss-points a, article a, .faq a, .ss-flow a, .ss-body a, main p a, main li a { text-decoration: underline; text-underline-offset: 2px; }
 img { max-width: 100%; height: auto; display: block; }
 .skip {
-  position: absolute; left: 12px; top: -40px; background: var(--accent); color: var(--on-accent);
+  position: absolute; left: 12px; top: 8px; background: var(--accent); color: var(--on-accent);
   padding: 8px 12px; z-index: 20;
+  transform: translateY(-200%);
 }
-.skip:focus { top: 8px; }
+.skip:focus { transform: none; }
 
 .site-header {
   position: sticky; top: 0; z-index: 10;
@@ -151,6 +152,9 @@ img { max-width: 100%; height: auto; display: block; }
   max-width: none;
   margin-inline: 0;
   padding-inline: 0;
+}
+.page .ss-section.ss-band {
+  padding-inline: 16px;
 }
 .hero { padding: 4px 0 2px; }
 .hero h1 { font-size: clamp(26px, 2.6vw, 36px); max-width: 28ch; }
