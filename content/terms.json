@@ -5,8 +5,8 @@
   "heroText": "These terms cover use of Batch Progressive JPEG Converter, the account, and paid plans. The check itself is on the [home page](/).",
   "ctas": [
     {
-      "label": "Read refunds and cancellation",
-      "href": "/refund/",
+      "label": "Read the privacy policy",
+      "href": "/privacy/",
       "primary": true
     }
   ],
@@ -44,7 +44,7 @@
     {
       "id": "plans-and-payment",
       "title": "Plans and payment",
-      "body": "Paid use is Workspace, billed as shown on [Workspace pricing](/pricing/). Cancellation and refunds are only on the [refunds page](/refund/).",
+      "body": "Paid use is Workspace, billed as shown on [Workspace pricing](/pricing/). Cancellation follows the period you confirm at checkout.",
       "items": [
         {
           "title": "The period you choose",

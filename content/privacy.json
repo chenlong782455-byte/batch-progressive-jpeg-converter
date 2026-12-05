@@ -27,6 +27,12 @@
       ]
     },
     {
+      "id": "your-files",
+      "title": "Your Files",
+      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (success or failure, file count, and timing) so the owner can see whether the check is working. The image bytes, file names, and results stay in your browser for that visit and are not received by this site.",
+      "lastCheckedAt": null
+    },
+    {
       "id": "account-and-messages",
       "title": "Account and messages",
       "body": "Sign-in and the contact form are the two places this site holds something you typed or approved.",
@@ -56,7 +62,7 @@
         },
         {
           "title": "A charge question",
-          "body": "A question about a charge already made starts on the [refunds page](/refund/)."
+          "body": "A question about a charge already made starts on the [contact page](/contact/)."
         }
       ]
     },
