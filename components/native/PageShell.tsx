@@ -15,7 +15,7 @@ export function PageShell({ config, children, width = "wide", path = "/" }: { co
   return (
     <>
       <SiteHeader config={config} currentPath={path} />
-      <main id="main" className={width === "prose" ? "page page-prose" : "page"}>
+      <main id="content" className={width === "prose" ? "page page-prose" : "page"}>
         <Container>{children}</Container>
       </main>
       <SiteFooter config={config} />

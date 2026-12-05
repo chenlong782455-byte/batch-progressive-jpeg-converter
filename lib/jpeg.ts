@@ -425,7 +425,36 @@ export function uniqueNames(names: string[]): string[] {
   });
 }
 
-export async function decodeAny(bytes: Uint8Array): Promise<{ width: number; height: number; scan: ScanKind; image: ImageData } | null> {
+let mozjpegReady: Promise<void> | null = null;
+
+function loadMozjpeg(): Promise<void> {
+  if (!mozjpegReady) {
+    mozjpegReady = import("@jsquash/jpeg/encode.js").then((mod) => mod.init());
+  }
+  return mozjpegReady;
+}
+
+/** MozJPEG re-encode. progressive true writes SOF2; false writes SOF0. */
+export async function encodeMozjpeg(image: ImageData, quality: number, progressive: boolean): Promise<Uint8Array> {
+  await loadMozjpeg();
+  const { default: encode } = await import("@jsquash/jpeg/encode.js");
+  const buffer = await encode(image, { quality, progressive, baseline: !progressive });
+  return new Uint8Array(buffer);
+}
+
+export async function encodeWithBrowser(image: ImageData, quality: number, background: string): Promise<Uint8Array> {
+  const canvas = new OffscreenCanvas(image.width, image.height);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("canvas");
+  const [br, bg, bb] = parseHex(background);
+  ctx.fillStyle = `rgb(${br},${bg},${bb})`;
+  ctx.fillRect(0, 0, image.width, image.height);
+  ctx.putImageData(image, 0, 0);
+  const blob = await canvas.convertToBlob({ type: "image/jpeg", quality: Math.max(0.01, Math.min(1, quality / 100)) });
+  return new Uint8Array(await blob.arrayBuffer());
+}
+
+export async function decodeAny(bytes: Uint8Array): Promise<{ width: number; height: number; scan: ScanKind; image: ImageData; sourceWidth: number; sourceHeight: number } | null> {
   const marker = readScan(bytes);
   const blob = new Blob([bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer]);
   const bitmap = await createImageBitmap(blob).catch(() => null);
@@ -436,7 +465,7 @@ export async function decodeAny(bytes: Uint8Array): Promise<{ width: number; hei
   ctx.drawImage(bitmap, 0, 0);
   const image = ctx.getImageData(0, 0, bitmap.width, bitmap.height);
   bitmap.close();
-  return { width: bitmap.width, height: bitmap.height, scan: marker.kind, image };
+  return { width: image.width, height: image.height, scan: marker.kind, image, sourceWidth: image.width, sourceHeight: image.height };
 }
 
 export type ConvertResult = {
@@ -447,6 +476,8 @@ export type ConvertResult = {
   scan: ScanKind;
   delta: number;
   note: string;
+  sourceWidth: number;
+  sourceHeight: number;
 };
 
 export async function convertFile(
@@ -458,7 +489,7 @@ export async function convertFile(
 ): Promise<ConvertResult> {
   const decoded = await decodeAny(input);
   if (!decoded) {
-    return { status: "fail", bytes: input, width: 0, height: 0, scan: "none", delta: 0, note: "unreadable" };
+    return { status: "fail", bytes: input, width: 0, height: 0, scan: "none", delta: 0, note: "unreadable", sourceWidth: 0, sourceHeight: 0 };
   }
   const already = decoded.scan === target;
   if (already && !reencodeQuality) {
@@ -472,13 +503,15 @@ export async function convertFile(
         scan: verified.kind,
         delta: 0,
         note: "matched",
+        sourceWidth: decoded.sourceWidth,
+        sourceHeight: decoded.sourceHeight,
       };
     }
   }
-  const encoded = encodeJpeg(decoded.image, { quality, progressive: target === "progressive", background });
+  const encoded = await encodeMozjpeg(decoded.image, quality, target === "progressive");
   const verified = readScan(encoded);
   if (verified.kind !== target) {
-    return { status: "fail", bytes: encoded, width: decoded.width, height: decoded.height, scan: verified.kind, delta: encoded.length - input.length, note: "marker-mismatch" };
+    return { status: "fail", bytes: encoded, width: decoded.width, height: decoded.height, scan: verified.kind, delta: encoded.length - input.length, note: "marker-mismatch", sourceWidth: decoded.sourceWidth, sourceHeight: decoded.sourceHeight };
   }
   return {
     status: "pass",
@@ -488,6 +521,8 @@ export async function convertFile(
     scan: verified.kind,
     delta: encoded.length - input.length,
     note: "verified",
+    sourceWidth: decoded.sourceWidth,
+    sourceHeight: decoded.sourceHeight,
   };
 }
 

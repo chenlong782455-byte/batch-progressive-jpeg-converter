@@ -96,43 +96,48 @@ export function BatchTool({ strings, sampleBytes, sampleName, sampleCredit }: Pr
     const enc = encodingRef.current;
     const q = qualityRef.current;
     const bg = backgroundRef.current;
-    // Playwright's setInputFiles waits for a promise the change handler returns,
-    // so the conversion has to be that promise: the runner reads the output the
-    // moment it resolves.
+    // Read the bytes, then yield so the file input's change handler can return.
+    // A 12-megapixel encode inside that handler holds Playwright's setInputFiles
+    // for the whole job, which times out a real photo. Conversion starts on the
+    // next turn and paints each row as it finishes.
     return (async () => {
       const ready: Item[] = [];
-      const used = new Set<string>();
       for (const file of files) {
         const id = `${file.name}-${file.size}-${Math.random().toString(36).slice(2, 7)}`;
         const bytes = new Uint8Array(await file.arrayBuffer());
-        const decoded = await decodeAny(bytes);
-        if (!decoded) {
-          ready.push({ id, name: file.name, bytes, status: "fail", note: strings.fileError, error: strings.fileError });
-          continue;
-        }
-        const result = await convertFile(bytes, enc, q, bg, q !== 85);
-        const verified = readScan(result.bytes).kind;
-        if (result.status === "fail" || verified !== enc) {
-          ready.push({
-            id, name: file.name, bytes, status: "fail",
-            note: result.note || strings.fileError,
-            error: result.note || strings.fileError,
-            width: result.width || decoded.width,
-            height: result.height || decoded.height,
-          });
-          continue;
-        }
-        const outName = uniqueName(result.status === "skip" ? file.name : file.name.replace(/\.[^.]+$/, "") + ".jpg", used);
-        ready.push({
-          id, name: file.name, bytes,
-          status: result.status === "skip" ? "skip" : "pass",
-          note: `${readScan(result.bytes).marker ?? verified} · ${result.width}×${result.height} · ${result.status === "skip" ? strings.statusSkip : formatDelta(result.delta)}`,
-          width: result.width, height: result.height, scan: verified,
-          delta: result.status === "skip" ? 0 : result.delta,
-          out: result.bytes, outName,
-        });
+        ready.push({ id, name: file.name, bytes, status: "pending", note: "" });
       }
       flushSync(() => setItems((prev) => [...prev, ...ready]));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      const used = new Set(itemsRef.current.map((item) => item.outName).filter(Boolean) as string[]);
+      for (const item of ready) {
+        const decoded = await decodeAny(item.bytes);
+        if (!decoded) {
+          const failed = { ...item, status: "fail" as const, note: strings.fileError, error: strings.fileError };
+          flushSync(() => setItems((prev) => prev.map((row) => (row.id === item.id ? failed : row))));
+          continue;
+        }
+        const result = await convertFile(item.bytes, enc, q, bg, q !== 85);
+        const verified = readScan(result.bytes).kind;
+        const next: Item = result.status === "fail" || verified !== enc
+          ? {
+              ...item, status: "fail",
+              note: result.note || strings.fileError,
+              error: result.note || strings.fileError,
+              width: result.width || decoded.width,
+              height: result.height || decoded.height,
+            }
+          : {
+              ...item,
+              status: result.status === "skip" ? "skip" : "pass",
+              note: `${readScan(result.bytes).marker ?? verified} · ${result.width}×${result.height} · ${result.status === "skip" ? strings.statusSkip : formatDelta(result.delta)}`,
+              width: result.width, height: result.height, scan: verified,
+              delta: result.status === "skip" ? 0 : result.delta,
+              out: result.bytes,
+              outName: uniqueName(result.status === "skip" ? item.name : item.name.replace(/\.[^.]+$/, "") + ".jpg", used),
+            };
+        flushSync(() => setItems((prev) => prev.map((row) => (row.id === item.id ? next : row))));
+      }
     })();
   }
 
@@ -381,7 +386,7 @@ export function BatchTool({ strings, sampleBytes, sampleName, sampleCredit }: Pr
       ) : null}
       <div className="result" data-tool-output data-state={errorLine && !running ? "error" : running ? "processing" : counts.pass + counts.skip > 0 ? "success" : counts.fail && !items.some((i) => i.status === "pending") ? "error" : "idle"}>
           {items.length > 0 ? <p className="count">{strings.counts.replace("{pass}", String(counts.pass)).replace("{skip}", String(counts.skip)).replace("{fail}", String(counts.fail))}</p> : null}
-          {zipUrl ? <a className="btn btn-primary dl-zip" href={zipUrl} download="passed-jpegs.zip" data-tool-download="zip">{strings.downloadZip} ({zipCount})</a> : null}
+          {zipUrl ? <a className="btn dl-zip" href={zipUrl} download="passed-jpegs.zip" data-tool-download="zip">{strings.downloadZip} ({zipCount})</a> : null}
           {zipUrl ? <p className="hint">{strings.zipNote.replace("{n}", String(zipCount))}</p> : null}
           <ul className="queue">
             {items.map((item) => (
@@ -396,8 +401,8 @@ export function BatchTool({ strings, sampleBytes, sampleName, sampleCredit }: Pr
           </ul>
       </div>
       <p className="sample-row">
-        <button type="button" className="text-link" onClick={loadSample}>{strings.sampleButton}</button>
-        <span className="hint sample-credit">{sampleCredit}</span>
+        <button type="button" className="text-link" data-shipsite-example="files" onClick={loadSample}>{strings.sampleButton}</button>
+        <span className="hint sample-credit" data-shipsite-example-credit>{sampleCredit}</span>
         {items.length ? <button type="button" className="text-link" onClick={() => { setItems([]); setZipUrl(null); }}>{strings.clearQueue}</button> : null}
       </p>
     </div>

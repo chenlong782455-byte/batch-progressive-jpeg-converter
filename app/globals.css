@@ -191,7 +191,7 @@ img { max-width: 100%; height: auto; display: block; }
   background: var(--accent); color: var(--accent-ink); border: 0; font-weight: 700; min-height: 48px; width: 100%;
 }
 .btn-primary:hover { background: #ffc84a; }
-.btn-primary:active { background: #c99212; transform: none; }
+.btn-primary:active { background: #8a5a00; color: #fff8e8; transform: none; }
 .btn-primary[aria-disabled="true"] { background: #8a7340; color: #efe6cf; }
 .btn-primary:focus-visible, .choose:focus-visible, .menu-btn:focus-visible, select:focus-visible, input:focus-visible {
   outline: 3px solid var(--accent); outline-offset: 2px;
@@ -272,5 +272,5 @@ html { overflow-x: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .btn-primary:active { transform: none; }
+  .btn-primary:active { background: #8a5a00; transform: none; }
 }

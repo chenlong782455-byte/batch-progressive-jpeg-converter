@@ -31,6 +31,9 @@ export async function handleApi(request, env) {
   if (url.pathname === "/api/auth/config") {
     return Response.json({ sign_in_ready: false });
   }
+  if (url.pathname === "/api/auth/google/start") {
+    return Response.redirect(new URL("/login/", url).toString(), 302);
+  }
   if (url.pathname === "/api/_site/events" && request.method === "POST") {
     return Response.json({ ok: true });
   }

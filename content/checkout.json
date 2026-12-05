@@ -1,7 +1,7 @@
 {
   "title": "Batch Progressive JPEG Converter: checkout",
   "description": "Confirm the Workspace period you chose. Stripe charges the card. The amount on this screen is what you pay today.",
-  "h1": "Checkout",
+  "h1": "Confirm checkout",
   "heroText": "Confirm the Workspace period you chose on [Workspace pricing](/pricing/). The amount on this screen is what you pay today.",
   "ctas": [
     {
@@ -22,7 +22,7 @@
         },
         {
           "title": "After you pay",
-          "body": "The plan is tied to the account you use at [sign in](/login/)."
+          "body": "The plan is tied to the account you use at [sign in](/contact/)."
         }
       ]
     },
