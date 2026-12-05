@@ -70,9 +70,10 @@ img { max-width: 100%; height: auto; display: block; }
   position: sticky; top: 0; z-index: 10;
   background: var(--surface);
   border-bottom: 1px solid transparent;
+  padding-inline: var(--gutter);
 }
 .header-inner {
-  max-width: var(--container); margin: 0 auto; padding: 10px var(--gutter);
+  max-width: var(--container); margin: 0 auto; padding: 10px 0;
   display: flex; align-items: center; gap: 16px; min-height: var(--header-h);
 }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 650; min-width: 0; flex: 1 1 auto; }
@@ -101,6 +102,8 @@ img { max-width: 100%; height: auto; display: block; }
 .footer-note { margin-top: 28px; color: #d5d0c6; font-size: 14px; }
 
 .page { min-height: 60vh; }
+.page > .ss-container { padding-inline: 0; }
+.page-intro { padding-inline: 0; }
 .hero { padding: 4px 0 2px; }
 .hero h1 { font-size: clamp(26px, 2.6vw, 36px); max-width: 28ch; }
 .lede { max-width: 62ch; color: var(--text-muted); margin-top: 4px; font-size: 16px; }

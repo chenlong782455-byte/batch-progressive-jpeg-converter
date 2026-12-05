@@ -3,14 +3,7 @@
   "description": "Sign in to Batch Progressive JPEG Converter with Google to open Workspace on your account. The check on the home page needs no account.",
   "h1": "Sign in",
   "heroText": "Sign in with Google to open Workspace on your account. The check on the [home page](/) does not need an account.",
-  "ctas": [
-    {
-      "label": "Sign in with Google",
-      "href": "/login/",
-      "primary": true,
-      "action": "google_login"
-    }
-  ],
+  "ctas": [],
   "sections": [
     {
       "id": "why-sign-in",

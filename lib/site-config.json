@@ -485,10 +485,6 @@
           "source": "why-sign-in"
         },
         {
-          "type": "actions",
-          "label": "Sign in with Google"
-        },
-        {
           "type": "prose",
           "source": "without-an-account"
         },
