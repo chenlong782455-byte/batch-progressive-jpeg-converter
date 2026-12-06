@@ -13,12 +13,12 @@
     {
       "id": "start-of-frame",
       "title": "Start of frame",
-      "body": "The label comes from the JPEG start of frame in the file."
+      "body": "The label comes from the JPEG start of frame in the file. A frame header opens with a marker: SOF0 marks a baseline encoding and SOF2 marks a progressive one. The check walks the file's marker segments, finds the frame header, and reports the marker code it carries. The layout of those markers is fixed by the JPEG standard [ITU-T T.81](https://www.w3.org/Graphics/JPEG/itu-t81.pdf), so the label is a fact about the bytes, not an estimate."
     },
     {
       "id": "for-a-website",
       "title": "What the result means for a website",
-      "body": "Progressive is the encoding this tool delivers for web publishing. Baseline is the compatibility output when a device needs it. Neither result means the file is smaller."
+      "body": "Progressive is the encoding this tool delivers for web publishing. Baseline is the compatibility output when a device needs it. Neither result means the file is smaller. This page is the progressive JPEG checker half of that workflow: confirm the encoding first, and convert only when the result is the one your publication does not want."
     },
     {
       "id": "baseline-result",
