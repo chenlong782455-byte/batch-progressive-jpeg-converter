@@ -174,10 +174,25 @@ export async function handleApi(request, env) {
   if (path === "/api/_site/contact" && request.method === "POST") {
     if (!env.DB) return json({ error: "contact_unavailable" }, 503);
     const body = await request.json().catch(() => null);
+    const name = String(body?.name || "").slice(0, 120);
     const email = String(body?.email || "").slice(0, 200);
+    const subject = String(body?.subject || "").slice(0, 200);
     const message = String(body?.message || "").slice(0, 4000);
     if (!email.includes("@") || message.trim().length < 2) return json({ error: "invalid_message" }, 400);
-    await env.DB.prepare("INSERT INTO shipsite_contact_messages (id, email, message) VALUES (?, ?, ?)").bind(crypto.randomUUID(), email, message).run();
+    // The page the visitor sent the form from: the POST body may carry it,
+    // otherwise the Referer's path (a cross-origin referer is kept but its
+    // origin is dropped with the parse). Same id shape as shipsite_events.
+    let pagePath = String(body?.path || "");
+    if (!pagePath) {
+      try { pagePath = new URL(request.headers.get("referer") || "").pathname; } catch { pagePath = ""; }
+    }
+    const bytes = new Uint8Array(8);
+    crypto.getRandomValues(bytes);
+    const id = "msg_" + [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+    const payload = JSON.stringify({ name, email, subject, message });
+    await env.DB.prepare(
+      "INSERT INTO shipsite_contact_messages (id, email, message, path, payload, created_at) VALUES (?, ?, ?, ?, ?, ?)"
+    ).bind(id, email, message, pagePath.slice(0, 200), payload, new Date().toISOString()).run();
     return json({ stored: true });
   }
   return null;
