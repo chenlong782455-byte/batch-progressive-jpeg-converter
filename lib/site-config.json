@@ -235,6 +235,17 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-12-03"
+    },
+    {
+      "path": "/progressive-jpeg/",
+      "contentKey": "progressive-jpeg",
+      "role": "guide",
+      "title": "Baseline to Progressive JPEG",
+      "description": "Learn how a baseline JPEG differs from a progressive JPEG, when to convert a batch in the browser, and what the conversion does not change.",
+      "index": true,
+      "navLabel": "Baseline vs progressive",
+      "lastModified": "2026-12-07",
+      "canonical": "/progressive-jpeg/"
     }
   ],
   "nav": [
@@ -245,6 +256,10 @@
     {
       "label": "JPEG checker",
       "href": "/how-it-checks/"
+    },
+    {
+      "label": "Baseline vs progressive",
+      "href": "/progressive-jpeg/"
     },
     {
       "label": "Pricing",
@@ -961,6 +976,10 @@
           "href": "/how-it-checks/"
         },
         {
+          "label": "Baseline vs progressive",
+          "href": "/progressive-jpeg/"
+        },
+        {
           "label": "Pricing",
           "href": "/pricing/"
         }
@@ -989,6 +1008,7 @@
     }
   ],
   "footerNote": "An independent site run by its owner.",
+  "attribution": false,
   "freeFirstLaunch": {
     "reason": "no_domain",
     "deferred": [
@@ -996,6 +1016,5 @@
       "google_sign_in",
       "live_payment_keys"
     ]
-  },
-  "attribution": false
+  }
 }

@@ -1,0 +1,94 @@
+{
+  "title": "Baseline to Progressive JPEG",
+  "description": "Learn how a baseline JPEG differs from a progressive JPEG, when to convert a batch in the browser, and what the conversion does not change.",
+  "h1": "From baseline JPEG to progressive",
+  "heroText": "This page is the path from baseline JPEGs to progressive output for a site batch: the on-screen difference, when to convert, the browser steps, and the limits.",
+  "ctas": [
+    {
+      "label": "Open the batch tool",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "how-they-paint",
+      "title": "How the two encodings paint",
+      "body": "A baseline JPEG paints top to bottom. A progressive JPEG paints in passes, so it appears blurry, then sharp. The difference is the start-of-frame marker. To tell which a file is, use the [check](/how-it-checks/)."
+    },
+    {
+      "id": "when-to-convert",
+      "title": "When to convert a batch",
+      "body": "A webmaster should convert a batch of baseline JPEGs to progressive for above-the-fold photos, for slow connections, and for pages where a blank image box looks broken."
+    },
+    {
+      "id": "run-the-batch",
+      "title": "Run the batch in the browser",
+      "body": "Use the existing [batch tool](/) only.",
+      "items": [
+        {
+          "title": "Import locally",
+          "body": "Import locally, with no upload."
+        },
+        {
+          "title": "One quality and one maximum width",
+          "body": "Set one quality and one maximum width for the whole batch."
+        },
+        {
+          "title": "Progressive output",
+          "body": "Choose progressive output."
+        },
+        {
+          "title": "Download and read each new size",
+          "body": "Download each file or a ZIP, and read each new size."
+        },
+        {
+          "title": "Failed files and the free run",
+          "body": "A failed file does not block the rest. The free run shows progress but does not promise speed."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "What the conversion does not change",
+      "body": "The download is still bound by these limits.",
+      "items": [
+        {
+          "title": "Pixel size",
+          "body": "It does not make every image the same pixel size. It only scales images wider than the maximum width."
+        },
+        {
+          "title": "Already compressed photos",
+          "body": "Re-encoding does not restore a photo that was already heavily compressed."
+        },
+        {
+          "title": "Encode-only switch",
+          "body": "A supported encode-only switch is not the same as re-quantizing."
+        },
+        {
+          "title": "Transparency",
+          "body": "Transparency is lost, and a transparent input takes a background color you choose."
+        }
+      ]
+    },
+    {
+      "id": "related-questions",
+      "title": "Questions that follow",
+      "body": "These are the usual next searches after a progressive batch.",
+      "items": [
+        {
+          "title": "How to tell baseline from progressive",
+          "body": "Use the [check](/how-it-checks/)."
+        },
+        {
+          "title": "Are progressive JPEGs smaller?",
+          "body": "Smaller files are not promised."
+        },
+        {
+          "title": "Convert back to a verified baseline JPEG",
+          "body": "When compatibility needs it, converting back to a verified baseline JPEG uses the same local tool. The batch is on the [batch tool](/)."
+        }
+      ]
+    }
+  ]
+}
