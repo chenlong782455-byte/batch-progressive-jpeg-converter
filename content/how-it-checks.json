@@ -13,17 +13,17 @@
     {
       "id": "start-of-frame",
       "title": "Start of frame",
-      "body": "The label comes from the JPEG start of frame in the file."
+      "body": "The label comes from the JPEG start of frame in the file. A frame header opens with a marker: SOF0 marks a baseline encoding and SOF2 marks a progressive one. The check walks the file's marker segments, finds the frame header, and reports the marker code it carries. The layout of those markers is fixed by the JPEG standard [ITU-T T.81](https://www.w3.org/Graphics/JPEG/itu-t81.pdf), so the label is a fact about the bytes, not an estimate."
     },
     {
       "id": "for-a-website",
       "title": "What the result means for a website",
-      "body": "Progressive is the encoding this tool delivers for web publishing. Baseline is the compatibility output when a device needs it. Neither result means the file is smaller."
+      "body": "Progressive is the encoding this tool delivers for web publishing. Baseline is the compatibility output when a device needs it. Neither result means the file is smaller. This page is the progressive JPEG checker half of that workflow: confirm the encoding first, and convert only when the result is the one your publication does not want."
     },
     {
       "id": "baseline-result",
-      "title": "If the result is baseline",
-      "body": "The [batch converter](/) is an optional next step. You do not need to convert to finish the check."
+      "title": "If the result is baseline: choosing a progressive JPEG converter",
+      "body": "A baseline file that must become progressive needs a converter, and the kinds differ more than their names suggest. Desktop apps process a folder without uploading it. Upload-based online converters take single files but send them to a server. In-browser batch tools keep the whole folder on your device. What to compare: batch handling, quality control, a maximum width setting, whether files leave your device, and price. The [batch converter](/) on this site is the in-browser kind: free without an account, with a size line for each file and a ZIP download for the whole batch."
     },
     {
       "id": "limits",
@@ -65,6 +65,10 @@
     {
       "question": "Does this page make a ZIP download?",
       "answer": "No. This page does not make a ZIP download."
+    },
+    {
+      "question": "Which progressive JPEG converter should I use?",
+      "answer": "Match the kind to the job. A desktop app suits a large folder worked on offline. An upload-based online converter suits one file when uploading is fine. An in-browser batch tool suits a website folder that must stay on the device and needs a per-file size list and a ZIP download. This site's [converter](/) is the in-browser kind."
     }
   ]
 }

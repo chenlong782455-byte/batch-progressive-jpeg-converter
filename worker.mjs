@@ -121,6 +121,21 @@ export default {
       const api = await handleApi(request, env);
       if (api) return api;
     }
+    // The page reads this before it reports a visit. The file the build wrote
+    // only knows NEXT_PUBLIC_BUILD_ENV; the Worker knows which deploy is
+    // answering, so a preview never serves "production" and a production
+    // deploy never serves "preview".
+    if (url.pathname === "/__shipsite/runtime.json") {
+      const environment = env.SHIPSITE_ENVIRONMENT === "production" ? "production" : "preview";
+      return new Response(JSON.stringify({ environment }) + "\n", {
+        status: 200,
+        headers: {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": "no-store",
+          "x-content-type-options": "nosniff",
+        },
+      });
+    }
     const response = await env.ASSETS.fetch(request);
     const headers = new Headers(response.headers);
     const cacheControl = cacheControlFor(new URL(request.url).pathname, response.status);

@@ -65,7 +65,7 @@
       "copyContractRef": null,
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-05"
+      "lastModified": "2026-12-06"
     },
     {
       "path": "/pricing/",
@@ -993,7 +993,9 @@
     "reason": "no_domain",
     "deferred": [
       "own_domain",
-      "google_sign_in"
+      "google_sign_in",
+      "live_payment_keys"
     ]
-  }
+  },
+  "attribution": false
 }
