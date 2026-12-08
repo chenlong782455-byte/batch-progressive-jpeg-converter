@@ -1016,5 +1016,14 @@
       "google_sign_in",
       "live_payment_keys"
     ]
+  },
+  "analyticsTags": {
+    "ga4": "G-2MZEPY003T",
+    "clarity": "zpmkcm0nst",
+    "gtm": "GTM-P9JJ9MCQ",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "jpegbatchlab.com"
+    }
   }
 }
