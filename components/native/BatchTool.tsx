@@ -1,7 +1,9 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { UiStrings } from '@/lib/ui-strings';
-import { track } from '@/lib/events';
+import { track, trackResult, trackToolStart } from '@/lib/events';
+import { OfferCard, WaitNote } from '@/components/Paywall';
+import type { PaywallOffer } from '@/components/Paywall';
 
 type Mode = 'progressive' | 'baseline';
 type PathName = 'coefficient' | 'recode' | 'unchanged';
@@ -118,6 +120,17 @@ export function BatchTool({ t }: { t: UiStrings }) {
   const [quality, setQuality] = useState('');
   const [width, setWidth] = useState('');
   const [background, setBackground] = useState('#ffffff');
+  // The pricing contract's entry offer; every paid call to action leads with
+  // it. The site launches free-first (no payment platform yet), so the card's
+  // control shows the contract's button words with the Coming-soon behaviour —
+  // never a live checkout link, never an invented price.
+  const ENTRY_OFFER: PaywallOffer = {
+    id: 'workspace-entry',
+    tierId: 'workspace',
+    button: t.offerButton,
+    terms: null,
+    href: '/api/pay/checkout?plan=workspace',
+  };
   const [error, setError] = useState('');
   const [phase, setPhase] = useState<'idle' | 'processing' | 'result'>('idle');
   const [doneCount, setDoneCount] = useState(0);
@@ -283,6 +296,7 @@ export function BatchTool({ t }: { t: UiStrings }) {
     if (zipUrl) URL.revokeObjectURL(zipUrl);
     setZipUrl('');
     const queue = items.filter((item) => item.state === 'queued' || item.state === 'preview-failed' || item.state === 'failed');
+    trackToolStart({ files: queue.length, mode: liveMode });
     const taken = new Set<string>();
     const finished: Item[] = [];
     let completed = 0;
@@ -333,6 +347,7 @@ export function BatchTool({ t }: { t: UiStrings }) {
     }
     setPhase('result');
     track('tool_job', { ok: finished.length, failed: queue.length - finished.length, mode: liveMode });
+    if (finished.length) trackResult({ files: finished.length, mode: liveMode });
   }
 
   function clearQueue() {
@@ -424,6 +439,8 @@ export function BatchTool({ t }: { t: UiStrings }) {
           <strong>{t.processing}</strong>
           <p>{doneCount} / {ready.length || items.length}</p>
           <div className="bar" aria-hidden="true"><span style={{ width: `${Math.round((doneCount / Math.max(1, items.length)) * 100)}%` }} /></div>
+          {/* The wait moment, per the owner's decision: one soft dismissible line under the progress, never a modal or anything over the tool. */}
+          <WaitNote offer={ENTRY_OFFER} line={t.waitOfferLine} dismissLabel={t.dismiss} />
         </div>
       )}
       <div className="actions">
@@ -453,6 +470,10 @@ export function BatchTool({ t }: { t: UiStrings }) {
         <p>{summary.ok} {t.ok}, {summary.failed} {t.failed}</p>
         {summary.ok > 0 && <p data-verified-markers="">{items.filter((item) => item.state === 'done').map((item) => item.marker === 'SOF2' ? 'Progressive JPEG (SOF2)' : item.marker === 'SOF0' ? 'Baseline JPEG (SOF0)' : item.marker).filter(Boolean).join(' ')}</p>}
       </div>
+      {/* The result moment: one strong entry-offer card below the result area. */}
+      {phase === 'result' && summary.ok > 0 && (
+        <OfferCard moment="result" offer={ENTRY_OFFER} title={t.offerTitle} bullets={[t.offerBullet1, t.offerBullet2]} />
+      )}
       <ol className="queue">
         {items.map((item) => (
           <li key={item.id} className="row" data-item-state={item.state} {...(item.marker ? { 'data-verified-file': item.marker } : {})}>

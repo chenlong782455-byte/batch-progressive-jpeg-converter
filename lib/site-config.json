@@ -1009,14 +1009,6 @@
   ],
   "footerNote": "An independent site run by its owner.",
   "attribution": false,
-  "freeFirstLaunch": {
-    "reason": "no_domain",
-    "deferred": [
-      "own_domain",
-      "google_sign_in",
-      "live_payment_keys"
-    ]
-  },
   "analyticsTags": {
     "ga4": "G-2MZEPY003T",
     "clarity": "zpmkcm0nst",
@@ -1025,5 +1017,12 @@
       "src": "https://plausible.shipsolo.io/js/script.js",
       "domain": "jpegbatchlab.com"
     }
+  },
+  "freeFirstLaunch": {
+    "reason": "accounts_missing",
+    "deferred": [
+      "google_sign_in",
+      "live_payment_keys"
+    ]
   }
 }

@@ -34,18 +34,19 @@
 
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from "react";
+import { trackPriceView } from "@/lib/events";
 
-export type PaywallMoment = "wait" | "limit" | "result" | "export" | "return";
+export type PaywallMoment = "wait" | "limit" | "result" | "export" | "return" | "page";
 
 /** The entry offer, every field from the pricing contract. */
 export type PaywallOffer = {
-  /** The offer's id for the funnel (data-shipsite-offer): short, no spaces, such as "studio-intro". */
+  /** The offer's id for the funnel (data-shipsite-offer): short, no spaces, such as "workspace-entry". */
   id: string;
   /** The plan's tier id. Not rendered while sales are off. */
   tierId: string;
-  /** The button's words with today's price: "Get Studio — $2 first month". */
+  /** The button's words with today's price: "Get Workspace — $4/month". */
   button: string;
-  /** The terms line under it: "then $9/month"; null when nothing follows today's price. */
+  /** The terms line under it: "then $39/year"; null when nothing follows today's price. */
   terms: string | null;
   /** Unused while the site launches free first. A later change may point this at checkout. */
   href: string;
@@ -195,13 +196,32 @@ function Title({ level, id, children }: { level: HeadingLevel; id: string; child
   return <Tag id={id} style={look.title}>{children}</Tag>;
 }
 
-function Checkout({ offer }: { moment: PaywallMoment; offer: PaywallOffer; marks: Marks }) {
-  // Free-first launch: nothing to buy, so this is never a checkout control.
+export function Checkout({ moment, offer, marks }: { moment: PaywallMoment; offer: PaywallOffer; marks: Marks }) {
+  // Free-first launch: the contract's own button words are rendered and the button is measured
+  // (data-shipsite-cta, so the delegate reports cta_click), but it is not a checkout control yet —
+  // while sales are off, clicking it goes nowhere and the coming-soon note says so.
   return (
     <>
-      <span role="text" style={look.button}>Coming soon</span>
+      <button type="button" style={look.button} {...ctaMarks(moment, offer, marks)}>{offer.button}</button>
       {offer.terms ? <p style={look.terms}>{offer.terms}</p> : null}
+      <p style={look.terms}>Coming soon</p>
     </>
+  );
+}
+
+// ---- WaitNote ----
+
+/** The wait moment per the owner's decision: one soft, dismissible line under
+ *  the progress. Never a modal, never anything laid over the tool; dismissed
+ *  for the run, and nothing else on the page claims the wait moment. */
+export function WaitNote({ offer, line, dismissLabel }: { offer: PaywallOffer; line: string; dismissLabel: string }) {
+  const [dismissed, setDismissed] = useState(false);
+  if (dismissed || !offerIsShowable(offer)) return null;
+  return (
+    <p className="wait-note" style={look.terms} {...cardMarks("wait", offer, {})}>
+      {line}{" "}
+      <button type="button" className="quiet" onClick={() => setDismissed(true)}>{dismissLabel}</button>
+    </p>
   );
 }
 
@@ -223,6 +243,11 @@ export type OfferCardProps = Marks & {
 export function OfferCard({ moment = "result", offer, title, bullets, workaround, headingLevel = 3, ...marks }: OfferCardProps) {
   const mine = useMomentSlot(moment, marks.experiment);
   const titleId = useTitleId();
+  // price_view: a paid offer became visible. The delegate reports paywall_shown separately;
+  // the funnel counts both, so a card that renders always lands in the value→price step.
+  useEffect(() => {
+    if (mine) trackPriceView({ moment, offer_id: offer.id });
+  }, [mine, moment, offer.id]);
   if (!mine || !offerIsShowable(offer) || !title.trim()) return null;
   const shown = bullets.map((line) => line.trim()).filter(Boolean).slice(0, 3);
   return (
@@ -262,7 +287,7 @@ export type WaitCompareProps = Marks & {
   freeSeconds: number | null | undefined;
   /** The paid path's typical time for this job, from the contract or measured runs; unknown renders nothing. */
   paidSeconds: number | null | undefined;
-  /** The two rows' names: "Free, on your device" and "Studio, on our server". */
+  /** The two rows' names: "Free, on your device" and "Workspace, on our server". */
   freeLabel: string;
   paidLabel: string;
   lang?: string;
@@ -322,7 +347,7 @@ export type LimitCardProps = Marks & {
   /** What just happened at the control, in one line, with the visitor's number. */
   title: string;
   limit: PlanAllowance;
-  /** The two rows' names: "Free" and "Studio". */
+  /** The two rows' names: "Free" and "Workspace". */
   freeLabel: string;
   paidLabel: string;
   /** The words for an unlimited paid allowance; required when limit.paid is null. */
