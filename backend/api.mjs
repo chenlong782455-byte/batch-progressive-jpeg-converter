@@ -94,9 +94,9 @@ async function ensureEventsTable(db) {
 // delivery records a month. /api/pay/plan reports these per tier, so a page's
 // numbers are the numbers this Worker enforces.
 const PLANS = {
-  free: { id: "free", name: "Free", price_usd: 0, period: "none", images: "unlimited in the browser", workspace: false, save_presets: 0, new_delivery_records_per_month: 0 },
-  workspace: { id: "workspace", name: "Workspace", price_usd: 4, period: "month", images: "unlimited in the browser", workspace: true, save_presets: 10, new_delivery_records_per_month: 100 },
-  "workspace-annual": { id: "workspace-annual", name: "Workspace", price_usd: 39, period: "year", images: "unlimited in the browser", workspace: true, save_presets: 10, new_delivery_records_per_month: 100 },
+  free: { id: "free", name: "Free", price_usd: 0, period: "none", images: "on-device conversion, no sign-in", workspace: false, save_presets: 0, new_delivery_records_per_month: 0 },
+  workspace: { id: "workspace", name: "Workspace", price_usd: 4, period: "month", images: "on-device conversion, no sign-in", workspace: true, save_presets: 10, new_delivery_records_per_month: 100 },
+  "workspace-annual": { id: "workspace-annual", name: "Workspace", price_usd: 39, period: "year", images: "on-device conversion, no sign-in", workspace: true, save_presets: 10, new_delivery_records_per_month: 100 },
 };
 
 export async function handleApi(request, env) {

@@ -118,7 +118,7 @@ export const uiStrings = {
   limitWorkspace: "Workspace",
   limitPresetsTitle: "Saved settings are a Workspace feature.",
   limitDeliveryTitle: "Delivery records are a Workspace feature.",
-  limitWorkaround: "Converting and downloading stay free and unlimited.",
+  limitWorkaround: "Converting and downloading stay free.",
   seePlans: "See the plans",
   workspaceError: "The workspace could not be reached. Try again.",
   checkoutReady: "Continue to checkout",
