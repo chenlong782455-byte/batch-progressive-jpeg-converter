@@ -1009,6 +1009,7 @@
   ],
   "footerNote": "An independent site run by its owner.",
   "attribution": false,
+  "contactEmail": "hello@jpegbatchlab.com",
   "freeFirstLaunch": {
     "reason": "no_domain",
     "deferred": [
