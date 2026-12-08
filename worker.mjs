@@ -86,6 +86,24 @@ export function httpsRedirectFor(requestUrl) {
   return url.toString();
 }
 
+// - In production only, any *.workers.dev request is moved to the site's
+//   canonical domain (https://jpegbatchlab.com), keeping path and query:
+//   the deploy acceptance check agent_deploy_workers_dev_not_redirected
+//   requires it, because a workers.dev address beside the domain splits
+//   search ranking. Previews and dev Workers have no other domain, so
+//   they keep serving on workers.dev and must never be redirected.
+export function domainRedirectFor(requestUrl, environment) {
+  if (environment !== "production") return null;
+  let url;
+  try { url = new URL(requestUrl); } catch { return null; }
+  const host = url.hostname.toLowerCase();
+  if (host !== "workers.dev" && !host.endsWith(".workers.dev")) return null;
+  url.protocol = "https:";
+  url.hostname = "jpegbatchlab.com";
+  url.port = "";
+  return url.toString();
+}
+
 // - A page or crawler request is moved with 301. Any other method (a
 //   webhook or form POST sent to http) gets 308, because a 301 lets the
 //   client resend it as a GET without its body.
@@ -116,6 +134,8 @@ export default {
   async fetch(request, env) {
     const secureUrl = httpsRedirectFor(request.url);
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
+    const domainUrl = domainRedirectFor(request.url, env.SHIPSITE_ENVIRONMENT);
+    if (domainUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: domainUrl, "Cache-Control": "public, max-age=3600" } });
     const url = new URL(request.url);
     if (url.pathname.startsWith("/api/")) {
       const api = await handleApi(request, env);
