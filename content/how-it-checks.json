@@ -18,12 +18,12 @@
     {
       "id": "for-a-website",
       "title": "What the result means for a website",
-      "body": "Progressive is the encoding this tool delivers for web publishing. Baseline is the compatibility output when a device needs it. Neither result means the file is smaller. This page is the progressive JPEG checker half of that workflow: confirm the encoding first, and convert only when the result is the one your publication does not want. How the two encodings paint, and when a baseline batch should become progressive, is on [From baseline JPEG to progressive](/progressive-jpeg/)."
+      "body": "Progressive is the encoding this tool delivers for web publishing. Baseline is the compatibility output when a device needs it. Neither result means the file is smaller. This page is the progressive JPEG checker half of that workflow: confirm the encoding first, and convert only when the result is the one your publication does not want. How the two encodings paint, and when a baseline batch should become progressive, is on the [baseline to progressive JPEG guide](/progressive-jpeg/)."
     },
     {
       "id": "baseline-result",
       "title": "If the result is baseline: choosing a progressive JPEG converter",
-      "body": "A baseline file that must become progressive needs a converter, and the kinds differ more than their names suggest. Desktop apps process a folder without uploading it. Upload-based online converters take single files but send them to a server. In-browser batch tools keep the whole folder on your device. What to compare: batch handling, quality control, a maximum width setting, whether files leave your device, and price. The [batch converter](/) on this site is the in-browser kind: free without an account, with a size line for each file and a ZIP download for the whole batch."
+      "body": "A baseline file that must become progressive needs a converter, and the kinds differ more than their names suggest. Desktop apps process a folder without uploading it. Upload-based online converters are the other kind: they take single files but send them to a server. In-browser batch tools keep the whole folder on your device. What to compare: batch handling, quality control, a maximum width setting, whether files leave your device, and price. The [batch converter](/) on this site is the in-browser kind: free without an account, with a size line for each file and a ZIP download for the whole batch."
     },
     {
       "id": "limits",

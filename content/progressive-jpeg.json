@@ -1,8 +1,8 @@
 {
   "title": "Baseline to Progressive JPEG",
   "description": "Learn how a baseline JPEG differs from a progressive JPEG, when to convert a batch in the browser, and what the conversion does not change.",
-  "h1": "From baseline JPEG to progressive",
-  "heroText": "This page is the path from baseline JPEGs to progressive output for a site batch: the on-screen difference, when to convert, the browser steps, and the limits.",
+  "h1": "Baseline to Progressive JPEG: convert a batch in your browser",
+  "heroText": "Converting baseline to progressive JPEG means re-encoding the same picture with progressive scans, so its data is stored in passes: a browser draws a coarse version of the whole photo at once and sharpens it as more arrives, instead of painting it top to bottom. This is a free browser tool for webmasters converting a batch of website images: files never leave your device, and you set one quality and one maximum width per batch.",
   "ctas": [
     {
       "label": "Open the batch tool",
@@ -17,6 +17,11 @@
       "body": "A baseline JPEG paints top to bottom. A progressive JPEG paints in passes, so it appears blurry, then sharp. The difference is the start-of-frame marker. To tell which a file is, use the [check](/how-it-checks/)."
     },
     {
+      "id": "file-size",
+      "title": "File size: baseline vs progressive",
+      "body": "Progressive scans add overhead: the extra scan headers cost bytes, so a single small image — an icon, a button, a thumbnail — can come out slightly larger as a progressive JPEG than it was as a baseline file. What improves on photos is perceived load: on a slow connection a progressive image shows its whole subject as a soft preview almost immediately instead of revealing itself line by line, so the page reads as faster even when the byte count is not smaller. The tool reports each file's new size after the run, so you can see per file whether the conversion helped or cost bytes instead of taking it on trust."
+    },
+    {
       "id": "when-to-convert",
       "title": "When to convert a batch",
       "body": "A webmaster should convert a batch of baseline JPEGs to progressive for above-the-fold photos, for slow connections, and for pages where a blank image box looks broken."
@@ -28,7 +33,7 @@
       "items": [
         {
           "title": "Import locally",
-          "body": "Import locally, with no upload."
+          "body": "The batch is imported in your browser; files never leave your device."
         },
         {
           "title": "One quality and one maximum width",
@@ -82,13 +87,30 @@
         },
         {
           "title": "Are progressive JPEGs smaller?",
-          "body": "Smaller files are not promised."
+          "body": "Smaller files are not promised. [File size: baseline vs progressive](#file-size) explains when the bytes go up and when the page reads as faster."
+        },
+        {
+          "title": "Does converting to progressive change image quality?",
+          "body": "Re-encoding at the quality you chose re-compresses the pixels. Beyond that re-compression, the pixels come from the original image."
+        },
+        {
+          "title": "Can every JPEG be converted to progressive?",
+          "body": "Any standard baseline JPEG can. CMYK or corrupt files may fail."
+        },
+        {
+          "title": "Does progressive JPEG help SEO or Core Web Vitals?",
+          "body": "It can improve perceived load speed. It is not a direct ranking factor."
         },
         {
           "title": "Convert back to a verified baseline JPEG",
           "body": "When compatibility needs it, converting back to a verified baseline JPEG uses the same local tool. The batch is on the [batch tool](/)."
         }
       ]
+    },
+    {
+      "id": "last-updated",
+      "title": "Last updated",
+      "body": "This page states the last content change."
     }
   ]
 }

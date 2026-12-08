@@ -244,7 +244,7 @@
       "description": "Learn how a baseline JPEG differs from a progressive JPEG, when to convert a batch in the browser, and what the conversion does not change.",
       "index": true,
       "navLabel": "Baseline vs progressive",
-      "lastModified": "2026-12-07",
+      "lastModified": "2026-12-08",
       "canonical": "/progressive-jpeg/"
     }
   ],
@@ -1009,6 +1009,13 @@
   ],
   "footerNote": "An independent site run by its owner.",
   "attribution": false,
+  "freeFirstLaunch": {
+    "reason": "accounts_missing",
+    "deferred": [
+      "google_sign_in",
+      "live_payment_keys"
+    ]
+  },
   "analyticsTags": {
     "ga4": "G-2MZEPY003T",
     "clarity": "zpmkcm0nst",
@@ -1017,12 +1024,5 @@
       "src": "https://plausible.shipsolo.io/js/script.js",
       "domain": "jpegbatchlab.com"
     }
-  },
-  "freeFirstLaunch": {
-    "reason": "accounts_missing",
-    "deferred": [
-      "google_sign_in",
-      "live_payment_keys"
-    ]
   }
 }

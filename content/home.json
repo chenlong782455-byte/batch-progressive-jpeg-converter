@@ -37,7 +37,7 @@
         },
         {
           "title": "Inspect before deciding",
-          "body": "If a client has already supplied a JPEG that meets your delivery requirement, keep the original. Finding out which mode it uses does not require generating another copy. [Check whether a JPEG is progressive](/how-it-checks/) reads the marker without writing a new file."
+          "body": "If a client has already supplied a JPEG that meets your delivery requirement, keep the original. Finding out which mode it uses does not require generating another copy. [Check whether a JPEG is progressive](/how-it-checks/) reads the marker without writing a new file. When the marker shows baseline and the delivery does want progressive, the [baseline to progressive JPEG guide](/progressive-jpeg/) covers when to convert a batch and what it changes."
         }
       ]
     },
