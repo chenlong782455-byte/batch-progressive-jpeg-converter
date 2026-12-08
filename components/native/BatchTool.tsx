@@ -2,6 +2,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { UiStrings } from '@/lib/ui-strings';
 import { track } from '@/lib/events';
+import { LimitCard } from '@/components/Paywall';
+import type { PaywallOffer } from '@/components/Paywall';
 
 type Mode = 'progressive' | 'baseline';
 type PathName = 'coefficient' | 'recode' | 'unchanged';
@@ -30,6 +32,16 @@ const EXAMPLE = {
   href: '/images/golden-gate-bridge.jpg',
   name: 'The Golden Gate Bridge San Francisco United States.jpeg',
   type: 'image/jpeg',
+};
+
+// The Workspace upgrade the free tier is shown at its limits. Payments are not open yet, so the offer
+// carries no checkout link: the card's CTA is the honest "Coming soon" span, never a buy button.
+const WORKSPACE_OFFER: PaywallOffer = {
+  id: 'workspace-soon',
+  tierId: 'workspace',
+  button: 'Coming soon',
+  terms: null,
+  href: '',
 };
 
 let seq = 0;
@@ -125,6 +137,9 @@ export function BatchTool({ t }: { t: UiStrings }) {
   const [zipPartial, setZipPartial] = useState(false);
   const [zipFiles, setZipFiles] = useState(0);
   const stopRef = useRef(false);
+  const [limitReason, setLimitReason] = useState<'presets_limit' | 'delivery_limit' | null>(null);
+  const [presetNote, setPresetNote] = useState('');
+  const [deliveryNote, setDeliveryNote] = useState('');
 
   useEffect(() => {
     const input = inputRef.current;
@@ -280,6 +295,7 @@ export function BatchTool({ t }: { t: UiStrings }) {
     setPhase('processing');
     setDoneCount(0);
     setError('');
+    setLimitReason(null);
     if (zipUrl) URL.revokeObjectURL(zipUrl);
     setZipUrl('');
     const queue = items.filter((item) => item.state === 'queued' || item.state === 'preview-failed' || item.state === 'failed');
@@ -346,6 +362,68 @@ export function BatchTool({ t }: { t: UiStrings }) {
     setPhase('idle');
   }
 
+  // Save the current settings as a preset. The free plan saves none, so a gate response shows the
+  // Workspace upgrade card (and its paywall_shown event); a success notes it in place.
+  async function savePreset() {
+    setPresetNote('');
+    setLimitReason(null);
+    setError('');
+    try {
+      const res = await fetch('/api/workspace/presets', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ name: t.presetName, settings: { mode, quality, width, background } }),
+      });
+      if (res.status === 201) {
+        setPresetNote(t.presetSaved);
+        return;
+      }
+      const code = ((await res.json().catch(() => null)) as { error?: string } | null)?.error;
+      if (code === 'preset_limit' || code === 'workspace_required' || code === 'sign_in_required') {
+        setLimitReason('presets_limit');
+        track('paywall_shown', { reason: 'presets_limit' });
+        if (code === 'sign_in_required') setPresetNote(t.accountUnavailable);
+        return;
+      }
+      setPresetNote(t.workspaceError);
+    } catch {
+      setPresetNote(t.workspaceError);
+    }
+  }
+
+  // Save this conversion as a delivery record in the workspace; same gates as the presets.
+  async function saveDelivery() {
+    setDeliveryNote('');
+    setLimitReason(null);
+    setError('');
+    try {
+      const res = await fetch('/api/workspace/deliveries', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          request_id: crypto.randomUUID(),
+          file_count: summary.total,
+          verified_count: summary.ok,
+          summary: { ok: summary.ok, failed: summary.failed, total: summary.total, mode },
+        }),
+      });
+      if (res.status === 201) {
+        setDeliveryNote(t.deliverySaved);
+        return;
+      }
+      const code = ((await res.json().catch(() => null)) as { error?: string } | null)?.error;
+      if (code === 'delivery_limit' || code === 'workspace_required' || code === 'sign_in_required') {
+        setLimitReason('delivery_limit');
+        track('paywall_shown', { reason: 'delivery_limit' });
+        if (code === 'sign_in_required') setDeliveryNote(t.accountUnavailable);
+        return;
+      }
+      setDeliveryNote(t.workspaceError);
+    } catch {
+      setDeliveryNote(t.workspaceError);
+    }
+  }
+
   const label = phase === 'processing' ? t.working : canStart || phase === 'result' ? t.start : t.missing;
   const dataState = phase === 'processing' ? 'working' : phase === 'result' ? (summary.ok > 0 ? 'success' : 'error') : items.length ? 'ready' : 'empty';
 
@@ -406,6 +484,10 @@ export function BatchTool({ t }: { t: UiStrings }) {
               <option value="#000000">{t.black}</option>
             </select>
           </label>
+          <div className="preset-save">
+            <button type="button" className="quiet" onClick={() => void savePreset()}>{t.savePreset}</button>
+            {presetNote && <p className="hint" role="status">{presetNote}</p>}
+          </div>
           <p className="hint">{t.settingsHint}</p>
         </div>
       <p className="example-row">
@@ -424,6 +506,21 @@ export function BatchTool({ t }: { t: UiStrings }) {
           <strong>{t.processing}</strong>
           <p>{doneCount} / {ready.length || items.length}</p>
           <div className="bar" aria-hidden="true"><span style={{ width: `${Math.round((doneCount / Math.max(1, items.length)) * 100)}%` }} /></div>
+        </div>
+      )}
+      {limitReason && (
+        <div className="limit-wrap">
+          <LimitCard
+            offer={WORKSPACE_OFFER}
+            title={limitReason === 'presets_limit' ? t.limitPresetsTitle : t.limitDeliveryTitle}
+            limit={limitReason === 'presets_limit'
+              ? { free: 0, paid: 10, unit: 'saved settings' }
+              : { free: 0, paid: 100, unit: 'delivery records a month' }}
+            freeLabel={t.limitFree}
+            paidLabel={t.limitWorkspace}
+            workaround={t.limitWorkaround}
+          />
+          <p className="hint"><a href="/pricing/">{t.seePlans}</a></p>
         </div>
       )}
       <div className="actions">
@@ -445,7 +542,12 @@ export function BatchTool({ t }: { t: UiStrings }) {
           </a>
         )}
         {zipPartial && <p>{t.partialNote}</p>}
-        {phase === 'result' && summary.ok > 0 && <p><a href="/workspace/">{t.workspacePrompt}</a></p>}
+        {phase === 'result' && summary.ok > 0 && (
+          <div className="delivery-save">
+            <button type="button" className="quiet" onClick={() => void saveDelivery()}>{t.saveDelivery}</button>
+            {deliveryNote && <p className="hint" role="status">{deliveryNote}</p>}
+          </div>
+        )}
         {items.length > 0 && <button type="button" className="quiet" onClick={clearQueue}>{t.clear}</button>}
       </div>
       <div className="result" role="status" data-tool-output="" data-state={phase === 'result' ? (summary.ok > 0 ? 'success' : 'error') : phase === 'processing' ? 'working' : 'waiting'}>

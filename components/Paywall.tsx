@@ -62,9 +62,10 @@ type Marks = {
 
 const TAG = /^[a-z0-9][a-z0-9_.-]{0,39}$/i;
 
-/** Whether an offer can be shown: words for its button, a funnel id, and a link straight to checkout. */
+/** Whether an offer can be shown: words for its button, a funnel id, and either a link straight to checkout
+ *  or no href at all (the free-first launch, where the CTA is Coming soon, never a checkout link). */
 export function offerIsShowable(offer: PaywallOffer | null | undefined): offer is PaywallOffer {
-  return Boolean(offer && TAG.test(offer.id) && TAG.test(offer.tierId) && offer.button.trim() && /^\/api\/pay\/checkout(?:[/?#]|$)/.test(offer.href));
+  return Boolean(offer && TAG.test(offer.id) && TAG.test(offer.tierId) && offer.button.trim() && (!offer.href || /^\/api\/pay\/checkout(?:[/?#]|$)/.test(offer.href)));
 }
 
 // ---- One offer per moment: the page-level registry ----
@@ -199,7 +200,7 @@ function Checkout({ offer }: { moment: PaywallMoment; offer: PaywallOffer; marks
   // Free-first launch: nothing to buy, so this is never a checkout control.
   return (
     <>
-      <span role="text" style={look.button}>Coming soon</span>
+      <span style={look.button}>Coming soon</span>
       {offer.terms ? <p style={look.terms}>{offer.terms}</p> : null}
     </>
   );
@@ -302,10 +303,11 @@ export function WaitCompare({ offer, title, freeSeconds, paidSeconds, freeLabel,
 /** The free allowance beside the paid one: paid null is unlimited. */
 export type PlanAllowance = { free: number; paid: number | null; unit: string };
 
-/** Whether an allowance pair is real: a free allowance above 0, and a paid one that is larger (or unlimited). */
+/** Whether an allowance pair is real: a paid one that is larger (or unlimited) than the free one. The free
+ *  allowance may be 0 — the contract's free tier holds none of these. */
 export function allowanceIsComparable(pair: PlanAllowance | null | undefined): pair is PlanAllowance {
-  if (!pair || !positive(pair.free)) return false;
-  return pair.paid === null || (positive(pair.paid) && pair.paid > pair.free);
+  if (!pair) return false;
+  return pair.paid === null || (positive(pair.paid) && (!positive(pair.free) || pair.paid > pair.free));
 }
 
 /** An amount in its unit: an Intl unit (megabyte, minute, second, …) in the page's language, else the number and the unit as given. */

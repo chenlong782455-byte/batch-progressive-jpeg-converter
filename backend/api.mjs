@@ -89,10 +89,14 @@ async function ensureEventsTable(db) {
   }
 }
 
+// Entitlements per tier, straight from the pricing contract (pricing.md): the
+// free plan saves nothing; Workspace keeps 10 saved settings and 100 new
+// delivery records a month. /api/pay/plan reports these per tier, so a page's
+// numbers are the numbers this Worker enforces.
 const PLANS = {
-  free: { id: "free", name: "Free", price_usd: 0, period: "none", images: "unlimited in the browser", workspace: false },
-  workspace: { id: "workspace", name: "Workspace", price_usd: 4, period: "month", images: "unlimited in the browser", workspace: true, presets: 20, deliveries: true },
-  "workspace-annual": { id: "workspace-annual", name: "Workspace", price_usd: 39, period: "year", images: "unlimited in the browser", workspace: true, presets: 20, deliveries: true },
+  free: { id: "free", name: "Free", price_usd: 0, period: "none", images: "unlimited in the browser", workspace: false, save_presets: 0, new_delivery_records_per_month: 0 },
+  workspace: { id: "workspace", name: "Workspace", price_usd: 4, period: "month", images: "unlimited in the browser", workspace: true, save_presets: 10, new_delivery_records_per_month: 100 },
+  "workspace-annual": { id: "workspace-annual", name: "Workspace", price_usd: 39, period: "year", images: "unlimited in the browser", workspace: true, save_presets: 10, new_delivery_records_per_month: 100 },
 };
 
 export async function handleApi(request, env) {
@@ -163,8 +167,12 @@ export async function handleApi(request, env) {
     if (request.method === "POST") {
       const body = await request.json().catch(() => null);
       if (!body?.name || !body.settings) return json({ error: "invalid_preset" }, 400);
+      // The free plan saves nothing; only a Workspace account saves, and it
+      // holds the contract's 10 saved settings.
+      const plan = PLANS[account.tier] || PLANS.free;
+      if (!plan.workspace) return json({ error: "workspace_required" }, 403);
       const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM presets WHERE account_id = ?").bind(account.id).first();
-      if ((count?.n || 0) >= 20) return json({ error: "preset_limit" }, 409);
+      if ((count?.n || 0) >= plan.save_presets) return json({ error: "preset_limit" }, 409);
       const id = crypto.randomUUID();
       await env.DB.prepare("INSERT INTO presets (id, account_id, name, settings_json) VALUES (?, ?, ?, ?)").bind(id, account.id, String(body.name).slice(0, 80), JSON.stringify(body.settings)).run();
       return json({ id }, 201);
@@ -180,6 +188,15 @@ export async function handleApi(request, env) {
     if (request.method === "POST") {
       const body = await request.json().catch(() => null);
       if (!body || typeof body.file_count !== "number") return json({ error: "invalid_delivery" }, 400);
+      // A Workspace account writes at most the contract's 100 new delivery
+      // records a month; the free plan writes none.
+      const plan = PLANS[account.tier] || PLANS.free;
+      if (!plan.workspace) return json({ error: "workspace_required" }, 403);
+      const monthStart = new Date();
+      monthStart.setUTCMonth(monthStart.getUTCMonth(), 1);
+      monthStart.setUTCHours(0, 0, 0, 0);
+      const used = await env.DB.prepare("SELECT COUNT(*) AS n FROM deliveries WHERE account_id = ? AND created_at >= ?").bind(account.id, monthStart.toISOString()).first();
+      if ((used?.n || 0) >= plan.new_delivery_records_per_month) return json({ error: "delivery_limit" }, 409);
       const id = crypto.randomUUID();
       await env.DB.prepare("INSERT INTO deliveries (id, account_id, request_id, summary_json, file_count, verified_count) VALUES (?, ?, ?, ?, ?, ?)").bind(
         id, account.id, body.request_id || null, JSON.stringify(body.summary || {}), body.file_count, body.verified_count || 0
