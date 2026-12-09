@@ -246,6 +246,17 @@
       "navLabel": "Baseline vs progressive",
       "lastModified": "2026-12-07",
       "canonical": "/progressive-jpeg/"
+    },
+    {
+      "path": "/progressive-to-baseline/",
+      "contentKey": "progressive-to-baseline",
+      "role": "guide",
+      "title": "Convert Progressive JPEG to Baseline (Batch, In-Browser)",
+      "description": "Convert a batch of progressive JPEGs to baseline JPEG in your browser: when baseline is the right output, how size changes, and how to verify each file locally.",
+      "index": true,
+      "navLabel": "Progressive to baseline",
+      "lastModified": "2026-12-09",
+      "canonical": "/progressive-to-baseline/"
     }
   ],
   "nav": [
@@ -260,6 +271,10 @@
     {
       "label": "Baseline vs progressive",
       "href": "/progressive-jpeg/"
+    },
+    {
+      "label": "Progressive to baseline",
+      "href": "/progressive-to-baseline/"
     },
     {
       "label": "Pricing",
@@ -978,6 +993,10 @@
         {
           "label": "Baseline vs progressive",
           "href": "/progressive-jpeg/"
+        },
+        {
+          "label": "Progressive to baseline",
+          "href": "/progressive-to-baseline/"
         },
         {
           "label": "Pricing",
