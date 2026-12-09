@@ -93,7 +93,7 @@ export default function JpegCheck() {
           }}
         />
         <button type="button" onClick={() => inputRef.current?.click()}>Choose JPEG</button>
-        <p className="hint">The file stays on this device. Nothing is uploaded, converted, or rewritten.</p>
+        <p className="hint">Images are processed on your device. Files are not uploaded.</p>
       </div>
       <div className="check-result" aria-live="polite">
         {busy && <p>Reading the start of frame…</p>}

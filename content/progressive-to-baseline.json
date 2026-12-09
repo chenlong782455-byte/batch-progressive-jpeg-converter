@@ -62,7 +62,7 @@
       "items": [
         {
           "title": "Read the markers locally",
-          "body": "The check runs on your device against the downloaded files; nothing is uploaded to verify."
+          "body": "Images are processed on your device. Files are not uploaded."
         },
         {
           "title": "Publish on the evidence",

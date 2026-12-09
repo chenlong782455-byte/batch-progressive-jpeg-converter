@@ -2,7 +2,8 @@ import type { NativeRouteProps } from './registry';
 import { Passage, renderCopy } from './Copy';
 import { SiteHeader, SiteFooter } from '../site/SiteChrome';
 
-export default function ProgressiveJpegPage({ config, content }: NativeRouteProps) {
+export default function ProgressiveJpegPage({ config, content, route }: NativeRouteProps) {
+  const last = route?.lastModified;
   return (
     <>
       <SiteHeader config={config} currentPath="/progressive-jpeg/" />
@@ -19,6 +20,11 @@ export default function ProgressiveJpegPage({ config, content }: NativeRouteProp
               <Passage section={section} />
             </section>
           ))}
+          {last && (
+            <p className="page-meta">
+              Last updated <time dateTime={last}>{last}</time>
+            </p>
+          )}
           {content.ctas.length > 0 && (
             <p className="page-return">
               {content.ctas.map((cta) => (

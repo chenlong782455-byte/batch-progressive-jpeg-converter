@@ -28,7 +28,7 @@
       "items": [
         {
           "title": "Import locally",
-          "body": "Import locally, with no upload."
+          "body": "Images are processed on your device. Files are not uploaded."
         },
         {
           "title": "One quality and one maximum width",
