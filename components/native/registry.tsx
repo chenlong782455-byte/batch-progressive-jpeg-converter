@@ -13,6 +13,7 @@ import PrivacyPage from "./PrivacyPage";
 import TermsPage from "./TermsPage";
 import HowItChecksPage from "./HowItChecksPage";
 import ProgressiveJpegPage from "./ProgressiveJpegPage";
+import ProgressiveToBaselinePage from "./ProgressiveToBaselinePage";
 
 // AUTO-COMPOSED by the per-route native authoring pass — entries are
 // merged per route from each accepted patch; hand edits are overwritten.
@@ -34,5 +35,6 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/terms/": TermsPage,
   "/how-it-checks/": HowItChecksPage,
   "/progressive-jpeg/": ProgressiveJpegPage,
+  "/progressive-to-baseline/": ProgressiveToBaselinePage,
 };
 

@@ -1,0 +1,74 @@
+{
+  "title": "Convert Progressive JPEG to Baseline (Batch, In-Browser)",
+  "description": "Convert a batch of progressive JPEGs to baseline JPEG in your browser: when baseline is the right output, how size changes, and how to verify each file locally.",
+  "h1": "Convert Progressive JPEG to Baseline JPEG",
+  "heroText": "Some viewers and clients still render progressive scans poorly. This page takes a batch of progressive JPEGs to verified baseline output: when it is the right call, what changes in the file, the browser steps, and how to confirm the result before you publish.",
+  "ctas": [
+    {
+      "label": "Open the batch tool",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "when-baseline",
+      "title": "When baseline is the right output",
+      "body": "Progressive JPEGs paint in passes, which suits fast connections but not every renderer. Choose baseline output when your files are headed to environments that decode progressive scans poorly: older devices, some email clients, imaging software, and thumbnailers that show a broken or blank image instead of the picture. The reverse direction — baseline to progressive for the web — is covered on the [baseline to progressive page](/progressive-jpeg/).",
+      "items": [
+        {
+          "title": "Old devices and email clients",
+          "body": "Some older devices and email clients render progressive scans poorly; baseline decodes top to bottom everywhere."
+        },
+        {
+          "title": "Imaging software and thumbnailers",
+          "body": "Desktop imaging tools and thumbnail generators are the usual offenders: a batch that looks fine in the browser can arrive as placeholders there."
+        }
+      ]
+    },
+    {
+      "id": "what-changes",
+      "title": "What actually changes in the file",
+      "body": "Converting progressive to baseline is an encode-only switch on the same pixels. The scan layout and the start-of-frame marker differ; the image itself does not. Where a file qualifies, the switch avoids re-quantizing the pixels. You still set one quality and one maximum width for the whole batch, and a change to either is a re-encode, which the tool states rather than calling lossless. The markers themselves are explained on the [how it checks](/how-it-checks/) page."
+    },
+    {
+      "id": "steps",
+      "title": "Convert a batch, step by step",
+      "body": "Everything runs in the browser: the files never leave your device, so there is no upload step and no account for the core run.",
+      "items": [
+        {
+          "title": "Drop the batch in",
+          "body": "Import your progressive JPEGs into the [batch tool](/). Each file's current encoding is identified on import."
+        },
+        {
+          "title": "Select baseline output",
+          "body": "Choose baseline as the output encoding, and set the quality and maximum width the batch should follow."
+        },
+        {
+          "title": "Run and download",
+          "body": "Run the batch and take the results back as single files or a ZIP download. A file that fails does not block the rest of the batch."
+        }
+      ]
+    },
+    {
+      "id": "size",
+      "title": "How file size changes",
+      "body": "Going from progressive to baseline often produces larger files at the same quality setting, not smaller ones — progressive's interleaved scans can pack the data more efficiently. Smaller files are never promised here, in either direction. If a run re-encodes rather than switching the encoding only, the tool says so per file, so you know exactly which outputs were rewritten and which kept their original quantization."
+    },
+    {
+      "id": "verify",
+      "title": "Confirm the output is baseline",
+      "body": "Before publishing, run the on-device check on the downloaded files. It reads the frame markers of each file and reports what it finds, so you know the batch is baseline because you saw it, not because you were told. If you skipped a quality or width change, files that already matched are delivered as they arrived — the check tells you which those are too.",
+      "items": [
+        {
+          "title": "Read the markers locally",
+          "body": "The check runs on your device against the downloaded files; nothing is uploaded to verify."
+        },
+        {
+          "title": "Publish on the evidence",
+          "body": "Publish once the markers read baseline for every file in the batch."
+        }
+      ]
+    }
+  ]
+}
