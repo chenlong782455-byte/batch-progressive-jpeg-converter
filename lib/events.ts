@@ -39,6 +39,15 @@ function post(name: string, props: EventProps): void {
   try {
     const at = new Date().toISOString();
     const path = location.pathname;
+    // Clarity: every event also lands in the owner's Clarity project, tagged
+    // with the funnel step, so Studio can open the recordings of one step
+    // (production only — a preview never measures). The calls stay literal so
+    // the live scripts carry them.
+    if (siteEnvironment() === "production") {
+      const w = window as unknown as { clarity?: ((...args: unknown[]) => void) & { q?: unknown[] } };
+      w.clarity?.("event", name);
+      w.clarity?.("set", "funnel_step", name);
+    }
     const body = JSON.stringify({
       name,
       path,
