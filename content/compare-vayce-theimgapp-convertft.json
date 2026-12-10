@@ -34,7 +34,7 @@
         },
         {
           "title": "Where files are processed",
-          "body": "Uploading hands the files to a server; processing in the browser keeps them on your device."
+          "body": "Images are processed on your device. Files are not uploaded."
         }
       ]
     },
@@ -91,7 +91,7 @@
       "items": [
         {
           "title": "Processed on your device",
-          "body": "Files are not uploaded. The batch never leaves your machine."
+          "body": "Images are processed on your device. Files are not uploaded."
         },
         {
           "title": "Progressive and baseline output",

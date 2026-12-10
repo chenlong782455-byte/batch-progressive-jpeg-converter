@@ -23,7 +23,7 @@
     {
       "id": "baseline-result",
       "title": "If the result is baseline: choosing a progressive JPEG converter",
-      "body": "A baseline file that must become progressive needs a converter, and the kinds differ more than their names suggest. Desktop apps process a folder without uploading it. Images are processed on your device. Files are not uploaded. What to compare: batch handling, quality control, a maximum width setting, whether files leave your device, and price. The [batch converter](/) on this site is the in-browser kind: free without an account, with a size line for each file and a ZIP download for the whole batch."
+      "body": "A baseline file that must become progressive needs a converter, and the kinds differ more than their names suggest. What to compare: batch handling, quality control, a maximum width setting, whether files leave your device, and price. The [batch converter](/) on this site is the in-browser kind: free without an account, with a size line for each file and a ZIP download for the whole batch."
     },
     {
       "id": "limits",
