@@ -24,7 +24,8 @@
 //
 // Every word is a prop (lib/ui-strings.ts and the contract), never a literal here, and every price comes from the
 // pricing contract's entry offer: offer.button, offer.terms and offer.href are the contract's own (Shipsite's brief
-// gives them). While the site launches free first, the button is Coming soon, not a checkout link.
+// gives them). While the site launches free first, the button leads with the entry offer's words and is not a
+// checkout link.
 //
 // Funnel and experiment marks (selling funnel contract): each card carries data-shipsite-paywall with
 // data-shipsite-moment, data-shipsite-offer and, when given, data-shipsite-variant; its button carries
@@ -34,7 +35,6 @@
 
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from "react";
-
 export type PaywallMoment = "wait" | "limit" | "result" | "export" | "return";
 
 /** The entry offer, every field from the pricing contract. */
@@ -43,9 +43,9 @@ export type PaywallOffer = {
   id: string;
   /** The plan's tier id. Not rendered while sales are off. */
   tierId: string;
-  /** The button's words with today's price: "Get Studio — $2 first month". */
+  /** The button's words with today's price: the contract's entry offer, "Get Workspace — $4/month". */
   button: string;
-  /** The terms line under it: "then $9/month"; null when nothing follows today's price. */
+  /** The terms line under it: "annual: $39/yr"; null when nothing follows today's price. */
   terms: string | null;
   /** Unused while the site launches free first. A later change may point this at checkout. */
   href: string;
@@ -196,12 +196,20 @@ function Title({ level, id, children }: { level: HeadingLevel; id: string; child
   return <Tag id={id} style={look.title}>{children}</Tag>;
 }
 
-function Checkout({ offer }: { moment: PaywallMoment; offer: PaywallOffer; marks: Marks }) {
-  // Free-first launch: nothing to buy, so this is never a checkout control.
+function Checkout({ moment, offer, marks }: { moment: PaywallMoment; offer: PaywallOffer; marks: Marks }) {
+  // Free-first launch: nothing to buy, so this never opens a checkout. The words still lead with the
+  // pricing contract's entry offer (offer.button), and the control carries the funnel's cta marks;
+  // cta_click is reported by the one selling-funnel delegate (lib/funnel.ts), never hand-coded, and
+  // checkout_started stays the checkout route's own event, written only when a hosted session is really
+  // created, so a sales-off "Coming soon" button records none.
   return (
     <>
-      <span style={look.button}>Coming soon</span>
-      {offer.terms ? <p style={look.terms}>{offer.terms}</p> : null}
+      {offer.href ? (
+        <a {...ctaMarks(moment, offer, marks)} href={offer.href} style={look.button}>{offer.button}</a>
+      ) : (
+        <button type="button" {...ctaMarks(moment, offer, marks)} style={look.button}>{offer.button}</button>
+      )}
+      {offer.terms ? <p style={look.terms}>{offer.terms}</p> : <p style={look.terms}>Coming soon</p>}
     </>
   );
 }
@@ -263,7 +271,7 @@ export type WaitCompareProps = Marks & {
   freeSeconds: number | null | undefined;
   /** The paid path's typical time for this job, from the contract or measured runs; unknown renders nothing. */
   paidSeconds: number | null | undefined;
-  /** The two rows' names: "Free, on your device" and "Studio, on our server". */
+  /** The two rows' names: "Free, on your device" and "Workspace, on our server". */
   freeLabel: string;
   paidLabel: string;
   lang?: string;
@@ -324,7 +332,7 @@ export type LimitCardProps = Marks & {
   /** What just happened at the control, in one line, with the visitor's number. */
   title: string;
   limit: PlanAllowance;
-  /** The two rows' names: "Free" and "Studio". */
+  /** The two rows' names: "Free" and "Workspace". */
   freeLabel: string;
   paidLabel: string;
   /** The words for an unlimited paid allowance; required when limit.paid is null. */

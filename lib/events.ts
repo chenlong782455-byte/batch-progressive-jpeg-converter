@@ -5,6 +5,7 @@
 // browser (no cookie, no sessionStorage, no localStorage, no visit id).
 // See owner-accounts.md, Events.
 import { useEffect } from "react";
+import { installShipsiteFunnel } from "@/lib/funnel";
 
 type EventProps = Record<string, string | number | boolean>;
 
@@ -93,7 +94,11 @@ export function PageViewBeacon(): null {
   useEffect(() => {
     let cancelled = false;
     void loadRuntime().then(() => {
-      if (!cancelled) trackPageView();
+      if (cancelled) return;
+      // The selling funnel's one delegate (paywall_shown, cta_click) installs
+      // on this same mount: one install per page, no second pipeline.
+      installShipsiteFunnel(track);
+      trackPageView();
     });
     return () => { cancelled = true; };
   }, []);

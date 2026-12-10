@@ -2,6 +2,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { UiStrings } from '@/lib/ui-strings';
 import { track } from '@/lib/events';
+import { experimentAssignments, experimentSeed, experimentVariantTag } from '@/lib/experiments';
+import rawSiteConfig from '@/lib/site-config.json';
 import { LimitCard } from '@/components/Paywall';
 import type { PaywallOffer } from '@/components/Paywall';
 
@@ -35,14 +37,25 @@ const EXAMPLE = {
 };
 
 // The Workspace upgrade the free tier is shown at its limits. Payments are not open yet, so the offer
-// carries no checkout link: the card's CTA is the honest "Coming soon" span, never a buy button.
+// carries no checkout link: the button leads with the entry offer's words ("Get Workspace — $4/month"),
+// the annual plan appears only as a beside-comparison line, and clicking it only reports cta_click.
 const WORKSPACE_OFFER: PaywallOffer = {
-  id: 'workspace-soon',
+  id: 'workspace',
   tierId: 'workspace',
-  button: 'Coming soon',
-  terms: null,
+  button: 'Get Workspace — $4/month',
+  terms: 'annual: $39/yr · save $9',
   href: '',
 };
+
+// The paywall events' variant tag: the conversion block's live tests for this
+// browser (lib/experiments.ts). The conversion agent registers split tests in
+// lib/site-config.json "conversion"; while the block is absent the tag is "".
+const conversionBlock: unknown = (rawSiteConfig as unknown as Record<string, unknown>).conversion;
+function helperVariant(): string {
+  try {
+    return experimentVariantTag(experimentAssignments(conversionBlock, experimentSeed(null)));
+  } catch { return ''; }
+}
 
 let seq = 0;
 function nextId() {
@@ -131,7 +144,11 @@ export function BatchTool({ t }: { t: UiStrings }) {
   const [width, setWidth] = useState('');
   const [background, setBackground] = useState('#ffffff');
   const [error, setError] = useState('');
+  const [variant, setVariant] = useState('');
   const [phase, setPhase] = useState<'idle' | 'processing' | 'result'>('idle');
+  // The variant tag reads localStorage's experiment seed, so it is set after
+  // mount: the server render and the first client render stay identical.
+  useEffect(() => { setVariant(helperVariant()); }, []);
   const [doneCount, setDoneCount] = useState(0);
   const [zipUrl, setZipUrl] = useState('');
   const [zipPartial, setZipPartial] = useState(false);
@@ -299,6 +316,7 @@ export function BatchTool({ t }: { t: UiStrings }) {
     if (zipUrl) URL.revokeObjectURL(zipUrl);
     setZipUrl('');
     const queue = items.filter((item) => item.state === 'queued' || item.state === 'preview-failed' || item.state === 'failed');
+    track('tool_start', { files: queue.length, mode: liveMode });
     const taken = new Set<string>();
     const finished: Item[] = [];
     let completed = 0;
@@ -349,6 +367,8 @@ export function BatchTool({ t }: { t: UiStrings }) {
     }
     setPhase('result');
     track('tool_job', { ok: finished.length, failed: queue.length - finished.length, mode: liveMode });
+    // The selling funnel's "result" step: a job that finished with at least one verified output.
+    if (finished.length) track('result', { ok: finished.length, failed: queue.length - finished.length, mode: liveMode });
   }
 
   function clearQueue() {
@@ -381,7 +401,8 @@ export function BatchTool({ t }: { t: UiStrings }) {
       const code = ((await res.json().catch(() => null)) as { error?: string } | null)?.error;
       if (code === 'preset_limit' || code === 'workspace_required' || code === 'sign_in_required') {
         setLimitReason('presets_limit');
-        track('paywall_shown', { reason: 'presets_limit' });
+        // paywall_shown is reported by the selling-funnel delegate from the LimitCard's
+        // data-shipsite-paywall marks (moment "limit", offer "workspace"); never hand-coded.
         if (code === 'sign_in_required') setPresetNote(t.accountUnavailable);
         return;
       }
@@ -414,7 +435,6 @@ export function BatchTool({ t }: { t: UiStrings }) {
       const code = ((await res.json().catch(() => null)) as { error?: string } | null)?.error;
       if (code === 'delivery_limit' || code === 'workspace_required' || code === 'sign_in_required') {
         setLimitReason('delivery_limit');
-        track('paywall_shown', { reason: 'delivery_limit' });
         if (code === 'sign_in_required') setDeliveryNote(t.accountUnavailable);
         return;
       }
@@ -519,6 +539,7 @@ export function BatchTool({ t }: { t: UiStrings }) {
             freeLabel={t.limitFree}
             paidLabel={t.limitWorkspace}
             workaround={t.limitWorkaround}
+            variant={variant}
           />
           <p className="hint"><a href="/pricing/">{t.seePlans}</a></p>
         </div>
