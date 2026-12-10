@@ -1,0 +1,147 @@
+{
+  "title": "Vayce vs theimgapp Progressive JPEG Converter Comparison",
+  "description": "Compare Vayce and theimgapp progressive JPEG converters on batch limits, input formats, quality control and privacy, and see where this browser-based tool fits.",
+  "h1": "Vayce vs theimgapp: Progressive JPEG Converter Comparison",
+  "heroText": "A side-by-side read of two progressive JPEG converters and this site's browser batch tool, so you can pick by the job in front of you: what each accepts, what each limits, what each controls, and where the files go.",
+  "ctas": [
+    {
+      "label": "Open the batch tool",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "Read the progressive JPEG explainer",
+      "href": "/progressive-jpeg/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-matters",
+      "title": "What actually decides it",
+      "body": "For batch web delivery, four facts separate one converter from another. Check them before you commit a batch to any tool.",
+      "items": [
+        {
+          "title": "Input formats accepted",
+          "body": "A batch of mixed sources only goes through in one tool if that tool reads every format in it."
+        },
+        {
+          "title": "Batch limits",
+          "body": "File counts and per-file size caps decide whether a batch finishes in one run or has to be split."
+        },
+        {
+          "title": "Quality control",
+          "body": "A quality value and a size cap let you match the batch to the page it is for."
+        },
+        {
+          "title": "Where files are processed",
+          "body": "Uploading hands the files to a server; processing in the browser keeps them on your device."
+        }
+      ]
+    },
+    {
+      "id": "vayce",
+      "title": "Vayce, as its docs describe it",
+      "body": "Vayce's progressive JPEG converter is a single-direction page.",
+      "items": [
+        {
+          "title": "Formats in, one format out",
+          "body": "It takes PNG, JPEG and WebP and outputs progressive JPEG."
+        },
+        {
+          "title": "Quality and width settings",
+          "body": "You set a quality value and a maximum width cap for the conversion."
+        },
+        {
+          "title": "ZIP download",
+          "body": "The converted batch downloads as a ZIP."
+        },
+        {
+          "title": "Where it falls short for a batch",
+          "body": "Output is progressive only. Checking that a batch is really progressive-encoded is a separate step elsewhere, and the one-way page means a compatibility job needs another tool."
+        }
+      ]
+    },
+    {
+      "id": "theimgapp",
+      "title": "theimgapp, as its docs describe it",
+      "body": "theimgapp's progressive JPEG tool is the stronger pick on raw batch capacity.",
+      "items": [
+        {
+          "title": "MozJPEG encoding",
+          "body": "It encodes with MozJPEG. If that encoder specifically is what your pipeline expects, this is the tool that has it."
+        },
+        {
+          "title": "Published limits",
+          "body": "Up to 50 files per batch, at 50 MB each."
+        },
+        {
+          "title": "Batch processing, no signup",
+          "body": "It processes in batches and requires no account."
+        },
+        {
+          "title": "Where it falls short for a batch",
+          "body": "Verification is still your job: the tool gives you the files, not a per-file confirmation that each one came out the way you asked."
+        }
+      ]
+    },
+    {
+      "id": "this-site",
+      "title": "This site in the same comparison",
+      "body": "The [batch tool](/) runs the whole conversion in your browser.",
+      "items": [
+        {
+          "title": "Processed on your device",
+          "body": "Files are not uploaded. The batch never leaves your machine."
+        },
+        {
+          "title": "Progressive and baseline output",
+          "body": "One queue produces both encodings, so delivery and compatibility jobs do not need a tool swap."
+        },
+        {
+          "title": "What it does not yet do",
+          "body": "It does not publish a per-file size cap like theimgapp's, so very large single files are untested here. It does not promise smaller files, and the free run shows progress without promising speed."
+        }
+      ]
+    },
+    {
+      "id": "how-to-choose",
+      "title": "How to choose by job",
+      "body": "Match the tool to the job, not the feature list.",
+      "items": [
+        {
+          "title": "Batch web delivery",
+          "body": "If the batch must be verified per file before it ships, the browser queue here is built for it. If MozJPEG output is the requirement, theimgapp is the pick."
+        },
+        {
+          "title": "Archival re-encode",
+          "body": "For archives you want a baseline copy as well; a tool with both encodings in one queue, like this site's, avoids the second pass."
+        },
+        {
+          "title": "One-off conversion",
+          "body": "Any of the three handles a single file. Pick on privacy: if the file cannot leave your device, use the browser tool."
+        }
+      ]
+    },
+    {
+      "id": "related-reading",
+      "title": "Related reading",
+      "body": "If the encoding itself is still unclear, start with the explainer.",
+      "items": [
+        {
+          "title": "What progressive encoding does",
+          "body": "[Progressive JPEG](/progressive-jpeg/) explains the two encodings and when to convert a batch."
+        },
+        {
+          "title": "Going back to baseline",
+          "body": "[Convert Progressive JPEG to Baseline JPEG](/progressive-to-baseline/) covers the compatibility direction."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "How do I confirm what a downloaded file actually is?",
+      "answer": "Check the file's frame marker rather than trusting the tool's label. The steps are on [how the tool checks](/how-it-checks/)."
+    }
+  ]
+}

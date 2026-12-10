@@ -14,6 +14,7 @@ import TermsPage from "./TermsPage";
 import HowItChecksPage from "./HowItChecksPage";
 import ProgressiveJpegPage from "./ProgressiveJpegPage";
 import ProgressiveToBaselinePage from "./ProgressiveToBaselinePage";
+import CompareVayceTheimgappPage from "./CompareVayceTheimgappPage";
 
 // AUTO-COMPOSED by the per-route native authoring pass — entries are
 // merged per route from each accepted patch; hand edits are overwritten.
@@ -36,5 +37,6 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/how-it-checks/": HowItChecksPage,
   "/progressive-jpeg/": ProgressiveJpegPage,
   "/progressive-to-baseline/": ProgressiveToBaselinePage,
+  "/compare/vayce-theimgapp-convertft/": CompareVayceTheimgappPage,
 };
 

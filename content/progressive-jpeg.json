@@ -87,6 +87,10 @@
         {
           "title": "Convert back to a verified baseline JPEG",
           "body": "When compatibility needs it, converting back to a verified baseline JPEG uses the same local tool; the steps are on [Convert Progressive JPEG to Baseline JPEG](/progressive-to-baseline/). The batch is on the [batch tool](/)."
+        },
+        {
+          "title": "Comparing progressive JPEG converters",
+          "body": "[Vayce vs theimgapp: Progressive JPEG Converter Comparison](/compare/vayce-theimgapp-convertft/) puts the batch converters' limits, quality control and privacy side by side."
         }
       ]
     }

@@ -23,6 +23,10 @@
         {
           "title": "Imaging software and thumbnailers",
           "body": "Desktop imaging tools and thumbnail generators are the usual offenders: a batch that looks fine in the browser can arrive as placeholders there."
+        },
+        {
+          "title": "Choosing between converters",
+          "body": "If you are weighing tools before a batch, [Vayce vs theimgapp: Progressive JPEG Converter Comparison](/compare/vayce-theimgapp-convertft/) sets their limits and privacy side by side."
         }
       ]
     },

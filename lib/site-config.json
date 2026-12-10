@@ -257,6 +257,17 @@
       "navLabel": "Progressive to baseline",
       "lastModified": "2026-12-09",
       "canonical": "/progressive-to-baseline/"
+    },
+    {
+      "path": "/compare/vayce-theimgapp-convertft/",
+      "contentKey": "compare-vayce-theimgapp-convertft",
+      "role": "compare",
+      "title": "Vayce vs theimgapp Progressive JPEG Converter Comparison",
+      "description": "Compare Vayce and theimgapp progressive JPEG converters on batch limits, input formats, quality control and privacy, and see where this browser-based tool fits.",
+      "index": true,
+      "navLabel": "Converter comparison",
+      "lastModified": "2026-12-10",
+      "canonical": "/compare/vayce-theimgapp-convertft/"
     }
   ],
   "nav": [
@@ -275,6 +286,10 @@
     {
       "label": "Progressive to baseline",
       "href": "/progressive-to-baseline/"
+    },
+    {
+      "label": "Converter comparison",
+      "href": "/compare/vayce-theimgapp-convertft/"
     },
     {
       "label": "Pricing",
