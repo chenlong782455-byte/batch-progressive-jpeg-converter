@@ -60,7 +60,6 @@ export const uiStrings = {
   unchanged: "Unchanged original",
   questionsTitle: "Questions about JPEG conversion",
   returnTool: "Convert images",
-  priceTrust: "Cancel any time. Payments are non-refundable. Images stay in your browser.",
   checked: "Checked ",
   monthly: "Monthly",
   yearly: "Yearly",
