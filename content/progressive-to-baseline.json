@@ -27,6 +27,10 @@
         {
           "title": "Choosing between converters",
           "body": "If you are weighing tools before a batch, [Vayce vs theimgapp: Progressive JPEG Converter Comparison](/compare/vayce-theimgapp-convertft/) sets their limits and privacy side by side."
+        },
+        {
+          "title": "Files flagged as interlaced",
+          "body": "Software that flags a JPEG as interlaced is describing these same progressive scans; the batch conversion and the per-file scan-mode check are on [Interlaced JPEG Converter](/interlaced-jpeg-converter/)."
         }
       ]
     },

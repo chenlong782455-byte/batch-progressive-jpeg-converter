@@ -1,0 +1,87 @@
+{
+  "title": "Interlaced JPEG Converter: Batch Fix Scan Mode in Browser",
+  "description": "Software flags your JPEGs as interlaced? Convert a whole batch to progressive or baseline locally, check each file's scan mode, and download — nothing uploads.",
+  "h1": "Interlaced JPEG Converter: Convert and Verify a Whole Batch",
+  "heroText": "If your software flags a batch of JPEGs as interlaced, this page converts the whole batch to progressive or baseline on your device, shows each file's scan mode before and after, and hands you verified files — nothing uploads.",
+  "ctas": [
+    {
+      "label": "Need baseline instead?",
+      "href": "/progressive-to-baseline/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-interlaced-means",
+      "title": "What \"interlaced\" means on a JPEG",
+      "body": "\"Interlaced\" is the everyday name for a progressive JPEG. Its scan data loads in passes, so the picture appears blurry first and sharpens instead of painting top to bottom. When software flags your files as interlaced, it has read the file's markers and found that progressive scan type — and converting an interlaced JPEG here means switching that scan mode, which is exactly what the tool below does for a whole batch."
+    },
+    {
+      "id": "interlaced-progressive-baseline",
+      "title": "Interlaced, progressive and baseline",
+      "body": "Interlaced and progressive are two names for the same scan type. Baseline is the other type, and some older devices and software still need it. So the choice below is never between interlaced and progressive — it is progressive (what your files already are, under the other name) or baseline. For the file-structure detail behind that, see [Baseline to Progressive JPEG](/progressive-jpeg/)."
+    },
+    {
+      "id": "batch-in-three-steps",
+      "title": "Convert the batch in three steps",
+      "body": "The tool below is the site's batch tool, preset for scan-mode work. No new feature, no second tool.",
+      "items": [
+        {
+          "title": "1. Import the batch",
+          "body": "Drop in your JPEG, PNG or WebP files. Everything is processed on your device; nothing uploads."
+        },
+        {
+          "title": "2. Set the target scan mode",
+          "body": "Pick progressive or baseline for the whole queue. A PNG input flattens onto a background color you choose, since the output is JPEG."
+        },
+        {
+          "title": "3. Download",
+          "body": "Take single files or the ZIP, keeping recognizable original names."
+        }
+      ]
+    },
+    {
+      "id": "before-and-after",
+      "title": "Check each file's scan mode before and after",
+      "body": "This is the part most converters skip. The queue reads each file's start-of-scan markers and shows its original scan mode next to the resulting one, so you verify every converted file individually instead of trusting the export blindly. How that reading works is on [How the tool checks](/how-it-checks/)."
+    },
+    {
+      "id": "quality-and-size",
+      "title": "What a scan-mode change does to quality and size",
+      "body": "When only the scan mode changes — you request no quality or size change — the tool switches the encoding without re-quantizing, so pixel data is untouched. Any run that does re-encode, because you asked for a quality or size change, is disclosed in the queue. Smaller files are never promised either way."
+    },
+    {
+      "id": "why-files-are-labelled",
+      "title": "Why a file gets labelled interlaced",
+      "body": "The label comes from the scan setting of whatever produced the file — an editor's export options or an image library's defaults. Exporting as JPEG alone does not set the scan type; the encoder does, and any software that reads the markers later will report what it finds. If your publishing checklist wants the other scan type, change it here rather than re-exporting one file at a time from the original editor."
+    },
+    {
+      "id": "convert-your-batch",
+      "title": "Convert your interlaced batch now",
+      "body": "The batch scan mode is open below. Drop your flagged files in, convert interlaced to progressive or to baseline, and read each file's before-and-after scan mode before you download.",
+      "items": [
+        {
+          "title": "Open the converter",
+          "body": "Convert your batch in the tool above and verify every result before download."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Why does my software say \"interlaced\" when this page says \"progressive\"?",
+      "answer": "Different tools use different words for the same scan type. The markers in the file are what count, and the queue shows them either way."
+    },
+    {
+      "question": "Can I convert interlaced to progressive?",
+      "answer": "Your files are already progressive under the other name — nothing needs converting in that direction. Converting is for when the batch needs baseline instead."
+    },
+    {
+      "question": "What about interlaced PNG files?",
+      "answer": "PNG has its own interlacing, which is separate from JPEG scan modes. You can import PNGs here, but they come out as JPEGs; the tool does not output interlaced PNG."
+    },
+    {
+      "question": "What happens if one file fails?",
+      "answer": "A failed file does not block the rest. The successful files stay downloadable, and you can retry the failed one."
+    }
+  ]
+}

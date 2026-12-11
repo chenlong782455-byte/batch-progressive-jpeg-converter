@@ -268,6 +268,17 @@
       "navLabel": "Converter comparison",
       "lastModified": "2026-12-10",
       "canonical": "/compare/vayce-theimgapp-convertft/"
+    },
+    {
+      "path": "/interlaced-jpeg-converter/",
+      "contentKey": "interlaced-jpeg-converter",
+      "role": "tool_variant",
+      "title": "Interlaced JPEG Converter: Batch Fix Scan Mode in Browser",
+      "description": "Software flags your JPEGs as interlaced? Convert a whole batch to progressive or baseline locally, check each file's scan mode, and download — nothing uploads.",
+      "index": true,
+      "navLabel": "Interlaced JPEG",
+      "lastModified": "2026-12-11",
+      "canonical": "/interlaced-jpeg-converter/"
     }
   ],
   "nav": [
@@ -286,6 +297,10 @@
     {
       "label": "Progressive to baseline",
       "href": "/progressive-to-baseline/"
+    },
+    {
+      "label": "Interlaced JPEG",
+      "href": "/interlaced-jpeg-converter/"
     },
     {
       "label": "Converter comparison",
@@ -1012,6 +1027,10 @@
         {
           "label": "Progressive to baseline",
           "href": "/progressive-to-baseline/"
+        },
+        {
+          "label": "Interlaced JPEG",
+          "href": "/interlaced-jpeg-converter/"
         },
         {
           "label": "Pricing",

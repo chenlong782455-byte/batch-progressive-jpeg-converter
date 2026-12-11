@@ -91,6 +91,10 @@
         {
           "title": "Comparing progressive JPEG converters",
           "body": "[Vayce vs theimgapp: Progressive JPEG Converter Comparison](/compare/vayce-theimgapp-convertft/) puts the batch converters' limits, quality control and privacy side by side."
+        },
+        {
+          "title": "Software calls the files interlaced",
+          "body": "\"Interlaced\" is another name for the progressive scan layout; fixing a whole batch flagged that way, with a per-file check, is on [Interlaced JPEG Converter](/interlaced-jpeg-converter/)."
         }
       ]
     }

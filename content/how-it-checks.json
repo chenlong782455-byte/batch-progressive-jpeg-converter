@@ -18,7 +18,7 @@
     {
       "id": "for-a-website",
       "title": "What the result means for a website",
-      "body": "Progressive is the encoding this tool delivers for web publishing. Baseline is the compatibility output when a device needs it. Neither result means the file is smaller. This page is the progressive JPEG checker half of that workflow: confirm the encoding first, and convert only when the result is the one your publication does not want. How the two encodings paint, and when a baseline batch should become progressive, is on [From baseline JPEG to progressive](/progressive-jpeg/). The reverse conversion, a progressive batch that must become baseline, is on [Convert Progressive JPEG to Baseline JPEG](/progressive-to-baseline/)."
+      "body": "Progressive is the encoding this tool delivers for web publishing. Baseline is the compatibility output when a device needs it. Neither result means the file is smaller. This page is the progressive JPEG checker half of that workflow: confirm the encoding first, and convert only when the result is the one your publication does not want. How the two encodings paint, and when a baseline batch should become progressive, is on [From baseline JPEG to progressive](/progressive-jpeg/). The reverse conversion, a progressive batch that must become baseline, is on [Convert Progressive JPEG to Baseline JPEG](/progressive-to-baseline/). If other software reports your files as interlaced, that is the same scan layout under another name, and the batch conversion with per-file verification is on [Interlaced JPEG Converter](/interlaced-jpeg-converter/)."
     },
     {
       "id": "baseline-result",
