@@ -45,6 +45,15 @@
       "lastModified": "2026-12-03"
     },
     {
+      "path": "/baseline-to-progressive-jpeg/",
+      "contentKey": "baseline-to-progressive-jpeg",
+      "title": "Baseline to Progressive JPEG | Batch Guide",
+      "description": "Convert baseline JPEGs to progressive in batches on your device. When each encoding fits, the batch steps, and how the converter verifies the output.",
+      "index": true,
+      "navLabel": "Baseline to progressive",
+      "lastModified": "2026-12-05"
+    },
+    {
       "path": "/how-it-checks/",
       "contentKey": "how-it-checks",
       "title": "Progressive JPEG Checker | Local File Check",
@@ -286,6 +295,10 @@
     {
       "label": "Progressive to baseline",
       "href": "/progressive-to-baseline/"
+    },
+    {
+      "label": "Baseline to progressive",
+      "href": "/baseline-to-progressive-jpeg/"
     },
     {
       "label": "Converter comparison",
@@ -1012,6 +1025,10 @@
         {
           "label": "Progressive to baseline",
           "href": "/progressive-to-baseline/"
+        },
+        {
+          "label": "Baseline to progressive",
+          "href": "/baseline-to-progressive-jpeg/"
         },
         {
           "label": "Pricing",

@@ -1,0 +1,94 @@
+{
+  "title": "Baseline to Progressive JPEG | Batch Guide",
+  "description": "Convert baseline JPEGs to progressive in batches on your device. When each encoding fits, the batch steps, and how the converter verifies the output.",
+  "h1": "Baseline to progressive JPEG",
+  "heroText": "This is the baseline to progressive JPEG guide for a site batch: what the encode switch changes, when each encoding fits, and the browser steps to convert a folder of JPEGs without uploading them.",
+  "ctas": [
+    {
+      "label": "Open the batch tool",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "The reverse direction: progressive to baseline",
+      "href": "/progressive-to-baseline/"
+    },
+    {
+      "label": "Tell baseline from progressive first",
+      "href": "/how-it-checks/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-changes",
+      "title": "What the baseline to progressive switch changes",
+      "body": "A baseline JPEG stores its scan top to bottom; a progressive JPEG stores the same pixels as a series of passes, so a slow connection shows a whole blurry image before it sharpens. Converting from baseline to progressive JPEG changes the start-of-frame marker and the scan layout. The pixels change too when quality or maximum width is set, and the tool says which files it re-encoded instead of switched in place."
+    },
+    {
+      "id": "when-each-fits",
+      "title": "When each encoding fits",
+      "body": "Both encodings are valid JPEG. The choice is about how the page paints, not quality.",
+      "table": {
+        "columns": ["Situation", "Baseline", "Progressive"],
+        "rows": [
+          { "cells": ["Above-the-fold photos on a landing page", "Fills in top down", "Shows the whole frame early"] },
+          { "cells": ["Slow or mobile connections", "Blank box until the scan arrives", "Blurry preview, then sharp"] },
+          { "cells": ["Thumbnails and small icons", "Usually smaller overhead", "No gain expected"] },
+          { "cells": ["Old viewers or email clients", "The safe output", "A few render passes poorly"] }
+        ]
+      }
+    },
+    {
+      "id": "batch-steps",
+      "title": "Convert a batch in the browser",
+      "body": "The [batch tool](/) converts a whole folder in one run, on your device. No account is needed.",
+      "items": [
+        {
+          "title": "Add the files",
+          "body": "Drop or paste the JPEGs, PNGs, or WebP files you want in the batch."
+        },
+        {
+          "title": "Choose progressive output",
+          "body": "Set the output scan mode to progressive. One quality and one maximum width apply to the whole batch."
+        },
+        {
+          "title": "Run and read each row",
+          "body": "Convert the batch. Each row shows the new size and the path used; a failed file does not block the rest."
+        },
+        {
+          "title": "Download",
+          "body": "Download each converted image as a JPEG, or the whole batch as a ZIP with the names your queue showed."
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "Verify the output before you ship",
+      "body": "A converted file is only delivered after the tool re-reads its output bytes and confirms the progressive start-of-frame marker, so what lands in your ZIP is what was checked. Not sure the switch happened? The [check](/how-it-checks/) reads the marker of any single file without converting it."
+    },
+    {
+      "id": "trade-offs",
+      "title": "What the conversion does not promise",
+      "body": "A smaller file is not promised: progressive coding can be smaller or larger depending on the image. Pixels are kept unless you set quality or a maximum width, which re-encodes the image and says so. Transparency in PNG or WebP inputs becomes the background color you choose, because JPEG has none."
+    },
+    {
+      "id": "related",
+      "title": "Where this fits in the site",
+      "body": "These are the neighbouring guides.",
+      "items": [
+        {
+          "title": "Why progressive for a website",
+          "body": "The [progressive JPEG guide](/progressive-jpeg/) covers the on-screen difference and limits in depth."
+        },
+        {
+          "title": "Going back",
+          "body": "The reverse path, progressive to a verified baseline JPEG, is on [Convert Progressive JPEG to Baseline JPEG](/progressive-to-baseline/)."
+        },
+        {
+          "title": "Run the batch",
+          "body": "The [batch tool](/) is the converter this guide describes."
+        }
+      ]
+    }
+  ]
+}

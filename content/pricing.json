@@ -18,15 +18,11 @@
       "items": [
         {
           "title": "Free",
-          "body": "$0. Convert batches in your browser, verify the output, and download files individually or together."
+          "body": "$0. Convert batches in your browser, verify the output, and download files individually or together. Saved settings: 0."
         },
         {
           "title": "Workspace",
-      "body": "$4 a month. Saved presets: 10. New delivery records per month: 100. Retained delivery records: 100. Seats: 1."
-        },
-        {
-          "title": "Workspace",
-          "body": "$3.25 a month equivalent, billed $39 a year. Save about 19% compared with twelve monthly payments. Same Workspace features and limits with yearly billing."
+          "body": "$4 a month. Saved presets: 10. New delivery records per month: 100, keeping the latest 100. Seats: 1."
         }
       ]
     },
@@ -45,8 +41,8 @@
           {
             "cells": [
               "Saved presets",
-              "Not included",
-              "Reuse conversion settings"
+              "0 saved settings",
+              "10 saved presets"
             ],
             "recordKey": "saved-presets"
           },
@@ -54,9 +50,17 @@
             "cells": [
               "Delivery records",
               "Not included",
-              "Keep batch delivery details"
+              "Up to 100 per month; keeps the latest 100"
             ],
             "recordKey": "delivery-records"
+          },
+          {
+            "cells": [
+              "Converting and downloading",
+              "Free",
+              "Still free"
+            ],
+            "recordKey": "conversion-free"
           },
           {
             "cells": [
@@ -73,7 +77,7 @@
     {
       "id": "checkout-trust",
       "title": "Payment",
-      "body": "Checkout is not available yet. Paid plans stay listed as Coming soon, with nothing to buy today."
+      "body": "Checkout is not available yet. Paid plans stay listed as Coming soon, with nothing to buy today. Cancel anytime — access runs to the end of the paid month. Refund within 14 days of your first payment if Workspace is not for you."
     }
   ],
   "faq": [

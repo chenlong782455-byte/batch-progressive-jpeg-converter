@@ -6,6 +6,8 @@ import { experimentAssignments, experimentSeed, experimentVariantTag } from '@/l
 import rawSiteConfig from '@/lib/site-config.json';
 import { LimitCard } from '@/components/Paywall';
 import type { PaywallOffer } from '@/components/Paywall';
+import TrustLine from '@/components/TrustLine';
+import { uiStrings } from '@/lib/ui-strings';
 
 type Mode = 'progressive' | 'baseline';
 type PathName = 'coefficient' | 'recode' | 'unchanged';
@@ -367,8 +369,9 @@ export function BatchTool({ t }: { t: UiStrings }) {
     }
     setPhase('result');
     track('tool_job', { ok: finished.length, failed: queue.length - finished.length, mode: liveMode });
-    // The selling funnel's "result" step: a job that finished with at least one verified output.
-    if (finished.length) track('result', { ok: finished.length, failed: queue.length - finished.length, mode: liveMode });
+    // The selling funnel's "result" step, recorded when results render: ok counts the verified
+    // outputs, failed the rest, so both a clean batch and an all-failed one are counted (orq_r1hdxkcvk5).
+    track('result', { ok: finished.length, failed: queue.length - finished.length, mode: liveMode });
   }
 
   function clearQueue() {
@@ -541,6 +544,8 @@ export function BatchTool({ t }: { t: UiStrings }) {
             workaround={t.limitWorkaround}
             variant={variant}
           />
+          <TrustLine />
+          <p className="hint">{uiStrings.refundTerms}</p>
           <p className="hint"><a href="/pricing/">{t.seePlans}</a></p>
         </div>
       )}

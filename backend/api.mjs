@@ -228,6 +228,21 @@ export async function handleApi(request, env) {
     ).bind(id, email, message, pagePath.slice(0, 200), payload, new Date().toISOString()).run();
     return json({ stored: true });
   }
+  if (path === "/api/results/recent" && request.method === "GET") {
+    // Read-only count the trust line beside the offer reads back: verified
+    // outputs from the site's own converter (result events) in the last 7
+    // days, in this Worker's own lane. No estimate, no other lane's rows.
+    if (!env.DB) return json({ error: "results_unavailable" }, 503);
+    try {
+      const lane = env.SHIPSITE_ENVIRONMENT === "production" ? "production" : "preview";
+      const row = await env.DB.prepare(
+        "SELECT COALESCE(SUM(CAST(JSON_EXTRACT(props, '$.ok') AS INTEGER)), 0) AS images FROM shipsite_events WHERE name = 'result' AND environment = ? AND occurred_at >= ?"
+      ).bind(lane, new Date(Date.now() - 7 * 864e5).toISOString()).first();
+      return json({ images: Number(row?.images || 0), window: "7d" });
+    } catch {
+      return json({ error: "results_unavailable" }, 503);
+    }
+  }
   return null;
 }
 

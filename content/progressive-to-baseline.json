@@ -51,6 +51,10 @@
         {
           "title": "Run and download",
           "body": "Run the batch and take the results back as single files or a ZIP download. A file that fails does not block the rest of the batch."
+        },
+        {
+          "title": "Going the other way",
+          "body": "For files headed to the web, the reverse conversion is the [baseline to progressive JPEG guide](/baseline-to-progressive-jpeg/)."
         }
       ]
     },
