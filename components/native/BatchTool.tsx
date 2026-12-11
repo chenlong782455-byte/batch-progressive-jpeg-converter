@@ -43,7 +43,7 @@ const WORKSPACE_OFFER: PaywallOffer = {
   id: 'workspace',
   tierId: 'workspace',
   button: 'Get Workspace — $4/month',
-  terms: 'annual: $39/yr · save $9',
+  terms: 'annual: $39/yr · save $9 · cancel any time, payments non-refundable',
   href: '',
 };
 
@@ -317,6 +317,9 @@ export function BatchTool({ t }: { t: UiStrings }) {
     setZipUrl('');
     const queue = items.filter((item) => item.state === 'queued' || item.state === 'preview-failed' || item.state === 'failed');
     track('tool_start', { files: queue.length, mode: liveMode });
+    // The measurement funnel's "used the tool" step (owner-accounts.md, Events):
+    // the visitor really started a conversion task.
+    track('task_start', { files: queue.length, mode: liveMode });
     const taken = new Set<string>();
     const finished: Item[] = [];
     let completed = 0;
@@ -369,6 +372,9 @@ export function BatchTool({ t }: { t: UiStrings }) {
     track('tool_job', { ok: finished.length, failed: queue.length - finished.length, mode: liveMode });
     // The selling funnel's "result" step: a job that finished with at least one verified output.
     if (finished.length) track('result', { ok: finished.length, failed: queue.length - finished.length, mode: liveMode });
+    // The measurement funnel's "task finished" step: counted whether the batch
+    // ran to the end or was stopped, with how much of it verified.
+    track('task_complete', { ok: finished.length, failed: queue.length - finished.length, files: queue.length, mode: liveMode });
   }
 
   function clearQueue() {
@@ -558,7 +564,7 @@ export function BatchTool({ t }: { t: UiStrings }) {
           {label}
         </button>
         {zipUrl && (
-          <a data-zip="batch" href={zipUrl} download={zipPartial ? 'partial-batch.zip' : 'batch.zip'}>
+          <a data-zip="batch" href={zipUrl} download={zipPartial ? 'partial-batch.zip' : 'batch.zip'} onClick={() => track('export', { files: zipFiles, kind: zipPartial ? 'partial-zip' : 'zip' })}>
             {zipPartial ? t.partial : t.zip} · {zipFiles} {t.zipCount}
           </a>
         )}
@@ -583,7 +589,7 @@ export function BatchTool({ t }: { t: UiStrings }) {
             <span className="meta">
               {item.state === 'done' && item.marker ? `${item.marker} · ${item.width}×${item.height} · ${item.path === 'unchanged' ? t.unchanged : item.path === 'coefficient' ? t.coefficient : t.reencode} · ${item.delta && item.delta > 0 ? '+' : ''}${item.delta ?? 0}` : item.state === 'failed' ? item.error : item.previewFailed ? t.preview : item.state === 'reading' ? t.inspect : t.queued}
             </span>
-            {item.state === 'done' && item.outUrl && <a href={item.outUrl} download={item.outName}>{t.download}</a>}
+            {item.state === 'done' && item.outUrl && <a href={item.outUrl} download={item.outName} onClick={() => track('export', { files: 1, kind: 'file' })}>{t.download}</a>}
             <button type="button" className="quiet" onClick={() => setItems((cur) => cur.filter((row) => row.id !== item.id))}>{t.remove}</button>
           </li>
         ))}

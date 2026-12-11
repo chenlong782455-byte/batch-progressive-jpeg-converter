@@ -138,6 +138,24 @@ export async function handleApi(request, env) {
     await env.DB.prepare("DELETE FROM shipsite_events WHERE occurred_at < ?").bind(new Date(Date.now() - 90 * 864e5).toISOString()).run();
     return json({ ok: true, stored: true });
   }
+  if (path === "/api/_site/stats" && request.method === "GET") {
+    // The trust line's real numbers: batches converted and images verified in
+    // the last 7 days, counted from this site's own event store in the lane
+    // this Worker serves. Aggregates only — no identifier, path or file name
+    // leaves the store.
+    if (!env.DB) return json({ error: "stats_unavailable" }, 503);
+    await ensureEventsTable(env.DB);
+    const lane = env.SHIPSITE_ENVIRONMENT === "production" ? "production" : "preview";
+    const since = new Date(Date.now() - 7 * 864e5).toISOString();
+    const rows = await env.DB.prepare(
+      "SELECT props FROM shipsite_events WHERE name = 'result' AND environment = ? AND occurred_at >= ? LIMIT 5000"
+    ).bind(lane, since).all();
+    let images7d = 0;
+    for (const row of rows.results || []) {
+      try { images7d += Math.max(0, Number(JSON.parse(String(row.props || "{}")).ok) || 0); } catch { /* a row without readable props still marks a real job */ }
+    }
+    return json({ batches7d: (rows.results || []).length, images7d, since, lane });
+  }
   if (path.startsWith("/api/auth/")) {
     return json({ error: "sign_in_not_connected", signed_in: false }, 503);
   }
