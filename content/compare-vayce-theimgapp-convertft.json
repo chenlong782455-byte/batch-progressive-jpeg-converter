@@ -34,7 +34,7 @@
         },
         {
           "title": "Where files are processed",
-          "body": "Images are processed on your device. Files are not uploaded."
+          "body": "Decide it before the batch: if a tool uploads, unpublished client photos leave your machine, and a dropped connection can leave a batch half-sent; browser-side conversion also works when the network is down."
         }
       ]
     },
