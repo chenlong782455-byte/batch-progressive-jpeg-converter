@@ -14,7 +14,7 @@
     {
       "id": "when-baseline",
       "title": "When baseline is the right output",
-      "body": "Progressive JPEGs paint in passes, which suits fast connections but not every renderer. Choose baseline output when your files are headed to environments that decode progressive scans poorly: older devices, some email clients, imaging software, and thumbnailers that show a broken or blank image instead of the picture. The reverse direction — baseline to progressive for the web — is covered on the [baseline to progressive page](/progressive-jpeg/).",
+      "body": "Progressive JPEGs [paint in passes](https://en.wikipedia.org/wiki/JPEG#Progressive_JPEG), which suits fast connections but not every renderer. Choose baseline output when your files are headed to environments that decode progressive scans poorly: older devices, some email clients, imaging software, and thumbnailers that show a broken or blank image instead of the picture. The reverse direction — baseline to progressive for the web — is covered on the [baseline to progressive page](/progressive-jpeg/).",
       "items": [
         {
           "title": "Old devices and email clients",
@@ -33,7 +33,7 @@
     {
       "id": "what-changes",
       "title": "What actually changes in the file",
-      "body": "Converting progressive to baseline is an encode-only switch on the same pixels. The scan layout and the start-of-frame marker differ; the image itself does not. Where a file qualifies, the switch avoids re-quantizing the pixels. You still set one quality and one maximum width for the whole batch, and a change to either is a re-encode, which the tool states rather than calling lossless. The markers themselves are explained on the [how it checks](/how-it-checks/) page."
+      "body": "Converting progressive to baseline is an encode-only switch on the same pixels. The scan layout and the start-of-frame marker differ; the image itself does not. Where a file qualifies, the switch avoids re-quantizing the pixels. You still set one quality and one maximum width for the whole batch, and a change to either is a re-encode, which the tool states rather than calling lossless. The markers themselves are explained on the [how it checks](/how-it-checks/) page, and their layout is fixed by the JPEG standard [ITU-T T.81](https://www.w3.org/Graphics/JPEG/itu-t81.pdf)."
     },
     {
       "id": "steps",
