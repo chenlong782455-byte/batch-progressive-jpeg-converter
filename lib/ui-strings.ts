@@ -9,7 +9,7 @@ export const uiStrings = {
   checkout: "Checkout",
   credit: "Made with ShipSite",
   drop: "Drop or paste JPEG, PNG or WebP files",
-  emptyDelivery: "Each converted image downloads as a JPEG, and the batch downloads as a ZIP.",
+  emptyDelivery: "Each image downloads as a JPEG, the batch as a ZIP; nothing is uploaded.",
   workspacePrompt: "Save this delivery in your workspace.",
   choose: "Choose images",
   mode: "Output scan mode",
