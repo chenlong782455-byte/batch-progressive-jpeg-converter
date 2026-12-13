@@ -28,25 +28,6 @@
       ]
     },
     {
-      "id": "mixed-to-jpg",
-      "title": "Batch convert images to JPG — mixed formats in one pass",
-      "body": "This batch progressive JPEG converter accepts JPEG, PNG, and WebP files mixed together in one batch and writes each one out as a JPG, progressive or baseline, in a single pass. Nothing is uploaded: every conversion runs in your browser, and the finished batch comes back as one ZIP download.",
-      "items": [
-        {
-          "title": "Mixed formats in one batch",
-          "body": "No need to sort files by format first. Drop a folder of mixed JPEG, PNG, and WebP images in, pick the scan mode, and the whole batch converts together."
-        },
-        {
-          "title": "JPG out, your scan mode",
-          "body": "Choose progressive output when the files are headed for the web, or baseline output when a receiver requires it — the same pass handles either."
-        },
-        {
-          "title": "One ZIP download",
-          "body": "Every converted file is checked against its scan mode before the ZIP is built, so the batch you download is the batch you asked for."
-        }
-      ]
-    },
-    {
       "id": "verification",
       "title": "Check before handing off",
       "body": "The filename extension does not tell you how a file was encoded. The converter reads the JPEG’s start of frame marker, which identifies its encoding process, and checks the newly encoded file separately.",
@@ -99,7 +80,7 @@
     {
       "id": "delivery",
       "title": "Hand off the batch",
-      "body": "Download individual results when replacing a few assets, or use a ZIP download for a single handoff. The batch progressive JPEG converter keeps each export's source name, so the wrong version is easy to spot. Keep exported images separate from originals so the wrong version does not go into the publishing folder.",
+      "body": "Download individual results when replacing a few assets, or use a ZIP download for a single handoff. The batch progressive JPEG converter keeps each export's source name, so the wrong version does not go into the publishing folder.",
       "image": {"src": "/images/delivery-order.png", "alt": "A person in a white shirt holds three printed bowl photos above matching ceramic bowls on a wooden table in a pottery shop."},
       "items": [
         {

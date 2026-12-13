@@ -12,7 +12,7 @@ h1{font:700 56px/0.95 var(--heading);margin:8px 0 4px;text-wrap:balance}
 h2,h3{text-wrap:balance}p,li{text-wrap:pretty}
 .tool{background:var(--surface);border-radius:8px;padding:12px 14px}
 	.tool .stage{padding:0;background:transparent;box-shadow:none}
-	.tool .drop{min-height:96px}
+	.tool .drop{min-height:96px;background:transparent;border-radius:0}
 	.tool .settings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.tool .settings[hidden]{display:none !important}
 	.tool .settings label{display:block;font-weight:600;font-size:14px}
 	.tool .example-row{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin:8px 0 0;font-size:13px}
