@@ -14,31 +14,31 @@
     {
       "id": "scan-modes",
       "title": "Choose a scan mode",
-      "body": "A progressive JPEG can show a rough view of the entire photo before fine detail arrives. A baseline JPEG is drawn in order as its image data arrives. Choose for the place the files will be used.",
+      "body": "A progressive JPEG can show a rough view of the whole photo before fine detail arrives; a baseline JPEG is drawn in order as its data arrives. Choose for where the files will be used.",
       "image": {"src": "/images/frame-check.png", "alt": "A hand holds a small gray card against the glass of a light wood photo frame on a table, with a chair and plant in warm background light."},
       "items": [
         {
           "title": "For a storefront refresh",
-          "body": "Use progressive output when you want visitors on a slow connection to see the shape of a large product photo while details fill in. The effect is easiest to notice on large images that are still loading."
+          "body": "Use progressive output for a storefront refresh."
         },
         {
           "title": "For an older receiver",
-          "body": "Use baseline output when an older device or a delivery specification requires it. If you're unsure about a particular receiver, test one representative image there before preparing the full batch."
+          "body": "Use baseline output when an older device or delivery spec requires it; unsure, test one image there first."
         }
       ]
     },
     {
       "id": "verification",
       "title": "Check before handing off",
-      "body": "The filename extension does not tell you how a file was encoded. The converter reads the JPEG’s start of frame marker, which identifies its encoding process, and checks the newly encoded file separately.",
+      "body": "The filename extension does not tell you how a file was encoded. The converter reads the JPEG’s start of frame marker and checks the newly encoded file separately.",
       "items": [
         {
           "title": "Read the marker",
-          "body": "SOF0 identifies baseline DCT and SOF2 identifies progressive DCT, as shown in Table B.1 of the [ITU JPEG standard](https://www.itu.int/rec/T-REC-T.81/en) (December 3, 2026)."
+          "body": "SOF0 identifies baseline DCT and SOF2 identifies progressive DCT, per Table B.1 of the [ITU JPEG standard](https://www.itu.int/rec/T-REC-T.81/en)."
         },
         {
           "title": "Inspect before deciding",
-          "body": "If a client has already supplied a JPEG that meets your delivery requirement, keep the original. Finding out which mode it uses does not require generating another copy. [Check whether a JPEG is progressive](/how-it-checks/) reads the marker without writing a new file."
+          "body": "A JPEG a client supplied may already meet your delivery requirement; [Check whether a JPEG is progressive](/how-it-checks/) reads the marker without writing a copy."
         }
       ],
       "table": {
@@ -53,47 +53,43 @@
     {
       "id": "quality",
       "title": "Prepare the image",
-      "body": "Quality and background color affect what the image looks like, independently of how it loads. Test the settings on a representative source before using them on a whole product range.",
+      "body": "Quality and background color affect what the image looks like, independently of how it loads; test them on one representative source before a whole product range.",
       "image": {"src": "/images/edge-check.png", "alt": "A hand holds a blank white card just above the open neck of a clear patterned glass bottle on a wooden table."},
       "items": [
         {
           "title": "Keep edges clean",
-          "body": "JPEG has no transparency. A transparent background is flattened to the color you choose; for a cutout product photo, match that color to the page behind it and inspect the edges at full size."
-        },
-        {
-          "title": "Look at the hardest details",
-          "body": "Check fabric weave, lettering, and soft gradients when choosing a quality setting. Lower quality can make blocks or halos easier to see there, even when a thumbnail looks fine."
+          "body": "JPEG has no transparency: a transparent background flattens to the color you choose — match it to the page behind the cutout. At full size, lower quality shows blocks or halos first in fabric weave, lettering, and soft gradients."
         },
         {
           "title": "Keep a master",
-          "body": "A JPEG that already matches the scan mode you chose is delivered as the original bytes, without rewriting its pixels. Quality, a width limit, a background color, or a PNG or WebP source uses the re-encode path, which writes a new lossy JPEG. Keep the original when making a second version."
+          "body": "A JPEG already in the scan mode you chose is delivered as the original bytes, without rewriting its pixels. Quality, a width limit, or a PNG or WebP source uses the re-encode path, which writes a new lossy JPEG — keep the original."
         }
       ]
     },
     {
       "id": "limits",
       "title": "Batch limits and recovery",
-      "body": "Your browser and device determine how much a batch can handle. A small file on disk can still take substantial memory when it opens into a large picture.",
+      "body": "Your browser and device determine how much a batch can handle — a small file can open into a large picture and take substantial memory.",
       "items": [
         {
           "title": "Split demanding batches",
-          "body": "If your phone struggles with a folder of full-resolution photos, try fewer at a time. Let the current batch finish before adding the next; you can work from the same source folder."
+          "body": "If a phone struggles with full-resolution photos, try fewer at a time and let the current batch finish first."
         },
         {
           "title": "Keep the successful results",
-          "body": "A failed file does not stop the rest of the batch. If one image cannot be read, open the original in its source app and export a fresh copy before trying that image again."
+          "body": "A failed file does not stop the rest; open it in its source app, export a fresh copy, and try again."
         }
       ]
     },
     {
       "id": "delivery",
       "title": "Hand off the batch",
-      "body": "Download individual results when replacing a few assets, or use a ZIP download for a single handoff. The batch progressive JPEG converter keeps each export's source name, so the wrong version does not go into the publishing folder.",
+      "body": "Download individual results when replacing a few assets, or use a ZIP download for a single handoff. Each export keeps its source name, so the wrong version does not go into the publishing folder.",
       "image": {"src": "/images/delivery-order.png", "alt": "A person in a white shirt holds three printed bowl photos above matching ceramic bowls on a wooden table in a pottery shop."},
       "items": [
         {
           "title": "Label the handoff",
-          "body": "If a colleague is publishing the batch, include the target page or product range in your handoff so they know which assets the files replace."
+          "body": "If a colleague publishes the batch, include the target page or product range so they know which assets these replace."
         },
         {
           "title": "Reuse delivery settings",
@@ -119,7 +115,7 @@
     },
     {
       "question": "Which file should I check after publishing?",
-      "answer": "Check the actual image served by the page, not the copy on your computer. A publishing system can generate its own versions for different screen sizes, so the served file may differ from the one you uploaded."
+      "answer": "Check the image the page actually serves, not the copy on your computer — a publishing system can generate its own sized versions, which may differ from what you uploaded."
     },
     {
       "question": "Can I report an unexpected result without sending my photo?",
