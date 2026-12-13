@@ -14,12 +14,17 @@
     {
       "id": "how-they-paint",
       "title": "How the two encodings paint",
-      "body": "A baseline JPEG paints top to bottom. A progressive JPEG paints in passes, so it appears blurry, then sharp. The difference is the start-of-frame marker. To tell which a file is, use the [check](/how-it-checks/)."
+      "body": "A baseline JPEG paints top to bottom. A progressive JPEG paints in passes, so it appears blurry, then sharp. The difference is the start-of-frame marker: SOF0 marks a baseline frame and SOF2 a progressive one, in the layout fixed by the [JPEG standard](https://www.w3.org/Graphics/JPEG/itu-t81.pdf). To tell which a file is, use the [check](/how-it-checks/)."
     },
     {
       "id": "when-to-convert",
       "title": "When to convert a batch",
       "body": "A webmaster should convert a batch of baseline JPEGs to progressive for above-the-fold photos, for slow connections, and for pages where a blank image box looks broken."
+    },
+    {
+      "id": "what-changes",
+      "title": "What the conversion changes and keeps",
+      "body": "A baseline to progressive JPEG pass keeps the photo's pixels and rewrites the file's organization: the scan structure changes, the picture does not. Because the tool re-encodes rather than flipping a marker, run one representative file first and compare it with the original at full size. If the result matches, send the whole folder; if not, adjust the quality setting before the batch."
     },
     {
       "id": "run-the-batch",

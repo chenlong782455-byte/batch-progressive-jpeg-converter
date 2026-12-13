@@ -15,6 +15,7 @@
       "id": "scan-modes",
       "title": "Choose a scan mode",
       "body": "A progressive JPEG can show a rough view of the entire photo before fine detail arrives. A baseline JPEG is drawn in order as its image data arrives. Choose for the place the files will be used.",
+      "image": {"src": "/images/frame-check.png", "alt": "A hand holds a small gray card against the glass of a light wood photo frame on a table, with a chair and plant in warm background light."},
       "items": [
         {
           "title": "For a storefront refresh",
@@ -29,7 +30,7 @@
     {
       "id": "mixed-to-jpg",
       "title": "Batch convert images to JPG — mixed formats in one pass",
-      "body": "The tool accepts JPEG, PNG, and WebP files mixed together in one batch and writes each one out as a JPG, progressive or baseline, in a single pass. Nothing is uploaded: every conversion runs in your browser, and the finished batch comes back as one ZIP download.",
+      "body": "This batch progressive JPEG converter accepts JPEG, PNG, and WebP files mixed together in one batch and writes each one out as a JPG, progressive or baseline, in a single pass. Nothing is uploaded: every conversion runs in your browser, and the finished batch comes back as one ZIP download.",
       "items": [
         {
           "title": "Mixed formats in one batch",
@@ -64,6 +65,7 @@
       "id": "quality",
       "title": "Prepare the image",
       "body": "Quality and background color affect what the image looks like, independently of how it loads. Test the settings on a representative source before using them on a whole product range.",
+      "image": {"src": "/images/edge-check.png", "alt": "A hand holds a blank white card just above the open neck of a clear patterned glass bottle on a wooden table."},
       "items": [
         {
           "title": "Keep edges clean",
@@ -97,7 +99,8 @@
     {
       "id": "delivery",
       "title": "Hand off the batch",
-      "body": "Download individual results when replacing a few assets, or use a ZIP download for a single handoff. Keep exported images separate from originals so the wrong version does not go into the publishing folder.",
+      "body": "Download individual results when replacing a few assets, or use a ZIP download for a single handoff. The batch progressive JPEG converter keeps each export's source name, so the wrong version is easy to spot. Keep exported images separate from originals so the wrong version does not go into the publishing folder.",
+      "image": {"src": "/images/delivery-order.png", "alt": "A person in a white shirt holds three printed bowl photos above matching ceramic bowls on a wooden table in a pottery shop."},
       "items": [
         {
           "title": "Label the handoff",
@@ -112,7 +115,8 @@
     {
       "id": "closing",
       "title": "Ready to convert?",
-      "body": "Start with the photos for your next update."
+      "body": "Start with the photos for your next update: the batch progressive JPEG converter above runs the whole folder in one pass, in your browser.",
+      "image": {"src": "/images/closing-return.png", "alt": "A hand in a plaid sleeve slides a stack of printed photographs into an open yellow folder on a wooden desk, with more photos nearby."}
     }
   ],
   "faq": [
