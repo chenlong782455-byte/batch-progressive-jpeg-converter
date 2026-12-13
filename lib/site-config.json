@@ -47,8 +47,8 @@
     {
       "path": "/how-it-checks/",
       "contentKey": "how-it-checks",
-      "title": "Progressive JPEG Checker | Local File Check",
-      "description": "Select one JPEG and see if it is progressive or baseline. The check reads the start of frame on your device and does not convert, modify, or upload the file.",
+      "title": "Is My JPEG Progressive? Free Instant Check (No Upload)",
+      "description": "Check if your JPEG is progressive or baseline in seconds, right in your browser. Free, instant, and no file ever leaves your device.",
       "index": true,
       "canonical": "/how-it-checks/",
       "navLabel": "JPEG checker",
