@@ -558,7 +558,7 @@ export function BatchTool({ t }: { t: UiStrings }) {
           {label}
         </button>
         {zipUrl && (
-          <a data-zip="batch" href={zipUrl} download={zipPartial ? 'partial-batch.zip' : 'batch.zip'}>
+          <a data-zip="batch" href={zipUrl} download={zipPartial ? 'partial-batch.zip' : 'batch.zip'} onClick={() => track('export', { files: zipFiles, kind: zipPartial ? 'partial-zip' : 'zip', mode })}>
             {zipPartial ? t.partial : t.zip} · {zipFiles} {t.zipCount}
           </a>
         )}
@@ -583,7 +583,7 @@ export function BatchTool({ t }: { t: UiStrings }) {
             <span className="meta">
               {item.state === 'done' && item.marker ? `${item.marker} · ${item.width}×${item.height} · ${item.path === 'unchanged' ? t.unchanged : item.path === 'coefficient' ? t.coefficient : t.reencode} · ${item.delta && item.delta > 0 ? '+' : ''}${item.delta ?? 0}` : item.state === 'failed' ? item.error : item.previewFailed ? t.preview : item.state === 'reading' ? t.inspect : t.queued}
             </span>
-            {item.state === 'done' && item.outUrl && <a href={item.outUrl} download={item.outName}>{t.download}</a>}
+            {item.state === 'done' && item.outUrl && <a href={item.outUrl} download={item.outName} onClick={() => track('export', { files: 1, kind: 'file', mode })}>{t.download}</a>}
             <button type="button" className="quiet" onClick={() => setItems((cur) => cur.filter((row) => row.id !== item.id))}>{t.remove}</button>
           </li>
         ))}
