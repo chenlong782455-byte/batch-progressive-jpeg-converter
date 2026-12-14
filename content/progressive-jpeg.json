@@ -12,7 +12,7 @@
   ],
   "sections": [
     {
-      "id": "what-is",
+      "id": "how-they-paint",
       "title": "What progressive JPEG is, and who uses it",
       "body": "A baseline JPEG paints top to bottom. A progressive JPEG paints in passes, so it appears blurry, then sharp. The difference is the start-of-frame marker: SOF0 marks a baseline frame and SOF2 a progressive one, in the layout fixed by the [JPEG standard](https://www.w3.org/Graphics/JPEG/itu-t81.pdf). To tell which a file is, use the [check](/how-it-checks/).",
       "items": [
@@ -27,7 +27,7 @@
       ]
     },
     {
-      "id": "steps",
+      "id": "run-the-batch",
       "title": "Batch make progressive JPEG: the steps",
       "body": "The hand-off: this site's batch baseline-to-progressive conversion runs in the browser, then shows a per-file size comparison and a scan-mode check of every output. Files never leave your device, so there is no upload step and no account for the core run.",
       "steps": [
@@ -79,7 +79,7 @@
       }
     },
     {
-      "id": "size-compare",
+      "id": "limits",
       "title": "File size before and after conversion",
       "body": "A progressive pass can pack the scan data more efficiently, so many photos come out a little smaller — but smaller files are not promised, and the honest answer is the per-file number the run puts beside each original.",
       "items": [
@@ -102,7 +102,7 @@
       ]
     },
     {
-      "id": "when-worse",
+      "id": "when-to-convert",
       "title": "When progressive is the worse choice",
       "body": "Some viewers and clients still render progressive scans poorly. When the destination is one of those, progressive is the worse choice no matter what it does for page weight.",
       "items": [

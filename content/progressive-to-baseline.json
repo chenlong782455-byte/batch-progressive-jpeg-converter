@@ -12,7 +12,7 @@
   ],
   "sections": [
     {
-      "id": "why-rejected",
+      "id": "when-baseline",
       "title": "Why old devices reject progressive JPEGs",
       "body": "A progressive JPEG [paints in passes](https://en.wikipedia.org/wiki/JPEG#Progressive_JPEG), which suits fast connections but not every renderer. A viewer that does not follow the pass layout can show a broken or blank image instead of the picture — that is the failure the progressive to baseline switch removes. The single-scan baseline layout is fixed by the JPEG standard [ITU-T T.81](https://www.w3.org/Graphics/JPEG/itu-t81.pdf), so a baseline file decodes the same way everywhere.",
       "items": [
@@ -25,6 +25,11 @@
           "body": "Desktop imaging tools and thumbnail generators are the usual offenders: a batch that looks fine in the browser can arrive as placeholders there."
         }
       ]
+    },
+    {
+      "id": "what-changes",
+      "title": "What actually changes in the file",
+      "body": "Converting progressive to baseline is an encode-only switch on the same pixels. The scan layout and the start-of-frame marker differ; the image itself does not. Where a file qualifies, the switch avoids re-quantizing the pixels. You still set one quality and one maximum width for the whole batch, and a change to either is a re-encode, which the tool states rather than calling lossless. The markers themselves are explained on the [how it checks](/how-it-checks/) page, and their layout is fixed by the JPEG standard [ITU-T T.81](https://www.w3.org/Graphics/JPEG/itu-t81.pdf)."
     },
     {
       "id": "steps",

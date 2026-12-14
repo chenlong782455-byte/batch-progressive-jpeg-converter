@@ -16,7 +16,7 @@
   ],
   "sections": [
     {
-      "id": "comparison-table",
+      "id": "what-matters",
       "title": "Compared item by item: input formats, batch limits, output checks",
       "body": "The comparison that decides a batch comes down to three rows: what each tool reads in, where it caps, and whether it proves its own output. Every cell comes from the converter's published page or from the tool itself — the [basis you can check](#verify) points at the sources.",
       "table": {
@@ -83,7 +83,7 @@
       }
     },
     {
-      "id": "progressive-vs-baseline",
+      "id": "how-to-choose",
       "title": "How to choose: progressive vs baseline JPEG",
       "body": "The two encodings differ in one marker. SOF0 marks a baseline frame: a single scan, painted top to bottom. SOF2 marks a progressive frame, painted in a series of passes, which is why a progressive JPEG appears blurry, then sharp. The layout is fixed by the JPEG standard [ITU-T T.81](https://www.w3.org/Graphics/JPEG/itu-t81.pdf). You may also hear \"interlaced JPEG\" — the pass-on-loading idea carried over from GIF — but JPEG's own term is progressive, and that is what converters and the [check](/how-it-checks/) report.",
       "items": [
@@ -126,14 +126,17 @@
       "body": "None of the three is wrong; each fits a different batch.",
       "items": [
         {
+          "id": "vayce",
           "title": "Vayce suits a quick one-way progressive job",
           "body": "A single-direction page: PNG, JPEG and WebP in, progressive JPEG out, with a quality value, a width cap and a ZIP download. If you never need baseline output or per-file proof, it does the one job."
         },
         {
+          "id": "theimgapp",
           "title": "theimgapp suits large batches, or a pipeline that expects MozJPEG",
           "body": "It processes up to 50 files per batch at 50 MB each, requires no account, and encodes with [MozJPEG](https://github.com/mozilla/mozjpeg). If MozJPEG output specifically is what your pipeline expects, this is the tool that has it."
         },
         {
+          "id": "this-site",
           "title": "This site's batch suits a verified batch, or files that cannot leave your device",
           "body": "Both scan modes come out of one queue, and the per-file output verification is built in rather than a separate step elsewhere. Unpublished client photos never upload, and the browser tool still works when the network is down."
         }
