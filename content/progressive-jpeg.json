@@ -14,7 +14,7 @@
     {
       "id": "how-they-paint",
       "title": "What progressive JPEG is, and who uses it",
-      "body": "A baseline JPEG paints top to bottom. A progressive JPEG paints in passes, so it appears blurry, then sharp. The difference is the start-of-frame marker: SOF0 marks a baseline frame and SOF2 a progressive one, in the layout fixed by the [JPEG standard](https://www.w3.org/Graphics/JPEG/itu-t81.pdf). To tell which a file is, use the [check](/how-it-checks/).",
+      "body": "A baseline JPEG paints top to bottom. A progressive JPEG paints in passes, so it appears blurry, then sharp. The pass layout is why a baseline to progressive JPEG step is aimed at photo-heavy pages — hero images and galleries — rather than icons or UI graphics, where a partially painted frame is never on screen long enough to matter. The difference is the start-of-frame marker: SOF0 marks a baseline frame and SOF2 a progressive one, in the layout fixed by the [JPEG standard](https://www.w3.org/Graphics/JPEG/itu-t81.pdf). To tell which a file is, use the [check](/how-it-checks/).",
       "items": [
         {
           "title": "Webmasters shipping photos",
@@ -81,7 +81,7 @@
     {
       "id": "limits",
       "title": "File size before and after conversion",
-      "body": "A progressive pass can pack the scan data more efficiently, so many photos come out a little smaller — but smaller files are not promised, and the honest answer is the per-file number the run puts beside each original.",
+      "body": "A progressive pass can pack the scan data more efficiently, so many photos come out a little smaller — but smaller files are not promised, and the honest answer is the per-file number the run puts beside each original. Expect the size change of a baseline to progressive JPEG run to be modest: often a few percent either way, which is why the comparison matters more than an average.",
       "items": [
         {
           "title": "Read the comparison, not a promise",
@@ -143,7 +143,7 @@
     },
     {
       "question": "How do I tell baseline from progressive?",
-      "answer": "Use the [check](/how-it-checks/): it reads the file's start-of-frame marker on your device and reports SOF0 for baseline or SOF2 for progressive."
+      "answer": "Use the [check](/how-it-checks/): it reads the file's start-of-frame marker on your device and reports SOF0 for baseline or SOF2 for progressive. A finished baseline to progressive JPEG batch reads SOF2 on every row, so a file still reading SOF0 is one that slipped through unconverted."
     },
     {
       "question": "Which converter should the batch use?",
