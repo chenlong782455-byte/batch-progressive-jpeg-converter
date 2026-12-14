@@ -20,7 +20,7 @@ export default function CompareVayceTheimgappPage({ config, content, route }: Na
               <Passage section={section} />
             </section>
           ))}
-          <Questions faq={content.faq} title="Questions" />
+          <Questions faq={content.faq} title="Questions" id="related-reading" />
           {last && (
             <p className="page-meta">
               Last updated <time dateTime={last}>{last}</time>
