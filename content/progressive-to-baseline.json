@@ -1,8 +1,8 @@
 {
   "title": "Convert Progressive JPEG to Baseline (Batch, In-Browser)",
-  "description": "Convert a batch of progressive JPEGs to baseline JPEG in your browser: when baseline is the right output, how size changes, and how to verify each file locally.",
+  "description": "A progressive JPEG to baseline converter for batches: batch convert progressive to baseline in your browser, then verify each output is baseline before you publish.",
   "h1": "Convert Progressive JPEG to Baseline JPEG",
-  "heroText": "Some viewers and clients still render progressive scans poorly. This page takes a batch of progressive JPEGs to verified baseline output: when it is the right call, what changes in the file, the browser steps, and how to confirm the result before you publish.",
+  "heroText": "This page is the progressive to baseline path for a site batch: why old devices reject progressive scans, the browser steps that batch convert progressive to baseline, and the per-file check that proves each output is baseline. The short path: run this site's batch scan-mode conversion from progressive to baseline, then verify each output is baseline.",
   "ctas": [
     {
       "label": "Open the batch tool",
@@ -12,41 +12,32 @@
   ],
   "sections": [
     {
-      "id": "when-baseline",
-      "title": "When baseline is the right output",
-      "body": "Progressive JPEGs [paint in passes](https://en.wikipedia.org/wiki/JPEG#Progressive_JPEG), which suits fast connections but not every renderer. Choose baseline output when your files are headed to environments that decode progressive scans poorly: older devices, some email clients, imaging software, and thumbnailers that show a broken or blank image instead of the picture. The reverse direction — baseline to progressive for the web — is covered on the [baseline to progressive page](/progressive-jpeg/).",
+      "id": "why-rejected",
+      "title": "Why old devices reject progressive JPEGs",
+      "body": "A progressive JPEG [paints in passes](https://en.wikipedia.org/wiki/JPEG#Progressive_JPEG), which suits fast connections but not every renderer. A viewer that does not follow the pass layout can show a broken or blank image instead of the picture — that is the failure the progressive to baseline switch removes. The single-scan baseline layout is fixed by the JPEG standard [ITU-T T.81](https://www.w3.org/Graphics/JPEG/itu-t81.pdf), so a baseline file decodes the same way everywhere.",
       "items": [
         {
           "title": "Old devices and email clients",
-          "body": "Some older devices and email clients render progressive scans poorly; baseline decodes top to bottom everywhere."
+          "body": "Baseline decodes top to bottom everywhere, so it is the safe output when the destination is outside your control."
         },
         {
           "title": "Imaging software and thumbnailers",
           "body": "Desktop imaging tools and thumbnail generators are the usual offenders: a batch that looks fine in the browser can arrive as placeholders there."
-        },
-        {
-          "title": "Choosing between converters",
-          "body": "If you are weighing tools before a batch, [Vayce vs theimgapp: Progressive JPEG Converter Comparison](/compare/vayce-theimgapp-convertft/) sets their limits and privacy side by side."
         }
       ]
     },
     {
-      "id": "what-changes",
-      "title": "What actually changes in the file",
-      "body": "Converting progressive to baseline is an encode-only switch on the same pixels. The scan layout and the start-of-frame marker differ; the image itself does not. Where a file qualifies, the switch avoids re-quantizing the pixels. You still set one quality and one maximum width for the whole batch, and a change to either is a re-encode, which the tool states rather than calling lossless. The markers themselves are explained on the [how it checks](/how-it-checks/) page, and their layout is fixed by the JPEG standard [ITU-T T.81](https://www.w3.org/Graphics/JPEG/itu-t81.pdf)."
-    },
-    {
       "id": "steps",
-      "title": "Convert a batch, step by step",
-      "body": "Everything runs in the browser: the files never leave your device, so there is no upload step and no account for the core run.",
-      "items": [
+      "title": "Batch convert progressive to baseline: the steps",
+      "body": "The hand-off: this site's batch scan-mode conversion takes the queue from progressive to baseline, and the check afterwards proves it. Everything runs in the browser: the files never leave your device, so there is no upload step and no account for the core run.",
+      "steps": [
         {
           "title": "Drop the batch in",
           "body": "Import your progressive JPEGs into the [batch tool](/). Each file's current encoding is identified on import."
         },
         {
           "title": "Select baseline output",
-          "body": "Choose baseline as the output encoding, and set the quality and maximum width the batch should follow."
+          "body": "In the scan-mode selector choose baseline, and set the one quality and one maximum width the whole batch should follow."
         },
         {
           "title": "Run and download",
@@ -55,14 +46,9 @@
       ]
     },
     {
-      "id": "size",
-      "title": "How file size changes",
-      "body": "Going from progressive to baseline often produces larger files at the same quality setting, not smaller ones — progressive's interleaved scans can pack the data more efficiently. Smaller files are never promised here, in either direction. If a run re-encodes rather than switching the encoding only, the tool says so per file, so you know exactly which outputs were rewritten and which kept their original quantization."
-    },
-    {
       "id": "verify",
-      "title": "Confirm the output is baseline",
-      "body": "Before publishing, run the on-device check on the downloaded files. It reads the frame markers of each file and reports what it finds, so you know the batch is baseline because you saw it, not because you were told. If you skipped a quality or width change, files that already matched are delivered as they arrived — the check tells you which those are too.",
+      "title": "Verify each output is baseline",
+      "body": "Do not take the output selector's word for it: re-read each file's bytes. The [on-device check](/how-it-checks/) reads the frame marker of every downloaded file and reports what it finds, so the batch is baseline because you saw it, not because you were told. Files that already matched and skipped a quality or width change are delivered as they arrived — the check tells you which those are too.",
       "items": [
         {
           "title": "Read the markers locally",
@@ -73,6 +59,54 @@
           "body": "Publish once the markers read baseline for every file in the batch."
         }
       ]
+    },
+    {
+      "id": "size",
+      "title": "How quality and file size change",
+      "body": "The switch changes the scan layout, not the picture. Four facts worth knowing before a batch:",
+      "items": [
+        {
+          "title": "Same pixels, new scan layout",
+          "body": "Converting progressive to baseline is an encode-only switch on the same pixels; where a file qualifies, it avoids re-quantizing them. The markers themselves are explained on the [how it checks](/how-it-checks/) page, and their layout is fixed by the JPEG standard [ITU-T T.81](https://www.w3.org/Graphics/JPEG/itu-t81.pdf)."
+        },
+        {
+          "title": "One quality and one width for the batch",
+          "body": "You set one quality and one maximum width for the whole batch, and a change to either is a re-encode, which the tool states per file rather than calling lossless."
+        },
+        {
+          "title": "The size usually goes up, not down",
+          "body": "Progressive's interleaved scans can pack the data more efficiently, so baseline output at the same quality is often larger than the original. Smaller files are never promised here, in either direction."
+        }
+      ]
+    },
+    {
+      "id": "when-progressive",
+      "title": "When to keep progressive",
+      "body": "If the destination is the web and modern browsers, keep the files as they are: pass painting gets an image on screen sooner for above-the-fold photos and slow connections, and no conversion is needed. The reverse direction — baseline to progressive for the web — is covered on the [baseline to progressive page](/progressive-jpeg/).",
+      "items": [
+        {
+          "title": "Weighing tools before a batch",
+          "body": "If you are choosing between tools first, [Vayce vs theimgapp: Progressive JPEG Converter Comparison](/compare/vayce-theimgapp-convertft/) sets their limits and privacy side by side."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is converting progressive to baseline lossless?",
+      "answer": "When quality and maximum width are unchanged and the file qualifies, the switch avoids re-quantizing the pixels and is delivered as an encode-only switch, stated per file. A re-encode is never presented as lossless."
+    },
+    {
+      "question": "Why is my baseline file bigger than the progressive original?",
+      "answer": "Progressive's interleaved scans can pack the data more efficiently, so at the same quality setting the baseline output is often larger. Smaller files are not promised in either direction."
+    },
+    {
+      "question": "How do I check a downloaded file is baseline?",
+      "answer": "Run it through the [check](/how-it-checks/): it reads the frame marker on your device and reports SOF0 for a baseline frame or SOF2 for a progressive one."
+    },
+    {
+      "question": "Which converter should a compatibility batch use?",
+      "answer": "Pick on limits and privacy, not on claims: [Vayce vs theimgapp: Progressive JPEG Converter Comparison](/compare/vayce-theimgapp-convertft/) compares them with this site's browser tool."
     }
   ]
 }

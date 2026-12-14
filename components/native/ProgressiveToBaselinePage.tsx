@@ -1,5 +1,5 @@
 import type { NativeRouteProps } from './registry';
-import { Passage, renderCopy } from './Copy';
+import { Passage, Questions, renderCopy } from './Copy';
 import { SiteHeader, SiteFooter } from '../site/SiteChrome';
 
 export default function ProgressiveToBaselinePage({ config, content, route }: NativeRouteProps) {
@@ -20,6 +20,7 @@ export default function ProgressiveToBaselinePage({ config, content, route }: Na
               <Passage section={section} />
             </section>
           ))}
+          <Questions faq={content.faq} title="Questions" />
           {last && (
             <p className="page-meta">
               Last updated <time dateTime={last}>{last}</time>
