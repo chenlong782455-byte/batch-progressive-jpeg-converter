@@ -15,6 +15,7 @@ import HowItChecksPage from "./HowItChecksPage";
 import ProgressiveJpegPage from "./ProgressiveJpegPage";
 import ProgressiveToBaselinePage from "./ProgressiveToBaselinePage";
 import CompareVayceTheimgappPage from "./CompareVayceTheimgappPage";
+import BatchConvertImagesToJpgPage from "./BatchConvertImagesToJpgPage";
 
 // AUTO-COMPOSED by the per-route native authoring pass — entries are
 // merged per route from each accepted patch; hand edits are overwritten.
@@ -38,5 +39,6 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/progressive-jpeg/": ProgressiveJpegPage,
   "/progressive-to-baseline/": ProgressiveToBaselinePage,
   "/compare/vayce-theimgapp-convertft/": CompareVayceTheimgappPage,
+  "/batch-convert-images-to-jpg/": BatchConvertImagesToJpgPage,
 };
 

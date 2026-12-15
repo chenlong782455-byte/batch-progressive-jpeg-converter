@@ -26,16 +26,38 @@
         },
         {
           "title": "The two directions",
-          "body": "How the two encodings paint, and when a baseline batch should become progressive, is on [From baseline JPEG to progressive](/progressive-jpeg/). The reverse conversion, a progressive batch that must become baseline, is on [Convert Progressive JPEG to Baseline JPEG](/progressive-to-baseline/)."
+          "body": "How the two encodings paint, and when a baseline batch should become progressive, is on [From baseline JPEG to progressive](/progressive-jpeg/). The reverse conversion, a progressive batch that must become baseline, is on [Convert Progressive JPEG to Baseline JPEG](/progressive-to-baseline/). A mixed queue that must come out as JPG, with each file's scan mode re-read from its own output bytes, is on [Batch Convert Images to JPG](/batch-convert-images-to-jpg/)."
         }
       ],
       "table": {
         "caption": "The three labels and what each means",
-        "columns": ["Label", "What it is", "What to do"],
+        "columns": [
+          "Label",
+          "What it is",
+          "What to do"
+        ],
         "rows": [
-          { "cells": ["Progressive JPEG", "The web-publishing encoding", "Publish as is"] },
-          { "cells": ["Baseline JPEG", "The compatibility output when a device needs it", "Convert to progressive for the web"] },
-          { "cells": ["Encoding cannot be determined", "The start of frame could not be read", "Read Limits below; the check never guesses"] }
+          {
+            "cells": [
+              "Progressive JPEG",
+              "The web-publishing encoding",
+              "Publish as is"
+            ]
+          },
+          {
+            "cells": [
+              "Baseline JPEG",
+              "The compatibility output when a device needs it",
+              "Convert to progressive for the web"
+            ]
+          },
+          {
+            "cells": [
+              "Encoding cannot be determined",
+              "The start of frame could not be read",
+              "Read Limits below; the check never guesses"
+            ]
+          }
         ]
       }
     },
@@ -45,11 +67,33 @@
       "body": "A baseline file that must become progressive needs a converter, and the kinds differ more than their names suggest. What to compare: batch handling, quality control, a maximum width setting, whether files leave your device, and price. The [batch converter](/) on this site is the in-browser kind: free without an account, with a size line for each file and a ZIP download for the whole batch.",
       "table": {
         "caption": "The three kinds of progressive JPEG converter",
-        "columns": ["Kind", "Suits", "Files stay on the device"],
+        "columns": [
+          "Kind",
+          "Suits",
+          "Files stay on the device"
+        ],
         "rows": [
-          { "cells": ["Desktop app", "A large folder worked on offline", "Yes"] },
-          { "cells": ["Upload-based online converter", "One file when uploading is fine", "No"] },
-          { "cells": ["In-browser batch tool", "A website folder that must stay on the device", "Yes"] }
+          {
+            "cells": [
+              "Desktop app",
+              "A large folder worked on offline",
+              "Yes"
+            ]
+          },
+          {
+            "cells": [
+              "Upload-based online converter",
+              "One file when uploading is fine",
+              "No"
+            ]
+          },
+          {
+            "cells": [
+              "In-browser batch tool",
+              "A website folder that must stay on the device",
+              "Yes"
+            ]
+          }
         ]
       }
     },
