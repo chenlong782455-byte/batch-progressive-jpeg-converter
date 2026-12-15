@@ -453,6 +453,7 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
   }, [dataState]);
 
   return (
+    <>
     <section ref={toolRef} id="tool" className="tool" data-tool="batch-jpeg" data-state={dataState} onPaste={onPaste}>
       <div className="stage">
         <div
@@ -510,14 +511,6 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
           </div>
           <p className="hint">{t.settingsHint}</p>
         </div>
-      <p className="example-row">
-        <button type="button" className="quiet" data-shipsite-example="golden-gate" onClick={loadExample}>{t.example}</button>
-        <span data-shipsite-example-credit="golden-gate">
-          &quot;The Golden Gate Bridge San Francisco United States&quot; by <a href="https://commons.wikimedia.org/wiki/User:Giuseppe_Milo">Giuseppe Milo</a>,{' '}
-          <a href="https://creativecommons.org/licenses/by/3.0/" rel="license">CC BY 3.0</a>, via{' '}
-          <a href="https://commons.wikimedia.org/wiki/File:The_Golden_Gate_Bridge_San_Francisco_United_States_(90321677).jpeg">Wikimedia Commons</a>.
-        </span>
-      </p>
       {qualityBad && <p className="error" role="alert">{t.qualityError}</p>}
       {widthBad && <p className="error" role="alert">{t.fixWidth}</p>}
       {error && <p className="error" role="alert">{error}</p>}
@@ -590,5 +583,14 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
       </ol>
 
     </section>
+    <p className="example-row">
+      <button type="button" className="quiet" data-shipsite-example="golden-gate" onClick={loadExample}>{t.example}</button>
+      <span data-shipsite-example-credit="golden-gate">
+        &quot;The Golden Gate Bridge San Francisco United States&quot; by <a href="https://commons.wikimedia.org/wiki/User:Giuseppe_Milo">Giuseppe Milo</a>,{' '}
+        <a href="https://creativecommons.org/licenses/by/3.0/" rel="license">CC BY 3.0</a>, via{' '}
+        <a href="https://commons.wikimedia.org/wiki/File:The_Golden_Gate_Bridge_San_Francisco_United_States_(90321677).jpeg">Wikimedia Commons</a>.
+      </span>
+    </p>
+    </>
   );
 }
