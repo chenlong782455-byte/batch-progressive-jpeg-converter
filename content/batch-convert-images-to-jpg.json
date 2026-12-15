@@ -18,7 +18,7 @@
     {
       "id": "tool-here",
       "title": "The tool is here: drop the whole batch, get one run of results",
-      "body": "The queue on this page is preset for the JPG job: drop the batch, set one quality and one maximum width if you want, run, and read each file's result before downloading. [Open the batch tool](#tool) — it starts converting as soon as you drop your files."
+      "body": "The queue on this page is preset for the JPG job: drop the batch, set one quality and one maximum width if you want, run, and read each file's result before downloading. [Choose images in the tool](#tool) — it starts converting as soon as you drop your files."
     },
     {
       "id": "three-steps",

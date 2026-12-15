@@ -5,7 +5,7 @@
   "heroText": "A side-by-side comparison of two progressive JPEG converter tools and this site's browser batch, so the progressive vs baseline JPEG decision rests on what each accepts, what each limits, and whether each proves its own output. After the conclusion, run this site's batch conversion with per-file verification and check it on the spot.",
   "ctas": [
     {
-      "label": "Open the batch tool",
+      "label": "Choose images in the batch tool",
       "href": "/",
       "primary": true
     },
@@ -14,7 +14,7 @@
       "href": "/progressive-jpeg/"
     },
     {
-      "label": "Batch Convert Images to JPG",
+      "label": "Choose images and convert a batch to JPG",
       "href": "/batch-convert-images-to-jpg/"
     }
   ],
