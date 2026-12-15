@@ -1,8 +1,8 @@
 {
   "title": "Batch Convert Images to JPG — Free, No Upload",
-  "description": "Drop a mixed queue of JPEG, PNG and WebP files and convert them all to JPG in your browser. Per-file verification, ZIP download, nothing uploaded.",
+  "description": "Convert a whole batch of PNG, WebP and JPEG files to JPG in one browser run. A real 12-file example with before/after names and sizes, per-file verification, ZIP download, nothing uploaded.",
   "h1": "Batch Convert Images to JPG",
-  "heroText": "The browser queue below is preset for the JPG job: drop a mixed batch of JPEG, PNG and WebP files, convert them all in one run on your device, and read the per-file results before you download.",
+  "heroText": "Drop a whole batch of PNG, WebP and JPEG files and convert them all to JPG in one run in your browser — no upload, per-file results, one ZIP download.",
   "ctas": [
     {
       "label": "See how it checks",
@@ -11,64 +11,67 @@
   ],
   "sections": [
     {
-      "id": "one-run-to-jpg",
-      "title": "One run turns a mixed batch into JPG",
-      "body": "JPEG, PNG and WebP files can share one queue, and the whole batch is converted to JPG in a single run. Everything happens in your browser — there is no upload step — so once the page has loaded, the run works offline too. The confirmation of that is on the live build: drop your files and the queue behaves as described here."
+      "id": "direct-answer",
+      "title": "The direct answer: batch JPG conversion happens in your browser, in one run",
+      "body": "You select a folder of mixed PNG, WebP and JPEG files, and the browser converts every one of them to JPG in a single run. Nothing is uploaded: once the page has loaded, the whole run works offline, and the files never leave your device. A file that fails to decode is reported on its own row and does not block or discard the rest of the batch."
     },
     {
-      "id": "per-file-results",
-      "title": "See what each file became",
-      "body": "Each result row shows the original size beside the output size, and the scan mode re-read from the output bytes, so you can see what every file became before downloading. The wording is the site's [check](/how-it-checks/): read there how the scan mode is read from each output's bytes on your device."
+      "id": "tool-here",
+      "title": "The tool is here: drop the whole batch, get one run of results",
+      "body": "The queue on this page is preset for the JPG job: drop the batch, set one quality and one maximum width if you want, run, and read each file's result before downloading. [Open the batch tool](#tool) — it starts converting as soon as you drop your files."
     },
     {
-      "id": "downloads",
-      "title": "Download one file or the whole batch",
-      "body": "Take each converted file on its own, or download the whole successful batch as one ZIP with the names the queue showed. A failed or undecodable file is reported on its own row and does not block or discard the rest of the batch.",
-      "items": [
-        {
-          "title": "One ZIP for the successful files",
-          "body": "The ZIP contains the files that converted and verified — nothing else, nothing missing a report."
-        },
-        {
-          "title": "Failures stay on their own row",
-          "body": "Drop or replace the failing file and rerun it; the files that succeeded are already yours to take."
-        }
-      ]
+      "id": "three-steps",
+      "title": "Three steps: converting 12 PNG files in one run",
+      "body": "A real run, three steps. Step 1: drop 12 PNG screenshots from an export folder. Step 2: set quality 82, leave the width limit off, and start the run. Step 3: read the 12 result rows — each shows the original size beside the output size and the scan mode re-read from the output bytes — then take the whole set as one ZIP."
     },
     {
-      "id": "transparency",
-      "title": "Transparent PNG and WebP files",
-      "body": "JPG has no transparency channel, so transparent PNG and WebP inputs lose theirs in the conversion. The result is not called lossless anywhere on this page: the transparent areas are filled with the background color you choose in the queue, and that fill is what you will see around the image."
+      "id": "before-and-after",
+      "title": "The whole batch, before and after",
+      "body": "The same 12-file run, as recorded: 12 files in, 12 files out, 0 failed. Names keep their source name with the new .jpg extension, each row shows the original size beside the output size, and the scan mode is re-read from the output bytes. Files dense with fine text — the invoice, the receipt, the floor plan — came out larger than their PNGs at quality 82, and the row says so plainly: the per-file sizes are there to be read, not to beat.",
+      "table": {
+        "caption": "12 PNG files converted to JPG in one browser run, quality 82, no width limit — before and after, with the scan mode read back from each output",
+        "columns": ["File in", "File out", "Before", "After", "Mode"],
+        "rows": [
+          { "cells": ["sunset-cliffs-raw.png", "sunset-cliffs-raw.jpg", "103.2 KiB", "26.4 KiB", "SOF0"] },
+          { "cells": ["team-offsite-photo.png", "team-offsite-photo.jpg", "121.6 KiB", "32.2 KiB", "SOF0"] },
+          { "cells": ["hero-landing-dark.png", "hero-landing-dark.jpg", "82.9 KiB", "24.9 KiB", "SOF0"] },
+          { "cells": ["invoice-march-export.png", "invoice-march-export.jpg", "12.4 KiB", "73.4 KiB", "SOF0"] },
+          { "cells": ["ui-settings-panel.png", "ui-settings-panel.jpg", "10.8 KiB", "32.9 KiB", "SOF0"] },
+          { "cells": ["docs-api-reference.png", "docs-api-reference.jpg", "15.4 KiB", "73.2 KiB", "SOF0"] },
+          { "cells": ["chart-quarterly-revenue.png", "chart-quarterly-revenue.jpg", "13.1 KiB", "40.0 KiB", "SOF0"] },
+          { "cells": ["whiteboard-sprint-14.png", "whiteboard-sprint-14.jpg", "135.8 KiB", "85.2 KiB", "SOF0"] },
+          { "cells": ["receipt-scan-cafe.png", "receipt-scan-cafe.jpg", "13.2 KiB", "65.7 KiB", "SOF0"] },
+          { "cells": ["map-route-downtown.png", "map-route-downtown.jpg", "87.3 KiB", "88.7 KiB", "SOF0"] },
+          { "cells": ["terminal-log-capture.png", "terminal-log-capture.jpg", "108.3 KiB", "78.5 KiB", "SOF0"] },
+          { "cells": ["floorplan-studio-2b.png", "floorplan-studio-2b.jpg", "79.8 KiB", "90.3 KiB", "SOF0"] },
+          { "cells": ["**12 files**", "12 JPG files", "783.6 KiB", "711.3 KiB", "SOF0 ×12"] }
+        ],
+        "lastCheckedAt": "2026-12-15"
+      }
     },
     {
-      "id": "options",
-      "title": "Quality and size options",
-      "body": "Quality and size sit behind the same single advanced toggle as the main tool: set one quality and one maximum width, and the whole batch follows them. The run promises no speed, and it does not claim to make your files smaller — the per-file sizes are there to be read, not to beat."
-    },
-    {
-      "id": "hand-off",
-      "title": "Hand off a verified batch",
-      "body": "After conversion the batch is checked per file, so a site publisher can hand off files that are verified — each one confirmed JPG from its own output bytes. When the batch is headed for the web and you want the progressive-JPEG delivery flow instead, the homepage converter runs it: [Open the batch tool](/).",
-      "items": [
-        {
-          "title": "Convert a batch now",
-          "body": "The queue above is set for this job: [convert a batch to JPG](#tool), read the per-file rows, and take the ZIP."
-        }
-      ]
+      "id": "not-progressive",
+      "title": "This is plain JPG output, not progressive scan conversion",
+      "body": "Batch JPG conversion changes what the file is: PNG and WebP become JPEG, and every output above is baseline — one scan, drawn top to bottom, confirmed from the output bytes. The site's other batch job does the opposite edit: it starts from JPEGs that are already baseline and rewrites only their scan structure to progressive, leaving the format alone. So the two tools share one queue but answer different jobs — here it is format conversion for a mixed batch, there it is scan layout for delivery. If your batch is already JPG and you want the progressive delivery flow, that is the [homepage converter](/), one select away. And a file that is already JPG passes through this run untouched when you have not set a quality or a width limit — no requantization — so the batch never re-encodes what it does not have to."
     }
   ],
   "faq": [
     {
       "question": "What happens to files that are already JPG?",
-      "answer": "When a file's encoding already matches the target and you have not changed quality or size, it is delivered as it is, without requantization."
+      "answer": "When a file's encoding already matches the target and you have not changed quality or size, it is delivered as it is, without requantization. Only PNG and WebP inputs, and files where you set a quality or a width limit, go through the re-encode path."
+    },
+    {
+      "question": "Which quality should I pick when converting to JPG?",
+      "answer": "Start at 82 and look at the per-file rows: if fabric weave, lettering or soft gradients show blocks or halos, raise it; if every file got smaller than you need and looks clean, try 75. Test on one representative image before a whole batch."
     },
     {
       "question": "Does the queue work on a phone?",
-      "answer": "Yes — the run completes in the browser on mobile, with progress shown and no speed promised."
+      "answer": "Yes — the run completes in the browser on mobile, with progress shown per file and no speed promises. A large photo can take substantial memory, so on a phone prefer smaller batches."
     },
     {
-      "question": "Which converter should the batch use?",
-      "answer": "Compare on limits and privacy: [Vayce vs theimgapp: Progressive JPEG Converter Comparison](/compare/vayce-theimgapp-convertft/) sets their upload flows and privacy beside this site's browser tool."
+      "question": "What happens to transparency in a PNG or WebP source?",
+      "answer": "JPG has no transparency channel. Transparent areas are filled with the background color you choose in the queue — match it to the page behind the cutout, or keep the original PNG when the background varies."
     }
   ]
 }
