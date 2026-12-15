@@ -128,10 +128,70 @@ export function cacheControlFor(pathname, status) {
   return (status === 200 || status === 304) && (pathname.startsWith("/_next/static/") || pathname.startsWith("/__shipsite/static/")) ? "public, max-age=31536000, immutable" : null;
 }
 
+// In production only, the www twin of the configured canonical host is moved
+// to the canonical host (and the other way round if the canonical is www),
+// so the site lives at one hostname for search and links. The redirect only
+// covers static public pages (clean path segments, robots.txt, sitemap.xml)
+// and is reached after the Worker's custom routes, so /api/, sign-in,
+// checkout, payment, webhook, admin and anything carrying an OAuth or
+// checkout query parameter never move. Anything uncertain fails safe: no
+// canonical URL, a non-https canonical, a port, a workers.dev/pages.dev/
+// localhost canonical (the preview and dev Workers) — no redirect, and the
+// preview environment never redirects regardless.
+export function publicHostRedirect(request, env) {
+  if (env.SHIPSITE_ENVIRONMENT !== "production" || !["GET", "HEAD"].includes(request.method)) return null;
+  const url = new URL(request.url);
+  let site;
+  try { site = new URL(env.NEXT_PUBLIC_SITE_URL); } catch { return null; }
+  if (site.protocol !== "https:" || site.port || site.pathname !== "/" || url.port || url.protocol !== "https:" ||
+      !site.hostname.includes(".") || /(?:^|\.)(?:workers\.dev|pages\.dev|localhost)$/.test(site.hostname)) return null;
+  const twin = site.hostname.startsWith("www.") ? site.hostname.slice(4) : "www." + site.hostname;
+  if (url.hostname !== twin || !/^\/(?:[a-z0-9-]+\/)*[a-z0-9-]*$|^\/(?:robots\.txt|sitemap\.xml)$/i.test(url.pathname) ||
+      /\/(?:api|auth|oauth|callback|login|logout|sign-?in|sign-?up|account|billing|checkout|pay|payment|webhook|admin)(?:\/|$)/i.test(url.pathname) ||
+      /(?:^|[?&])(?:code|token|state|session_id)=/i.test(url.search)) return null;
+  url.hostname = site.hostname;
+  return url.href;
+}
+
+// A hashed stylesheet the current build no longer ships (a visitor holds a
+// cached page from the previous deploy, or a CDN revalidation races the
+// deploy) is answered 404 by the assets layer, and the page renders
+// unstyled. Production keeps the last public copy of each such file in the
+// edge cache and serves exactly that file back on a 404 — nothing else: GET
+// only, no query, no Authorization or Range, only the hashed CSS paths
+// (/_next/static/{chunks,css} and /__shipsite/static, recipe.* included),
+// only in production. The cached copy is only restored when it is a 200
+// text/css response this function itself cached (X-Shipsite-Style: 1); the
+// fresh 200 is cached for the next deploy through ctx.waitUntil, so asset
+// delivery never waits on the cache. Every security header is applied by the
+// caller afterwards, on whatever response this returns — cached or fresh.
+async function retainedStyle(request, response, env, ctx) {
+  const url = new URL(request.url);
+  if (env.SHIPSITE_ENVIRONMENT !== "production" || request.method !== "GET" || url.search ||
+      request.headers.has("Authorization") || request.headers.has("Range") ||
+      !/^\/(?:_next\/static\/(?:chunks|css)|__shipsite\/static)\/(?:recipe\.)?[a-z0-9_-]{8,}\.css$/i.test(url.pathname)) return response;
+  try {
+    const cache = globalThis.caches?.default;
+    if (!cache) return response;
+    if (response.status === 404) {
+      const old = await cache.match(url.href);
+      if (old?.status === 200 && old.headers.get("X-Shipsite-Style") === "1" && /^text\/css\b/i.test(old.headers.get("Content-Type"))) return old;
+    }
+    if (ctx?.waitUntil && response.status === 200 && /^text\/css\b/i.test(response.headers.get("Content-Type")) &&
+        !response.headers.has("Set-Cookie") && !/private|no-store/i.test(response.headers.get("Cache-Control"))) {
+      const copy = new Response(response.clone().body, { headers: {
+        "Content-Type": "text/css; charset=utf-8", "Cache-Control": "public, max-age=2592000, immutable", "X-Shipsite-Style": "1",
+      } });
+      ctx.waitUntil(cache.put(url.href, copy).catch(() => {}));
+    }
+  } catch { /* Cache availability never blocks asset delivery. */ }
+  return response;
+}
+
 import { handleApi } from "./backend/api.mjs";
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const secureUrl = httpsRedirectFor(request.url);
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
     const domainUrl = domainRedirectFor(request.url, env.SHIPSITE_ENVIRONMENT);
@@ -156,7 +216,20 @@ export default {
         },
       });
     }
-    const response = await env.ASSETS.fetch(request);
+    // Canonical-host redirect for static public pages only. It sits after the
+    // /api/ and /__shipsite/ custom routes above, so those never redirect, and
+    // publicHostRedirect itself also refuses preview deploys, non-GET/HEAD
+    // traffic, API/auth/payment paths and URLs carrying sign-in or checkout
+    // query parameters. Uncertain host configurations return null and the
+    // request falls through to the assets unchanged.
+    const hostUrl = publicHostRedirect(request, env);
+    if (hostUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: hostUrl, "Cache-Control": "public, max-age=3600" } });
+    const upstream = await env.ASSETS.fetch(request);
+    // Cache hashed public CSS on first delivery, and on a production 404
+    // restore the exact cached bytes. Awaited before the headers below are
+    // computed, so a restored response's headers flow through unchanged and
+    // every response here keeps the security headers.
+    const response = await retainedStyle(request, upstream, env, ctx);
     const headers = new Headers(response.headers);
     const cacheControl = cacheControlFor(new URL(request.url).pathname, response.status);
     if (cacheControl) headers.set("Cache-Control", cacheControl);
