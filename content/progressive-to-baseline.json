@@ -5,7 +5,7 @@
   "heroText": "This page is the progressive to baseline path for a site batch: why old devices reject progressive scans, the browser steps that batch convert progressive to baseline, and the per-file check that proves each output is baseline. The short path: run this site's batch scan-mode conversion from progressive to baseline, then verify each output is baseline.",
   "ctas": [
     {
-      "label": "Open the batch tool",
+      "label": "Choose images in the batch tool",
       "href": "/",
       "primary": true
     }

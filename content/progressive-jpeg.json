@@ -5,7 +5,7 @@
   "heroText": "What progressive JPEG is and who uses it, the browser steps to make progressive JPEG from a baseline batch, and the per-file size comparison and scan-mode check that show what the conversion did to your files.",
   "ctas": [
     {
-      "label": "Open the batch tool",
+      "label": "Choose images in the batch tool",
       "href": "/",
       "primary": true
     }
