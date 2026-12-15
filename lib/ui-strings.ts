@@ -59,7 +59,7 @@ export const uiStrings = {
   reencode: "Re-encode",
   unchanged: "Unchanged original",
   questionsTitle: "Questions about JPEG conversion",
-  returnTool: "Convert images",
+  returnTool: "Choose images in the batch tool",
   priceTrust: "Cancel anytime. Images stay in your browser.",
   checked: "Checked ",
   monthly: "Monthly",
