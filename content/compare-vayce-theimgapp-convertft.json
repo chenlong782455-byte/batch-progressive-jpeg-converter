@@ -12,6 +12,10 @@
     {
       "label": "Read the progressive JPEG explainer",
       "href": "/progressive-jpeg/"
+    },
+    {
+      "label": "Batch Convert Images to JPG",
+      "href": "/batch-convert-images-to-jpg/"
     }
   ],
   "sections": [
@@ -21,7 +25,12 @@
       "body": "The comparison that decides a batch comes down to three rows: what each tool reads in, where it caps, and whether it proves its own output. Every cell comes from the converter's published page or from the tool itself — the [basis you can check](#verify) points at the sources.",
       "table": {
         "caption": "Vayce, theimgapp and this site's browser batch, item by item",
-        "columns": ["", "Vayce", "theimgapp", "This site's browser batch"],
+        "columns": [
+          "",
+          "Vayce",
+          "theimgapp",
+          "This site's browser batch"
+        ],
         "rows": [
           {
             "cells": [

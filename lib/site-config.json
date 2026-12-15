@@ -268,6 +268,17 @@
       "navLabel": "Converter comparison",
       "lastModified": "2026-12-10",
       "canonical": "/compare/vayce-theimgapp-convertft/"
+    },
+    {
+      "path": "/batch-convert-images-to-jpg/",
+      "contentKey": "batch-convert-images-to-jpg",
+      "role": "tool_variant",
+      "title": "Batch Convert Images to JPG — Free, No Upload",
+      "description": "Drop a mixed queue of JPEG, PNG and WebP files and convert them all to JPG in your browser. Per-file verification, ZIP download, nothing uploaded.",
+      "index": true,
+      "navLabel": "Batch to JPG",
+      "lastModified": "2026-12-15",
+      "canonical": "/batch-convert-images-to-jpg/"
     }
   ],
   "nav": [
@@ -290,6 +301,10 @@
     {
       "label": "Converter comparison",
       "href": "/compare/vayce-theimgapp-convertft/"
+    },
+    {
+      "label": "Batch to JPG",
+      "href": "/batch-convert-images-to-jpg/"
     },
     {
       "label": "Pricing",
@@ -1008,6 +1023,10 @@
         {
           "label": "Baseline vs progressive",
           "href": "/progressive-jpeg/"
+        },
+        {
+          "label": "Batch to JPG",
+          "href": "/batch-convert-images-to-jpg/"
         },
         {
           "label": "Progressive to baseline",

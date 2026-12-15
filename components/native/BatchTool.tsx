@@ -133,12 +133,12 @@ function zipStore(files: { name: string; bytes: Uint8Array }[]) {
   return new Blob(blobParts, { type: 'application/zip' });
 }
 
-export function BatchTool({ t }: { t: UiStrings }) {
+export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; defaultMode?: Mode }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const toolRef = useRef<HTMLElement>(null);
   const workerRef = useRef<Worker | null>(null);
   const [items, setItems] = useState<Item[]>([]);
-  const [mode, setMode] = useState<Mode>('progressive');
+  const [mode, setMode] = useState<Mode>(defaultMode);
   const [open, setOpen] = useState(false);
   const [quality, setQuality] = useState('');
   const [width, setWidth] = useState('');

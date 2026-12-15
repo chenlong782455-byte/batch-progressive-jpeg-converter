@@ -1,0 +1,74 @@
+{
+  "title": "Batch Convert Images to JPG — Free, No Upload",
+  "description": "Drop a mixed queue of JPEG, PNG and WebP files and convert them all to JPG in your browser. Per-file verification, ZIP download, nothing uploaded.",
+  "h1": "Batch Convert Images to JPG",
+  "heroText": "The browser queue below is preset for the JPG job: drop a mixed batch of JPEG, PNG and WebP files, convert them all in one run on your device, and read the per-file results before you download.",
+  "ctas": [
+    {
+      "label": "See how it checks",
+      "href": "/how-it-checks/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "one-run-to-jpg",
+      "title": "One run turns a mixed batch into JPG",
+      "body": "JPEG, PNG and WebP files can share one queue, and the whole batch is converted to JPG in a single run. Everything happens in your browser — there is no upload step — so once the page has loaded, the run works offline too. The confirmation of that is on the live build: drop your files and the queue behaves as described here."
+    },
+    {
+      "id": "per-file-results",
+      "title": "See what each file became",
+      "body": "Each result row shows the original size beside the output size, and the scan mode re-read from the output bytes, so you can see what every file became before downloading. The wording is the site's [check](/how-it-checks/): read there how the scan mode is read from each output's bytes on your device."
+    },
+    {
+      "id": "downloads",
+      "title": "Download one file or the whole batch",
+      "body": "Take each converted file on its own, or download the whole successful batch as one ZIP with the names the queue showed. A failed or undecodable file is reported on its own row and does not block or discard the rest of the batch.",
+      "items": [
+        {
+          "title": "One ZIP for the successful files",
+          "body": "The ZIP contains the files that converted and verified — nothing else, nothing missing a report."
+        },
+        {
+          "title": "Failures stay on their own row",
+          "body": "Drop or replace the failing file and rerun it; the files that succeeded are already yours to take."
+        }
+      ]
+    },
+    {
+      "id": "transparency",
+      "title": "Transparent PNG and WebP files",
+      "body": "JPG has no transparency channel, so transparent PNG and WebP inputs lose theirs in the conversion. The result is not called lossless anywhere on this page: the transparent areas are filled with the background color you choose in the queue, and that fill is what you will see around the image."
+    },
+    {
+      "id": "options",
+      "title": "Quality and size options",
+      "body": "Quality and size sit behind the same single advanced toggle as the main tool: set one quality and one maximum width, and the whole batch follows them. The run promises no speed, and it does not claim to make your files smaller — the per-file sizes are there to be read, not to beat."
+    },
+    {
+      "id": "hand-off",
+      "title": "Hand off a verified batch",
+      "body": "After conversion the batch is checked per file, so a site publisher can hand off files that are verified — each one confirmed JPG from its own output bytes. When the batch is headed for the web and you want the progressive-JPEG delivery flow instead, the homepage converter runs it: [Open the batch tool](/).",
+      "items": [
+        {
+          "title": "Convert a batch now",
+          "body": "The queue above is set for this job: [convert a batch to JPG](#tool), read the per-file rows, and take the ZIP."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "What happens to files that are already JPG?",
+      "answer": "When a file's encoding already matches the target and you have not changed quality or size, it is delivered as it is, without requantization."
+    },
+    {
+      "question": "Does the queue work on a phone?",
+      "answer": "Yes — the run completes in the browser on mobile, with progress shown and no speed promised."
+    },
+    {
+      "question": "Which converter should the batch use?",
+      "answer": "Compare on limits and privacy: [Vayce vs theimgapp: Progressive JPEG Converter Comparison](/compare/vayce-theimgapp-convertft/) sets their upload flows and privacy beside this site's browser tool."
+    }
+  ]
+}
