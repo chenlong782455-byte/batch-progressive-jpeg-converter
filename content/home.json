@@ -28,6 +28,52 @@
       ]
     },
     {
+      "id": "direct-answer",
+      "title": "The direct answer: what batch progressive JPEG conversion is",
+      "body": "Batch progressive JPEG conversion takes a mixed folder of images and produces JPEGs whose data is arranged in progressive scans (SOF2): the browser shows the shape of every picture early and refines the detail in passes as the rest of the bytes arrive, instead of drawing top to bottom. To convert a batch to progressive JPEG, drop your files in the converter above and press Convert — this progressive JPEG converter runs the whole queue in your browser, applies one scan mode to every file, and checks each finished file separately before its download unlocks."
+    },
+    {
+      "id": "sample-verdicts",
+      "title": "A real sample: per-file verdicts for a 5-file mixed batch",
+      "body": "The results table judges each file on its own, not the folder as a whole. A verdict appears only after the converter re-reads that file's finished bytes, and the row becomes downloadable at that point. A 5-file mixed batch — two camera JPEGs, a transparent PNG cutout, a WebP export, and a JPEG that is already progressive — reads like this after one pass:",
+      "table": {
+        "caption": "One pass over a 5-file mixed batch, default settings (progressive output)",
+        "columns": ["File", "Arrives as", "Path taken", "Verdict"],
+        "rows": [
+          { "cells": ["hero.jpg", "Baseline JPEG (SOF0)", "Coefficient conversion", "SOF2 confirmed, pixels untouched"] },
+          { "cells": ["banner.jpg", "Progressive JPEG (SOF2)", "Unchanged original", "Original bytes delivered"] },
+          { "cells": ["cutout.png", "PNG with transparency", "Re-encode", "SOF2 confirmed, flattened to the chosen background"] },
+          { "cells": ["catalogue.webp", "WebP", "Re-encode", "SOF2 confirmed, fresh JPEG at the chosen quality"] },
+          { "cells": ["flyer-scan.jpg", "Baseline JPEG, 1600 px width limit", "Re-encode", "SOF2 confirmed, resized to 1600 px"] }
+        ]
+      },
+      "items": [
+        {
+          "title": "The verdict is a read-back, not a promise",
+          "body": "Each row states the scan mode read back from the delivered bytes; a file that fails that read-back is marked failed and stays out of the ZIP."
+        }
+      ]
+    },
+    {
+      "id": "two-paths",
+      "title": "Two paths in the sample: coefficient passthrough vs re-encode, which files take which",
+      "body": "The sample's five files split across three outcomes, and every row is labelled with the path it took. A JPEG that needs only its scan layout rewritten takes the coefficient path: the converter rewrites the scan structure and passes the existing DCT coefficients through unchanged, so the pixels are never recomputed and no quality is lost. Everything else takes the re-encode path: the image is decoded to pixels and a fresh progressive JPEG is written, which is a lossy step.",
+      "items": [
+        {
+          "title": "Coefficient passthrough",
+          "body": "hero.jpg: a valid JPEG with no quality value or width limit set, only a scan-mode change. [Prepare the image](#quality) lists the settings that would push a JPEG onto the re-encode path instead."
+        },
+        {
+          "title": "Re-encode",
+          "body": "cutout.png, catalogue.webp, and flyer-scan.jpg: non-JPEG sources, or a JPEG where you set a quality value or width limit. Keep the original file; the row label names the path so the lossy step is never silent."
+        },
+        {
+          "title": "Unchanged original",
+          "body": "banner.jpg already matched the chosen mode with no options set, so it comes back byte for byte."
+        }
+      ]
+    },
+    {
       "id": "verification",
       "title": "Check before handing off",
       "body": "The filename extension does not tell you how a file was encoded. The converter reads the JPEG’s start of frame marker and checks the newly encoded file separately.",
@@ -49,6 +95,21 @@
           { "cells": ["SOF2", "Progressive DCT", "Visitors on a slow connection should see the shape of the picture while details fill in"] }
         ]
       }
+    },
+    {
+      "id": "when-to-choose",
+      "title": "When to choose progressive, when baseline",
+      "body": "Both modes come out of the same converter; the difference is the receiver on the other end.",
+      "items": [
+        {
+          "title": "Choose progressive",
+          "body": "When the picture should appear whole, at low detail, while its bytes are still arriving — the case [Choose a scan mode](#scan-modes) describes for a storefront refresh."
+        },
+        {
+          "title": "Choose baseline",
+          "body": "When an older device or a delivery specification requires SOF0 — and [Check before handing off](#verification) is where you confirm the marker before you ship."
+        }
+      ]
     },
     {
       "id": "quality",
@@ -93,7 +154,7 @@
         },
         {
           "title": "Reuse delivery settings",
-          "body": "If this is a recurring job, [see Workspace pricing](/pricing/) for reusable settings and delivery records."
+          "body": "If this is a recurring job, note the scan mode, quality value, and width limit you used, and apply the same three settings to the next batch."
         }
       ]
     },
@@ -116,6 +177,10 @@
     {
       "question": "Which file should I check after publishing?",
       "answer": "Check the image the page actually serves, not the copy on your computer — a publishing system can generate its own sized versions, which may differ from what you uploaded."
+    },
+    {
+      "question": "Does converting a batch to progressive JPEG lower the quality?",
+      "answer": "Only for files that take the re-encode path — a PNG or WebP source, or a JPEG where you set a quality value or width limit. A JPEG that needs only its scan layout changed passes through by coefficient, and one already progressive is delivered unchanged."
     },
     {
       "question": "Can I report an unexpected result without sending my photo?",
@@ -166,7 +231,15 @@
           },
           {
             "@type": "Question",
-            "name": "Can I report an unexpected result without sending my photo?",
+            "name": "Does converting a batch to progressive JPEG lower the quality?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Only for files that take the re-encode path — a PNG or WebP source, or a JPEG where you set a quality value or width limit. A JPEG that needs only its scan layout changed passes through by coefficient, and one already progressive is delivered unchanged."
+            }
+          },
+          {
+            "@type": "Question",
+          "name": "Can I report an unexpected result without sending my photo?",
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "Yes. Use the contact form and describe your source format, the mode you expected, and what you saw. Include the browser and device you used. Leave the original photo out of your message."
