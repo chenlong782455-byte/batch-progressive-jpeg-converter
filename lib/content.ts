@@ -73,7 +73,7 @@ export type PageContent = {
   heroText: string;
   ctas: PageCta[];
   sections: PageSection[];
-  faq?: { question: string; answer: string }[];
+  faq?: { question: string; answer: string; id?: string }[];
   schema?: Record<string, unknown>;
   hero?: PageImage;
   gallery?: PageImage[];
@@ -187,7 +187,7 @@ export function sanitizePageContent(page: PageContent): PageContent {
         ? { ...section.table, caption: section.table.caption ? sanitizeHeading(section.table.caption) : section.table.caption }
         : section.table,
     })),
-    faq: page.faq?.map((item) => ({ question: sanitizeHeading(item.question), answer: sanitizeProse(item.answer) })),
+    faq: page.faq?.map((item) => ({ ...item, question: sanitizeHeading(item.question), answer: sanitizeProse(item.answer) })),
   };
 }
 

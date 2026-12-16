@@ -1,6 +1,6 @@
 {
   "title": "Convert Progressive JPEG to Baseline (Batch, In-Browser)",
-  "description": "A progressive JPEG to baseline converter for batches: batch convert progressive to baseline in your browser, then verify each output is baseline before you publish.",
+  "description": "A progressive JPEG to baseline converter for batches: batch convert progressive to baseline in your browser, then verify each output is baseline.",
   "h1": "Convert Progressive JPEG to Baseline JPEG",
   "heroText": "This page is the progressive to baseline path for a site batch: why old devices reject progressive scans, the browser steps that batch convert progressive to baseline, and the per-file check that proves each output is baseline. The short path: run this site's batch scan-mode conversion from progressive to baseline, then verify each output is baseline.",
   "ctas": [
@@ -72,11 +72,11 @@
       "items": [
         {
           "title": "Same pixels, new scan layout",
-          "body": "Converting progressive to baseline is an encode-only switch on the same pixels; where a file qualifies, it avoids re-quantizing them. The markers themselves are explained on the [how it checks](/how-it-checks/) page, and their layout is fixed by the JPEG standard [ITU-T T.81](https://www.w3.org/Graphics/JPEG/itu-t81.pdf)."
+          "body": "The scan layout changes size by little: expect the converted file within a few percent of the original, larger if the quality is raised, smaller if it is lowered. The markers themselves are explained on the [how it checks](/how-it-checks/) page, and their layout is fixed by the JPEG standard [ITU-T T.81](https://www.w3.org/Graphics/JPEG/itu-t81.pdf)."
         },
         {
           "title": "One quality and one width for the batch",
-          "body": "You set one quality and one maximum width for the whole batch, and a change to either is a re-encode, which the tool states per file rather than calling lossless."
+          "body": "A quality number is not a percentage: 85 does not keep 85% of the source detail. An encoder maps each step of its scale to a set of quantization tables, so the same number can cost one picture more of its detail than another."
         },
         {
           "title": "The size usually goes up, not down",

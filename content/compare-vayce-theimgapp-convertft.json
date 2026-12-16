@@ -94,7 +94,7 @@
     {
       "id": "how-to-choose",
       "title": "How to choose: progressive vs baseline JPEG",
-      "body": "The two encodings differ in one marker. SOF0 marks a baseline frame: a single scan, painted top to bottom. SOF2 marks a progressive frame, painted in a series of passes, which is why a progressive JPEG appears blurry, then sharp. The layout is fixed by the JPEG standard [ITU-T T.81](https://www.w3.org/Graphics/JPEG/itu-t81.pdf). You may also hear \"interlaced JPEG\" — the pass-on-loading idea carried over from GIF — but JPEG's own term is progressive, and that is what converters and the [check](/how-it-checks/) report.",
+      "body": "The two encodings differ in one marker. SOF2 marks a progressive frame, painted in a series of passes, which is why a progressive JPEG appears blurry, then sharp. The layout is fixed by the JPEG standard [ITU-T T.81](https://www.w3.org/Graphics/JPEG/itu-t81.pdf). You may also hear \"interlaced JPEG\" — the pass-on-loading idea carried over from GIF — but JPEG's own term is progressive, and that is what converters and the [check](/how-it-checks/) report.",
       "items": [
         {
           "title": "Choose progressive for web delivery",

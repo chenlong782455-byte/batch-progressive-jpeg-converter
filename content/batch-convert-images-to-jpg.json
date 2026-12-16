@@ -11,22 +11,22 @@
   ],
   "sections": [
     {
-      "id": "direct-answer",
+      "id": "one-run-to-jpg",
       "title": "The direct answer: batch JPG conversion happens in your browser, in one run",
       "body": "You select a folder of mixed PNG, WebP and JPEG files, and the browser converts every one of them to JPG in a single run. Nothing is uploaded: once the page has loaded, the whole run works offline, and the files never leave your device. A file that fails to decode is reported on its own row and does not block or discard the rest of the batch."
     },
     {
-      "id": "tool-here",
+      "id": "options",
       "title": "The tool is here: drop the whole batch, get one run of results",
       "body": "The queue on this page is preset for the JPG job: drop the batch, set one quality and one maximum width if you want, run, and read each file's result before downloading. [Choose images in the tool](#tool) — it starts converting as soon as you drop your files."
     },
     {
-      "id": "three-steps",
+      "id": "downloads",
       "title": "Three steps: converting 12 PNG files in one run",
       "body": "A real run, three steps. Step 1: drop 12 PNG screenshots from an export folder. Step 2: set quality 82, leave the width limit off, and start the run. Step 3: read the 12 result rows — each shows the original size beside the output size and the scan mode re-read from the output bytes — then take the whole set as one ZIP."
     },
     {
-      "id": "before-and-after",
+      "id": "per-file-results",
       "title": "The whole batch, before and after",
       "body": "The same 12-file run, as recorded: 12 files in, 12 files out, 0 failed. Names keep their source name with the new .jpg extension, each row shows the original size beside the output size, and the scan mode is re-read from the output bytes. Files dense with fine text — the invoice, the receipt, the floor plan — came out larger than their PNGs at quality 82, and the row says so plainly: the per-file sizes are there to be read, not to beat.",
       "table": {
@@ -51,7 +51,7 @@
       }
     },
     {
-      "id": "not-progressive",
+      "id": "hand-off",
       "title": "This is plain JPG output, not progressive scan conversion",
       "body": "Batch JPG conversion changes what the file is: PNG and WebP become JPEG, and every output above is baseline — one scan, drawn top to bottom, confirmed from the output bytes. The site's other batch job does the opposite edit: it starts from JPEGs that are already baseline and rewrites only their scan structure to progressive, leaving the format alone. So the two tools share one queue but answer different jobs — here it is format conversion for a mixed batch, there it is scan layout for delivery. If your batch is already JPG and you want the progressive delivery flow, that is the [homepage converter](/), one select away. And a file that is already JPG passes through this run untouched when you have not set a quality or a width limit — no requantization — so the batch never re-encodes what it does not have to."
     }
@@ -70,6 +70,7 @@
       "answer": "Yes — the run completes in the browser on mobile, with progress shown per file and no speed promises. A large photo can take substantial memory, so on a phone prefer smaller batches."
     },
     {
+      "id": "transparency",
       "question": "What happens to transparency in a PNG or WebP source?",
       "answer": "JPG has no transparency channel. Transparent areas are filled with the background color you choose in the queue — match it to the page behind the cutout, or keep the original PNG when the background varies."
     }
