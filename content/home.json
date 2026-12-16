@@ -15,7 +15,10 @@
       "id": "scan-modes",
       "title": "Choose a scan mode",
       "body": "A progressive JPEG can show a rough view of the whole photo before fine detail arrives; a baseline JPEG is drawn in order as its data arrives. Choose for where the files will be used.",
-      "image": {"src": "/images/frame-check.png", "alt": "A hand holds a small gray card against the glass of a light wood photo frame on a table, with a chair and plant in warm background light."},
+      "image": {
+        "src": "/images/frame-check.png",
+        "alt": "A hand holds a small gray card against the glass of a light wood photo frame on a table, with a chair and plant in warm background light."
+      },
       "items": [
         {
           "title": "For a storefront refresh",
@@ -30,7 +33,56 @@
     {
       "id": "direct-answer",
       "title": "The direct answer: what batch progressive JPEG conversion is",
-      "body": "Batch progressive JPEG conversion takes a mixed folder of images and produces JPEGs whose data is arranged in progressive scans (SOF2): the browser shows the shape of every picture early and refines the detail in passes as the rest of the bytes arrive, instead of drawing top to bottom. To convert a batch to progressive JPEG, drop your files in the converter above and press Convert — this progressive JPEG converter runs the whole queue in your browser, applies one scan mode to every file, and checks each finished file separately before its download unlocks."
+      "body": "Batch progressive JPEG conversion takes a mixed folder of images and produces a JPEG for each one whose data is arranged in progressive scans: the file's start-of-frame marker reads SOF2 instead of the baseline SOF0, and a browser shows the shape of every picture early and refines the detail in passes as the rest of the bytes arrive, instead of drawing top to bottom. The whole queue runs in your browser — no image is uploaded. Each finished file is re-read before its download unlocks, so the scan mode you get is verified, not assumed.",
+      "steps": [
+        {
+          "title": "Drop the files in",
+          "body": "Drag your JPEG, PNG and WebP files onto the converter above, or press **Choose images** to pick them from a folder."
+        },
+        {
+          "title": "Choose Progressive JPEG",
+          "body": "Leave the scan-mode selector on **Progressive JPEG**; switch to **Baseline JPEG** only when an older device or a delivery specification requires SOF0."
+        },
+        {
+          "title": "Press Convert",
+          "body": "The whole batch is processed in one pass, with one scan mode for every file."
+        },
+        {
+          "title": "Download",
+          "body": "Each image downloads as its own verified JPEG, and the whole batch comes as one **ZIP download** that keeps every source name."
+        }
+      ],
+      "table": {
+        "caption": "A worked example: the Golden Gate sample plus two more files, converted with progressive output",
+        "columns": [
+          "File in the queue",
+          "Arrives as",
+          "What changes in the file"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "The Golden Gate sample (bundled 2048×1365 JPEG)",
+              "Progressive JPEG (SOF2)",
+              "Nothing — the marker already matches, so the original bytes come back unchanged"
+            ]
+          },
+          {
+            "cells": [
+              "IMG_4123.jpg (camera JPEG)",
+              "Baseline JPEG (SOF0)",
+              "The start-of-frame marker is rewritten SOF0 → SOF2 and the DCT coefficients pass through untouched, so the pixel data is identical and only the scan layout changes"
+            ]
+          },
+          {
+            "cells": [
+              "poster.webp (WebP export)",
+              "WebP",
+              "Decoded and re-encoded as a fresh progressive JPEG; the finished bytes are then re-read locally to confirm SOF2 before the file joins the ZIP"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "sample-verdicts",
@@ -38,13 +90,53 @@
       "body": "The results table judges each file on its own, not the folder as a whole. A verdict appears only after the converter re-reads that file's finished bytes, and the row becomes downloadable at that point. A 5-file mixed batch — two camera JPEGs, a transparent PNG cutout, a WebP export, and a JPEG that is already progressive — reads like this after one pass:",
       "table": {
         "caption": "One pass over a 5-file mixed batch, default settings (progressive output)",
-        "columns": ["File", "Arrives as", "Path taken", "Verdict"],
+        "columns": [
+          "File",
+          "Arrives as",
+          "Path taken",
+          "Verdict"
+        ],
         "rows": [
-          { "cells": ["hero.jpg", "Baseline JPEG (SOF0)", "Coefficient conversion", "SOF2 confirmed, pixels untouched"] },
-          { "cells": ["banner.jpg", "Progressive JPEG (SOF2)", "Unchanged original", "Original bytes delivered"] },
-          { "cells": ["cutout.png", "PNG with transparency", "Re-encode", "SOF2 confirmed, flattened to the chosen background"] },
-          { "cells": ["catalogue.webp", "WebP", "Re-encode", "SOF2 confirmed, fresh JPEG at the chosen quality"] },
-          { "cells": ["flyer-scan.jpg", "Baseline JPEG, 1600 px width limit", "Re-encode", "SOF2 confirmed, resized to 1600 px"] }
+          {
+            "cells": [
+              "hero.jpg",
+              "Baseline JPEG (SOF0)",
+              "Coefficient conversion",
+              "SOF2 confirmed, pixels untouched"
+            ]
+          },
+          {
+            "cells": [
+              "banner.jpg",
+              "Progressive JPEG (SOF2)",
+              "Unchanged original",
+              "Original bytes delivered"
+            ]
+          },
+          {
+            "cells": [
+              "cutout.png",
+              "PNG with transparency",
+              "Re-encode",
+              "SOF2 confirmed, flattened to the chosen background"
+            ]
+          },
+          {
+            "cells": [
+              "catalogue.webp",
+              "WebP",
+              "Re-encode",
+              "SOF2 confirmed, fresh JPEG at the chosen quality"
+            ]
+          },
+          {
+            "cells": [
+              "flyer-scan.jpg",
+              "Baseline JPEG, 1600 px width limit",
+              "Re-encode",
+              "SOF2 confirmed, resized to 1600 px"
+            ]
+          }
         ]
       },
       "items": [
@@ -89,10 +181,26 @@
       ],
       "table": {
         "caption": "The two markers the check reads, and what each identifies",
-        "columns": ["Marker", "Identifies", "Deliver this when"],
+        "columns": [
+          "Marker",
+          "Identifies",
+          "Deliver this when"
+        ],
         "rows": [
-          { "cells": ["SOF0", "Baseline DCT", "An older device or a delivery specification requires baseline"] },
-          { "cells": ["SOF2", "Progressive DCT", "Visitors on a slow connection should see the shape of the picture while details fill in"] }
+          {
+            "cells": [
+              "SOF0",
+              "Baseline DCT",
+              "An older device or a delivery specification requires baseline"
+            ]
+          },
+          {
+            "cells": [
+              "SOF2",
+              "Progressive DCT",
+              "Visitors on a slow connection should see the shape of the picture while details fill in"
+            ]
+          }
         ]
       }
     },
@@ -115,7 +223,10 @@
       "id": "quality",
       "title": "Prepare the image",
       "body": "Quality and background color affect what the image looks like, independently of how it loads; test them on one representative source before a whole product range.",
-      "image": {"src": "/images/edge-check.png", "alt": "A hand holds a blank white card just above the open neck of a clear patterned glass bottle on a wooden table."},
+      "image": {
+        "src": "/images/edge-check.png",
+        "alt": "A hand holds a blank white card just above the open neck of a clear patterned glass bottle on a wooden table."
+      },
       "items": [
         {
           "title": "Keep edges clean",
@@ -146,7 +257,10 @@
       "id": "delivery",
       "title": "Hand off the batch",
       "body": "Download individual results when replacing a few assets, or use a ZIP download for a single handoff. Each export keeps its source name, so the wrong version does not go into the publishing folder.",
-      "image": {"src": "/images/delivery-order.png", "alt": "A person in a white shirt holds three printed bowl photos above matching ceramic bowls on a wooden table in a pottery shop."},
+      "image": {
+        "src": "/images/delivery-order.png",
+        "alt": "A person in a white shirt holds three printed bowl photos above matching ceramic bowls on a wooden table in a pottery shop."
+      },
       "items": [
         {
           "title": "Label the handoff",
@@ -162,7 +276,10 @@
       "id": "closing",
       "title": "Ready to convert?",
       "body": "Start with the photos for your next update: the batch progressive JPEG converter above runs the whole folder in one pass, in your browser.",
-      "image": {"src": "/images/closing-return.png", "alt": "A hand in a plaid sleeve slides a stack of printed photographs into an open yellow folder on a wooden desk, with more photos nearby."}
+      "image": {
+        "src": "/images/closing-return.png",
+        "alt": "A hand in a plaid sleeve slides a stack of printed photographs into an open yellow folder on a wooden desk, with more photos nearby."
+      }
     }
   ],
   "faq": [
@@ -239,7 +356,7 @@
           },
           {
             "@type": "Question",
-          "name": "Can I report an unexpected result without sending my photo?",
+            "name": "Can I report an unexpected result without sending my photo?",
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "Yes. Use the contact form and describe your source format, the mode you expected, and what you saw. Include the browser and device you used. Leave the original photo out of your message."
