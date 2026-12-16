@@ -256,7 +256,7 @@
     {
       "id": "delivery",
       "title": "Hand off the batch",
-      "body": "Download individual results when replacing a few assets, or use a ZIP download for a single handoff. Each export keeps its source name, so the wrong version does not go into the publishing folder.",
+      "body": "Download individual results when replacing a few assets, or use a ZIP download for a single handoff. Each export keeps its source name, so the wrong version does not go into the publishing folder. Because this batch progressive JPEG converter unlocks every download only after re-reading the file's marker, a ZIP it hands you holds nothing the check has not confirmed.",
       "image": {
         "src": "/images/delivery-order.png",
         "alt": "A person in a white shirt holds three printed bowl photos above matching ceramic bowls on a wooden table in a pottery shop."
