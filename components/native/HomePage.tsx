@@ -10,9 +10,9 @@ export default function HomePage({content,config,route}:NativeRouteProps){
     <main id="main-content" className="wrap">
       <div data-tool="batch-jpeg" data-capability="batch-jpeg" data-operation="client-image">
       <h1>{content.h1}</h1>
+      <BatchTool t={t}/>
       <p className="lede">{renderCopy(content.heroText)}</p>
       <p className="checked"><time dateTime="2026-12-03">Updated 2026-12-03</time></p>
-      <BatchTool t={t}/>
       </div>
       <div className="tool-notes">{content.ctas.map(c=><a key={c.href} href={c.href}>{c.label}</a>)}</div>
       <div className="home-reading">
