@@ -42,7 +42,7 @@
         },
         {
           "title": "Select baseline output",
-          "body": "In the scan-mode selector choose baseline, and set the one quality and one maximum width the whole batch should follow."
+          "body": "In the scan-mode selector choose baseline."
         },
         {
           "title": "Run and download",
