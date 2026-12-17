@@ -6,6 +6,175 @@
   "ctas": [],
   "sections": [
     {
+      "id": "direct-answer",
+      "title": "Direct answer: how to tell a progressive JPEG from a baseline one",
+      "body": "Check if a JPEG is progressive by reading one thing: the start-of-frame marker in the file's bytes. A marker that reads FF C2 (SOF2) means the image is a progressive JPEG; FF C0 (SOF0) means baseline. The filename, the app you exported from and how fast a preview paints can all mislead; the marker cannot. So if the question is \"is my JPEG progressive?\", the answer is a two-byte read, and the check further down this page does it for you without uploading anything."
+    },
+    {
+      "id": "sof2-criterion",
+      "title": "The criterion: read the SOF2 marker, and verify it yourself",
+      "body": "The JPEG scan type is written into the frame header. A JPEG file is a chain of segments, each opening with FF followed by a marker byte. Two of those markers are start-of-frame markers: SOF0 (FF C0) opens a baseline frame, whose compressed data is stored in one scan from the first row to the last; SOF2 (FF C2) opens a progressive frame, whose data is stored in successive passes that each refine the whole image. You can verify the marker by hand:",
+      "steps": [
+        {
+          "title": "Dump the header",
+          "body": "Open the file in any hex viewer or run xxd -l 64 yourfile.jpg. After FF D8 (SOI, the start of the image), every segment reads FF, a marker byte, then a two-byte length."
+        },
+        {
+          "title": "Skip the metadata segments",
+          "body": "APP0 (JFIF), APP1 (EXIF), APP2 (ICC colour profile), APP13 (IPTC) and COM segments carry metadata. Step over each by its stated length."
+        },
+        {
+          "title": "Read the first frame marker",
+          "body": "FF C0 is SOF0, baseline. FF C2 is SOF2, progressive. The four bytes after it are the height and width. That marker is the whole test; nothing else in the file changes the answer."
+        }
+      ]
+    },
+    {
+      "id": "worked-example",
+      "title": "A real checked example: the marker readings and the verdict",
+      "body": "Here are the actual readings from this site's own sample photo, the Golden Gate image the converter ships: a 2048 × 1365 JPEG. The check walks the same segments a hand verification would, then reads the frame marker it lands on.",
+      "table": {
+        "caption": "Marker readings for the sample image",
+        "columns": [
+          "Offset",
+          "Bytes",
+          "Marker",
+          "What it means"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "0",
+              "FF D8",
+              "SOI",
+              "Start of image"
+            ]
+          },
+          {
+            "cells": [
+              "2",
+              "FF E0",
+              "APP0",
+              "JFIF metadata, skipped"
+            ]
+          },
+          {
+            "cells": [
+              "20",
+              "FF E1",
+              "APP1",
+              "EXIF metadata, skipped"
+            ]
+          },
+          {
+            "cells": [
+              "12567",
+              "FF ED",
+              "APP13",
+              "IPTC metadata, skipped"
+            ]
+          },
+          {
+            "cells": [
+              "24753",
+              "FF E2",
+              "APP2",
+              "ICC colour profile, skipped"
+            ]
+          },
+          {
+            "cells": [
+              "28053",
+              "FF C2",
+              "SOF2",
+              "Progressive frame, 2048 × 1365"
+            ]
+          },
+          {
+            "cells": [
+              "28072",
+              "FF C4",
+              "DHT",
+              "Huffman table"
+            ]
+          },
+          {
+            "cells": [
+              "28103",
+              "FF DA",
+              "SOS",
+              "First scan begins"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "worked-example-verdict",
+      "title": "The verdict from those readings",
+      "body": "The frame marker is SOF2, so the verdict is progressive JPEG. The verdict came from the bytes, not from the filename (golden-gate-bridge.jpg says nothing about scan type) and not from how the preview paints. Any file you check here is read the same way, and the marker and dimensions behind each verdict are shown beside it."
+    },
+    {
+      "id": "check-entry",
+      "title": "Check on this page: paste or pick images, get a verdict for each",
+      "body": "This page is the progressive JPEG test. Paste an image from the clipboard or pick JPEG files, and each file gets its own verdict read from its own bytes: progressive JPEG, baseline JPEG, or encoding cannot be determined when the start of frame cannot be read. The marker and dimensions that produced each verdict are shown beside it."
+    },
+    {
+      "id": "after-the-check",
+      "title": "After the check: convert the batch, to baseline or to progressive",
+      "body": "A verdict is only useful if you can act on it. When the check shows the JPEG scan type you do not want, hand the batch to the site's [converter](/): drop the files in, choose progressive or baseline output, set one quality, and download each verified JPEG or the whole batch as a ZIP. The converter re-reads every output's start of frame before it offers the download, so the verdict you confirmed here is what each result row confirms there. The worked steps for each direction are on [From baseline JPEG to progressive](/progressive-jpeg/) and [Convert Progressive JPEG to Baseline JPEG](/progressive-to-baseline/)."
+    },
+    {
+      "id": "device-compatibility",
+      "title": "Old devices and email clients: what each can decode",
+      "body": "Every current browser decodes progressive JPEGs, so the scan type only becomes a compatibility question for older software. Check before you send, convert the rejects to baseline, and nothing arrives undecodable.",
+      "table": {
+        "caption": "Scan-type compatibility by destination",
+        "columns": [
+          "Where the image goes",
+          "Progressive (SOF2)",
+          "Baseline (SOF0)"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Current browsers (Chrome, Firefox, Safari, Edge)",
+              "Yes, paints in passes",
+              "Yes"
+            ]
+          },
+          {
+            "cells": [
+              "Gmail, Outlook.com, Apple Mail, Thunderbird",
+              "Yes",
+              "Yes"
+            ]
+          },
+          {
+            "cells": [
+              "Classic Outlook for Windows (Word rendering engine)",
+              "Can render blank or garbled",
+              "Recommended"
+            ]
+          },
+          {
+            "cells": [
+              "Digital photo frames, DVD and Blu-ray menus",
+              "Often unsupported",
+              "Recommended"
+            ]
+          },
+          {
+            "cells": [
+              "Older feature phones and car head units",
+              "Often unsupported",
+              "Recommended"
+            ]
+          }
+        ]
+      }
+    },
+    {
       "id": "result",
       "title": "Result beside the file",
       "body": "The result is shown beside the selected file. The only labels are progressive JPEG, baseline JPEG, and encoding cannot be determined."

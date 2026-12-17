@@ -17,16 +17,16 @@ export default function HowItChecksPage({ config, content }: NativeRouteProps) {
               <p className="lede">{renderCopy(content.heroText)}</p>
             </div>
           </header>
-          <JpegCheck />
           {rest.map((section) => (
             <section id={section.id} key={section.id}>
               <Passage section={section} />
+              {section.id === 'check-entry' && <JpegCheck />}
             </section>
           ))}
           {last && (
             <section id={last.id}>
               <h2>{last.title}</h2>
-              <p>{renderCopy(last.body)} <time dateTime="2026-12-05">2026-12-05</time></p>
+              <p>{renderCopy(last.body)} <time dateTime="2026-12-17">2026-12-17</time></p>
             </section>
           )}
           <Questions faq={content.faq} title="Questions" />
