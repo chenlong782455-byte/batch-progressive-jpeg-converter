@@ -72,7 +72,7 @@
       "items": [
         {
           "title": "Same pixels, new scan layout",
-          "body": "The scan layout changes size by little: expect the converted file within a few percent of the original, larger if the quality is raised, smaller if it is lowered. The markers themselves are explained on the [how it checks](/how-it-checks/) page, and their layout is fixed by the JPEG standard [ITU-T T.81](https://www.w3.org/Graphics/JPEG/itu-t81.pdf)."
+          "body": "The scan layout changes size by little: expect the converted file within a few percent of the original, larger if the quality is raised, smaller if it is lowered."
         },
         {
           "title": "One quality and one width for the batch",
@@ -80,7 +80,7 @@
         },
         {
           "title": "The size usually goes up, not down",
-          "body": "Progressive's interleaved scans can pack the data more efficiently, so baseline output at the same quality is often larger than the original. Smaller files are never promised here, in either direction."
+          "body": "At the same quality setting, baseline output is often larger than the progressive original. Smaller files are never promised here, in either direction."
         }
       ]
     },
