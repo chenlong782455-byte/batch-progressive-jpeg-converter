@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 type CheckResult = {
   name: string;
@@ -40,73 +40,104 @@ function framesOf(bytes: Uint8Array) {
   return frames;
 }
 
-function readJpeg(bytes: Uint8Array): CheckResult['marker'] extends string ? { marker: CheckResult['marker']; width: number; height: number } : never {
+function readJpeg(bytes: Uint8Array): { marker: CheckResult['marker']; width: number; height: number } {
   const frames = framesOf(bytes);
   if (!frames.length) return { marker: '', width: 0, height: 0 };
-  const best = frames.reduce((a, b) => (b.width * b.height >= a.width * a.height ? b : a));
+  const best = frames.reduce((a, b) => (b.width * b.height >= a.width * b.height ? b : a));
   return best;
 }
 
+async function readOne(file: File): Promise<CheckResult> {
+  const name = file.name || 'pasted image';
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const read = readJpeg(bytes);
+    return { name, marker: read.marker, width: read.width, height: read.height };
+  } catch {
+    return { name, marker: '', width: 0, height: 0 };
+  }
+}
+
+function labelOf(result: CheckResult) {
+  return result.marker === 'SOF2'
+    ? 'progressive JPEG'
+    : result.marker === 'SOF0'
+      ? 'baseline JPEG'
+      : 'encoding cannot be determined';
+}
+
+const MAX_FILES = 100;
+
 export default function JpegCheck() {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [fileName, setFileName] = useState('');
-  const [result, setResult] = useState<CheckResult | null>(null);
+  const [results, setResults] = useState<CheckResult[] | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function onFile(file: File | undefined) {
-    if (!file) return;
+  async function onFiles(files: File[]) {
+    if (!files.length) return;
     setBusy(true);
-    setFileName(file.name || 'image');
-    setResult(null);
+    setResults(null);
     try {
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      const read = readJpeg(bytes);
-      setResult({ name: file.name || 'image', marker: read.marker, width: read.width, height: read.height });
-    } catch {
-      setResult({ name: file.name || 'image', marker: '', width: 0, height: 0 });
+      const queue = files.slice(0, MAX_FILES);
+      const out: CheckResult[] = [];
+      for (const file of queue) {
+        out.push(await readOne(file));
+        setResults([...out]);
+      }
     } finally {
       setBusy(false);
     }
   }
 
-  const label = !result
-    ? ''
-    : result.marker === 'SOF2'
-      ? 'progressive JPEG'
-      : result.marker === 'SOF0'
-        ? 'baseline JPEG'
-        : 'encoding cannot be determined';
+  useEffect(() => {
+    function onPaste(event: ClipboardEvent) {
+      const files: File[] = [];
+      for (const item of Array.from(event.clipboardData?.items ?? [])) {
+        if (item.kind === 'file') {
+          const file = item.getAsFile();
+          if (file) files.push(file);
+        }
+      }
+      if (files.length) {
+        event.preventDefault();
+        void onFiles(files);
+      }
+    }
+    document.addEventListener('paste', onPaste);
+    return () => document.removeEventListener('paste', onPaste);
+  }, []);
 
   return (
     <div className="check-tool" id="check">
       <div className="check-drop">
-        <label htmlFor="jpeg-check-file">Select a JPEG</label>
+        <label htmlFor="jpeg-check-file">Select one or more JPEGs</label>
         <input
           id="jpeg-check-file"
           ref={inputRef}
           type="file"
           accept="image/jpeg,.jpg,.jpeg"
+          multiple
           onChange={(event) => {
-            const file = event.target.files?.[0];
-            void onFile(file);
+            void onFiles(Array.from(event.target.files ?? []));
             event.target.value = '';
           }}
         />
-        <button type="button" onClick={() => inputRef.current?.click()}>Choose JPEG</button>
-        <p className="hint">Images are processed on your device. Files are not uploaded.</p>
+        <button type="button" onClick={() => inputRef.current?.click()}>Choose JPEGs</button>
+        <p className="hint">Or paste an image with Ctrl+V. Images are processed on your device; files are not uploaded.</p>
       </div>
       <div className="check-result" aria-live="polite">
-        {busy && <p>Reading the start of frame…</p>}
-        {!busy && !result && <p>The result appears here after you select a JPEG.</p>}
-        {!busy && result && (
-          <>
+        {busy && !results && <p>Reading the start of frame…</p>}
+        {!busy && !results && <p>The verdict appears here after you paste or pick a JPEG.</p>}
+        {results && results.map((result) => (
+          <div key={result.name + result.width + result.height} className="check-row">
             <p className="check-name">{result.name}</p>
-            <p className="check-label">{label}</p>
+            <p className="check-label">{labelOf(result)}</p>
             {result.marker && result.width > 0 && result.height > 0 && (
               <p className="hint">{result.marker} · {result.width} × {result.height}</p>
             )}
-          </>
-        )}
+          </div>
+        ))}
+        {busy && results && <p className="hint">Reading the start of frame…</p>}
       </div>
     </div>
   );
