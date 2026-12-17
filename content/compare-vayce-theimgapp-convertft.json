@@ -111,6 +111,44 @@
       ]
     },
     {
+      "id": "change-scan-mode",
+      "title": "Change JPEG scan mode without losing image quality",
+      "body": "The question behind this comparison, asked about every converter here: since progressive and baseline differ only in how the scan data is ordered, can one be turned into the other without any loss? Partly, yes — and which part decides what you set. A JPEG whose quality value and width stay untouched takes an encode-only switch: the stored coefficients pass through unchanged and the pixels are never recomputed, so the picture itself is not degraded — the closest thing to a lossless scan-mode change a browser can do. Set a quality value or a maximum width cap and the file takes a re-encode instead, which writes a new lossy JPEG and is labelled as such per file, never dressed up as lossless.",
+      "items": [
+        {
+          "title": "What progressive buys, and costs",
+          "body": "A progressive JPEG (marker SOF2) paints in passes — blurry first, sharp a moment later — so a photo appears sooner above the fold and on slow connections. The trade-offs in both directions are on the [progressive JPEG explainer](/progressive-jpeg/)."
+        },
+        {
+          "title": "What baseline buys, and costs",
+          "body": "A baseline JPEG (marker SOF0) is a single top-to-bottom scan that every decoder handles the same, old devices included — at the cost of the pass-on-loading effect. The steps for that direction are on [Convert Progressive JPEG to Baseline JPEG](/progressive-to-baseline/)."
+        },
+        {
+          "title": "How to keep the quality you already have",
+          "body": "Leave quality and maximum width untouched and each JPEG keeps its stored coefficients through the scan-mode change; change either, and that file re-encodes at the new setting. The per-file result row states which path the file took and re-reads the output's marker, so the claim is checked, not assumed."
+        }
+      ]
+    },
+    {
+      "id": "photo-frame-batch",
+      "title": "Progressive JPEGs rejected by a legacy photo frame? Convert a whole batch to baseline",
+      "body": "Direct answer: when a digital photo frame or DVD player answers \"unsupported file\" for some of your JPEGs, the usual culprit is the progressive scan layout — SOF2 — which those devices were never built to decode. Re-saving the files from an image editor often does not change it, because a generic re-export keeps the original scan layout. Converting the whole folder to baseline does: every file comes out as an ordinary single-scan JPEG the frame reads. The [batch tool](/) does this in your browser, with nothing uploaded:",
+      "steps": [
+        {
+          "title": "Drop the rejected files in",
+          "body": "Drag the whole folder of files the frame refuses onto the [batch tool](/) — a PNG or WebP mixed in is fine, since those convert to JPEG as part of the same queue."
+        },
+        {
+          "title": "Choose baseline output",
+          "body": "In the scan-mode selector pick Baseline, and leave the quality value and maximum width untouched so each JPEG keeps its stored coefficients instead of re-encoding."
+        },
+        {
+          "title": "Convert, then read each row",
+          "body": "Each result row confirms the scan mode from the output's bytes — SOF0 for every baseline file. Take the batch back as single files or one ZIP that keeps every source name, and load it onto the frame."
+        }
+      ]
+    },
+    {
       "id": "hands-on",
       "title": "Test this site's batch and formats on the spot",
       "body": "Do not take the table's word for the last column: reproduce the row that matters with the [batch tool](/). It takes a mixed queue of JPEG, PNG and WebP, converts with the scan mode you pick, and re-reads each output's frame marker, so the verification in the table is the same one your own run produces.",
@@ -187,6 +225,11 @@
     {
       "question": "How do I confirm what a downloaded file actually is?",
       "answer": "Check the file's frame marker rather than trusting the tool's label. The steps are on [how the tool checks](/how-it-checks/)."
+    },
+    {
+      "id": "faq-pvb",
+      "question": "Progressive vs baseline JPEG: which should I convert to?",
+      "answer": "Convert to progressive for photos headed to the web, where pass painting shows an image sooner on a slow connection; convert to baseline for anything that must decode the same everywhere — a legacy photo frame, a DVD player, an email client. Which converters can produce each is the table above; this site's single queue produces both, and the scan-mode sections above explain what a change costs."
     }
   ]
 }
