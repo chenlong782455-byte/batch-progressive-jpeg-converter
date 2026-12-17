@@ -36,8 +36,7 @@
       "body": "Batch progressive JPEG conversion takes a mixed folder of images and produces a JPEG for each one whose data is arranged in progressive scans: the file's start-of-frame marker reads SOF2 instead of the baseline SOF0, and a browser shows the shape of every picture early and refines the detail in passes as the rest of the bytes arrive, instead of drawing top to bottom. The whole queue runs in your browser — no image is uploaded. Each finished file is re-read before its download unlocks, so the scan mode you get is verified, not assumed.",
       "steps": [
         {
-          "title": "Drop the files in",
-          "body": "Drag your JPEG, PNG and WebP files onto the converter above, or press **Choose images** to pick them from a folder."
+          "title": "Drop the files in"
         },
         {
           "title": "Choose Progressive JPEG",
