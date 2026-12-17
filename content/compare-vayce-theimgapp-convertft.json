@@ -163,7 +163,7 @@
         },
         {
           "title": "Run and read the per-file rows",
-          "body": "Each result row shows the size before and after, and the scan mode confirmed from the output's bytes. Take the batch back as single files or a ZIP."
+          "body": "A file whose re-read does not match the chosen scan mode is marked **failed** in its own row and stays out of the ZIP, so an archive from a finished run holds only the files that verified."
         }
       ]
     },

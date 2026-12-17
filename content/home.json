@@ -47,8 +47,7 @@
           "body": "The whole batch is processed in one pass, with one scan mode for every file."
         },
         {
-          "title": "Download",
-          "body": "Each image downloads as its own verified JPEG, and the whole batch comes as one **ZIP download** that keeps every source name."
+          "title": "Download"
         }
       ],
       "table": {
