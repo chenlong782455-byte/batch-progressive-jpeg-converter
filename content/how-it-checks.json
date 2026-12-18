@@ -17,15 +17,15 @@
       "steps": [
         {
           "title": "Dump the header",
-          "body": "Open the file in any hex viewer or run xxd -l 64 yourfile.jpg. After FF D8 (SOI, the start of the image), every segment reads FF, a marker byte, then a two-byte length."
+          "body": "Any hex viewer, or xxd -l 64 yourfile.jpg. Every segment reads FF, then a marker byte, then a two-byte length."
         },
         {
           "title": "Skip the metadata segments",
-          "body": "APP0 (JFIF), APP1 (EXIF), APP2 (ICC colour profile), APP13 (IPTC) and COM segments carry metadata. Step over each by its stated length."
+          "body": "APP0 JFIF, APP1 EXIF, APP2 ICC, APP13 IPTC, COM — step over each by its stated length."
         },
         {
           "title": "Read the first frame marker",
-          "body": "FF C0 is SOF0, baseline. FF C2 is SOF2, progressive. The four bytes after it are the height and width. That marker is the whole test; nothing else in the file changes the answer."
+          "body": "FF C0 is SOF0, baseline; FF C2 is SOF2, progressive."
         }
       ]
     },
@@ -117,7 +117,7 @@
     {
       "id": "check-entry",
       "title": "Check on this page: paste or pick images, get a verdict for each",
-      "body": "This page is the progressive JPEG test. Paste an image from the clipboard or pick JPEG files, and each file gets its own verdict read from its own bytes: progressive JPEG, baseline JPEG, or encoding cannot be determined when the start of frame cannot be read. The marker and dimensions that produced each verdict are shown beside it."
+      "body": "This page is the progressive JPEG test. Paste an image from the clipboard or pick JPEG files, and each file gets its own verdict read from its own bytes, right on your device."
     },
     {
       "id": "after-the-check",
@@ -269,7 +269,7 @@
     {
       "id": "limits",
       "title": "Limits",
-      "body": "Unreadable files and files whose start of frame cannot be read are undetermined, not guessed."
+      "body": "Unreadable files and files whose start of frame cannot be read are undetermined, not guessed — the difference between a progressive JPEG checker and a hopeful label."
     },
     {
       "id": "last-updated",
