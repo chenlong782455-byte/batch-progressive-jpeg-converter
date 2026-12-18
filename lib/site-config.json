@@ -47,7 +47,7 @@
     {
       "path": "/how-it-checks/",
       "contentKey": "how-it-checks",
-      "title": "Progressive JPEG Checker \u2014 Is My JPEG Progressive? Free, No Upload",
+      "title": "Progressive JPEG Checker — Is My JPEG Progressive? Free, No Upload",
       "description": "Check if your JPEG is progressive or baseline in seconds, right in your browser. Free, instant, and no file ever leaves your device.",
       "index": true,
       "canonical": "/how-it-checks/",
@@ -279,6 +279,17 @@
       "navLabel": "Batch to JPG",
       "lastModified": "2026-12-15",
       "canonical": "/batch-convert-images-to-jpg/"
+    },
+    {
+      "path": "/png-to-jpeg/",
+      "contentKey": "png-to-jpeg",
+      "role": "tool_variant",
+      "title": "PNG to JPEG Converter — Batch, In-Browser, No Upload",
+      "description": "Batch convert PNG images to JPEG in your browser. Files never leave your device, with quality control and a background color choice for transparency.",
+      "index": true,
+      "navLabel": "PNG to JPEG",
+      "lastModified": "2026-12-18",
+      "canonical": "/png-to-jpeg/"
     }
   ],
   "nav": [
@@ -305,6 +316,10 @@
     {
       "label": "Batch to JPG",
       "href": "/batch-convert-images-to-jpg/"
+    },
+    {
+      "label": "PNG to JPEG",
+      "href": "/png-to-jpeg/"
     },
     {
       "label": "Pricing",

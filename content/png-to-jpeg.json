@@ -1,0 +1,59 @@
+{
+  "title": "PNG to JPEG Converter — Batch, In-Browser, No Upload",
+  "description": "Batch convert PNG images to JPEG in your browser. Files never leave your device, with quality control and a background color choice for transparency.",
+  "h1": "PNG to JPEG Converter",
+  "heroText": "Drop a batch of PNG images and convert them all to JPEG in your browser — nothing is uploaded, transparency gets a background color you choose, and every file reports its own result before you download.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "convert-in-browser",
+      "title": "Convert a batch of PNG files to JPEG, entirely in your browser",
+      "body": "Yes — you can convert a whole batch of PNG images to JPEG right here, with local processing: files are never uploaded. Once the page has loaded, the entire run works offline and nothing leaves your device. One thing to know before you start: JPEG is a lossy format, so every PNG is genuinely re-encoded — this is a real conversion, not a lossless rename. What that costs and how to control it is below."
+    },
+    {
+      "id": "the-tool",
+      "title": "The converter is on this page, preset for PNG",
+      "body": "The queue below is preset for the PNG-to-JPEG job: drop your PNG files and the convert action is ready — it is never greyed out while your files can be read. The settings you might want to change live behind one collapsed toggle, so the main flow stays a drop and a click. [Start converting in the tool](#tool) — it accepts multiple PNG images in one batch and re-encodes them all in a single run."
+    },
+    {
+      "id": "quality-setting",
+      "title": "One quality slider for the whole batch",
+      "body": "Behind the settings toggle is a single quality slider that applies to every file in the run. It starts at 82 — a sensible default for website photos and screenshots — and lower values shrink the output further while fine detail suffers first. The honest way to choose is to look at real before-and-after sizes from a run recorded on this tool, at quality 82:",
+      "items": [
+        {
+          "title": "sunset-cliffs-raw.png → sunset-cliffs-raw.jpg",
+          "body": "103.2 KiB in, 26.4 KiB out. A photographic image with smooth gradients compresses dramatically when its PNG encoding is replaced by JPEG."
+        },
+        {
+          "title": "invoice-march-export.png → invoice-march-export.jpg",
+          "body": "12.4 KiB in, 73.4 KiB out — larger, not smaller. Images dense with fine text can grow under JPEG at quality 82, and the row says so plainly. When a file like this matters, raise the quality, or keep that PNG as a PNG."
+        }
+      ]
+    },
+    {
+      "id": "transparency",
+      "title": "A transparent background becomes the background color you pick",
+      "body": "JPEG has no alpha channel, so a PNG with a transparent background cannot stay transparent: it is flattened onto a background color before encoding. You choose that color in the settings toggle — match it to the page or surface the image will sit on, and the cutout blends in as if it were drawn there. If the background behind the image varies, keep the original PNG instead; flattening is not reversible."
+    },
+    {
+      "id": "outputs",
+      "title": "Download each JPEG, or take the whole batch as one ZIP",
+      "body": "When the run finishes, every converted file keeps its source name with the .jpg extension and can be downloaded on its own, or the whole batch can leave in one ZIP download. A failed or unreadable file never blocks the rest: it gets its own per-file message on its row, the batch continues around it, and you can see exactly which item to fix or re-drop."
+    },
+    {
+      "id": "same-engine",
+      "title": "One engine, three presets — and your batch is ready below",
+      "body": "This page is the PNG-specific preset of the site's batch JPEG engine; the progressive scan layout it can emit comes from the same [batch progressive JPEG engine](/progressive-jpeg/), and the version that takes mixed PNG, WebP and JPEG inputs is the [general images-to-JPG variant](/batch-convert-images-to-jpg/). Same queue, same no-upload run — each page just has the options already chosen for its job. Your PNGs are the only thing missing: [convert your batch in the tool above](#tool)."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Will converting PNG to JPEG always make the file smaller?",
+      "answer": "No. Photographic images usually shrink a lot, but PNGs dense with fine text can come out larger at quality 82 — the measured example above shows one. Each result row shows the output size beside the original, so you see per file rather than guessing."
+    },
+    {
+      "question": "Does the run work on a phone?",
+      "answer": "Yes — the conversion completes in the browser on mobile, with progress shown per file. A large photo can take substantial memory, so prefer smaller batches on a phone."
+    }
+  ]
+}
