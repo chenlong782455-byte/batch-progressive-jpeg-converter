@@ -86,9 +86,10 @@ export default function ProgressiveJpegPage({ config, content, route }: NativeRo
             </div>
           </header>
           {paint && (
-            <Section id={paint.id} title={paint.title} aside={paintAside}>
+            <Section id={paint.id} title={paint.title}>
               <p>{renderCopy(paint.body)}</p>
               {paint.items && <Points items={paint.items} />}
+              {paintAside}
             </Section>
           )}
           {run && (
@@ -100,9 +101,10 @@ export default function ProgressiveJpegPage({ config, content, route }: NativeRo
             </Section>
           )}
           {limits && (
-            <Section id={limits.id} title={limits.title} aside={sizeAside}>
+            <Section id={limits.id} title={limits.title}>
               <p>{renderCopy(limits.body)}</p>
               {limits.items && <Points items={limits.items} />}
+              {sizeAside}
             </Section>
           )}
           {when && (
@@ -112,9 +114,10 @@ export default function ProgressiveJpegPage({ config, content, route }: NativeRo
             </Section>
           )}
           {verify && (
-            <Section id={verify.id} title={verify.title} aside={markerAside}>
+            <Section id={verify.id} title={verify.title}>
               <p>{renderCopy(verify.body)}</p>
               {verify.items && <Points items={verify.items} />}
+              {markerAside}
             </Section>
           )}
           <Questions faq={content.faq} title="Questions" id="related-questions" />

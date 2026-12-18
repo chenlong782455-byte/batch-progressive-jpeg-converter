@@ -163,7 +163,7 @@
     {
       "id": "hands-on",
       "title": "Test this site's batch and formats on the spot",
-      "body": "Do not take the table's word for the last column: reproduce the row that matters with the [batch tool](/). It converts with the scan mode you pick and re-reads each output's frame marker, so the verification in the table is the same one your own run produces.",
+      "body": "Do not take the table's word for the last column: reproduce the row that matters with the [batch tool](/). It converts with the scan mode you pick and re-reads each output's frame marker, so the verification in the table is the same one your own run produces. That proof is the one thing a progressive JPEG converter cannot bolt on afterwards — it is either built into the run or not there at all.",
       "steps": [
         {
           "title": "Queue a few of your own files",
@@ -182,7 +182,7 @@
     {
       "id": "who-suits",
       "title": "Who each converter suits",
-      "body": "None of the three is wrong; each fits a different batch.",
+      "body": "None of the three is wrong; each fits a different batch. A progressive JPEG converter is picked on three axes — direction, limit, proof — and each of the three wins on a different one.",
       "items": [
         {
           "id": "vayce",
@@ -204,7 +204,7 @@
     {
       "id": "verify",
       "title": "The basis you can check yourself",
-      "body": "Every claim in the table traces to something public or to the tool running in front of you, so you never have to take this page's word for it.",
+      "body": "Every claim in the table traces to something public or to the tool running in front of you, so you never have to take this page's word for it. A progressive JPEG converter that never re-reads its own output is asking you to trust a label — the rows above exist so you do not have to.",
       "items": [
         {
           "title": "The frame markers are in the standard",

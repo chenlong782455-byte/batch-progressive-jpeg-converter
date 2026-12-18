@@ -103,7 +103,7 @@
     },
     {
       "question": "Why is my baseline file bigger than the progressive original?",
-      "answer": "Progressive's interleaved scans can pack the data more efficiently, so at the same quality setting the baseline output is often larger. Smaller files are not promised in either direction."
+      "answer": "Progressive's interleaved scans can pack the data more efficiently, so at the same quality setting the baseline output is often larger. Before you queue a large batch, convert one file and compare the two sizes: that single-file result is what to expect from the rest."
     },
     {
       "question": "How do I check a downloaded file is baseline?",
