@@ -5,7 +5,7 @@
 .check-page .check-tool{max-width:none;margin-left:0;margin-right:0}
 .about-method,.account-explain{display:grid;gap:28px;margin-top:28px}.checkout-steps{display:grid;gap:28px;margin:0;max-width:none}
 .pricing-page>section,.about-page section,.interior section{padding-block:24px 0;margin-block:0}
-.checkout-steps section{padding-inline:0;background:transparent}
+.checkout-steps section{padding-inline:0;background:transparent}.checkout-card{padding-inline:0}
 .policy-grid{display:grid;grid-template-columns:220px minmax(0,72ch);gap:32px;align-items:start}
 .policy-grid nav{display:flex;flex-direction:column;gap:8px;position:sticky;top:84px}
 .policy-grid nav a{color:var(--accent);min-height:32px}
