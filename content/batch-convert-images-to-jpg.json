@@ -72,7 +72,7 @@
     {
       "id": "transparency",
       "question": "What happens to transparency in a PNG or WebP source?",
-      "answer": "JPG has no transparency channel. Transparent areas are filled with the background color you choose in the queue — match it to the page behind the cutout, or keep the original PNG when the background varies."
+      "answer": "JPG has no transparency channel. Transparent areas are filled with the background color you choose in the queue — match it to the page behind the cutout, or keep the original PNG when the background varies. If your batch is PNG only, the [PNG to JPEG converter](/png-to-jpeg/) is the same queue preset for that job."
     }
   ]
 }

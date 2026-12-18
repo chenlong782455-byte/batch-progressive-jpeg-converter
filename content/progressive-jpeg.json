@@ -97,7 +97,7 @@
         },
         {
           "title": "Transparency",
-          "body": "Transparency is lost, and a transparent input takes a background color you choose."
+          "body": "Transparency is lost, and a transparent input takes a background color you choose — the [PNG to JPEG preset](/png-to-jpeg/) is the same engine with that choice already at hand."
         }
       ]
     },
