@@ -41,6 +41,8 @@ export const uiStrings = {
   files: "files ready",
   ok: "verified",
   failed: "failed",
+  retryOne: "Retry this file",
+  retryFailed: "Retry failed files",
   clear: "Clear queue",
   queued: "Queued",
   inspect: "Reading source",

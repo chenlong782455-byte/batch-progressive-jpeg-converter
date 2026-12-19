@@ -150,6 +150,9 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
   // mount: the server render and the first client render stay identical.
   useEffect(() => { setVariant(helperVariant()); }, []);
   const [doneCount, setDoneCount] = useState(0);
+  // The job the progress bar and counter describe: the whole queue on a batch run,
+  // only the retried rows during a retry.
+  const [jobTotal, setJobTotal] = useState(0);
   const [zipUrl, setZipUrl] = useState('');
   const [zipPartial, setZipPartial] = useState(false);
   const [zipFiles, setZipFiles] = useState(0);
@@ -304,71 +307,153 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
     return { liveMode, qualityNumber, widthNumber, liveBackground };
   }
 
+  function takenOutNames(rows: Item[]) {
+    const taken = new Set<string>();
+    for (const row of rows) if (row.state === 'done' && row.outName) taken.add(row.outName.toLowerCase());
+    return taken;
+  }
+
+  function failureMessage(code: string) {
+    return code === 'unreadable' ? t.unreadable : code === 'unconfirmed' ? t.unconfirmed : code === 'unsupported' ? t.unsupported : t.damaged;
+  }
+
+  // One file's conversion. Returns the finished row on success, or the failure
+  // reason so the caller keeps it beside the file.
+  async function processOne(item: Item, liveMode: Mode, qualityNumber: number, widthNumber: number, liveBackground: string, taken: Set<string>): Promise<{ next?: Item; message?: string }> {
+    setItems((cur) => cur.map((row) => row.id === item.id ? { ...row, state: 'reading', error: undefined } : row));
+    try {
+      const result = await convertOne(item, liveMode, qualityNumber, widthNumber, liveBackground);
+      const marker = result.marker;
+      const outBytes = new Uint8Array(result.bytes);
+      const confirmed = marker === (liveMode === 'baseline' ? 'SOF0' : 'SOF2');
+      if (!confirmed) throw new Error('unconfirmed');
+      const blob = new Blob([new Uint8Array(outBytes)], { type: 'image/jpeg' });
+      const name = outName(item.name, taken);
+      const url = URL.createObjectURL(blob);
+      return { next: {
+        ...item,
+        state: 'done',
+        marker,
+        width: result.width,
+        height: result.height,
+        path: result.path,
+        delta: outBytes.byteLength - item.file.size,
+        outUrl: url,
+        outName: name,
+        outBlob: blob,
+        error: undefined,
+      } };
+    } catch (err) {
+      const code = String(err instanceof Error ? err.message : err);
+      track('task_error', { code, mode: liveMode });
+      return { message: failureMessage(code) };
+    }
+  }
+
+  // Rebuild the batch ZIP from every verified row, so a retry that succeeds joins the download.
+  async function rebuildZip(rows: Item[], total: number) {
+    if (zipUrl) URL.revokeObjectURL(zipUrl);
+    if (!rows.length) {
+      setZipUrl('');
+      setZipPartial(false);
+      setZipFiles(0);
+      return;
+    }
+    const packed = await Promise.all(rows.map(async (item) => ({
+      name: item.outName || 'image.jpg',
+      bytes: new Uint8Array(await item.outBlob!.arrayBuffer()),
+    })));
+    const blob = zipStore(packed);
+    setZipUrl(URL.createObjectURL(blob));
+    setZipFiles(packed.length);
+    setZipPartial(packed.length < total);
+  }
+
+  function beginJob(total: number) {
+    stopRef.current = false;
+    setPhase('processing');
+    setDoneCount(0);
+    setJobTotal(total);
+    setError('');
+  }
+
   async function start() {
     if (!canStart) return;
     const { liveMode, qualityNumber, widthNumber, liveBackground } = readLiveSettings();
     if (liveMode !== mode) setMode(liveMode);
-    stopRef.current = false;
-    setPhase('processing');
-    setDoneCount(0);
-    setError('');
+    const queue = items.filter((item) => item.state === 'queued' || item.state === 'preview-failed' || item.state === 'failed');
+    beginJob(queue.length);
     setLimitReason(null);
     if (zipUrl) URL.revokeObjectURL(zipUrl);
     setZipUrl('');
-    const queue = items.filter((item) => item.state === 'queued' || item.state === 'preview-failed' || item.state === 'failed');
     track('tool_start', { files: queue.length, mode: liveMode });
-    const taken = new Set<string>();
+    const taken = takenOutNames(items);
     const finished: Item[] = [];
     let completed = 0;
     for (const item of queue) {
       if (stopRef.current) break;
-      setItems((cur) => cur.map((row) => row.id === item.id ? { ...row, state: 'reading', error: undefined } : row));
-      try {
-        const result = await convertOne(item, liveMode, qualityNumber, widthNumber, liveBackground);
-        const marker = result.marker;
-        const outBytes = new Uint8Array(result.bytes);
-        const confirmed = marker === (liveMode === 'baseline' ? 'SOF0' : 'SOF2');
-        if (!confirmed) throw new Error('unconfirmed');
-        const blob = new Blob([new Uint8Array(outBytes)], { type: 'image/jpeg' });
-        const name = outName(item.name, taken);
-        const url = URL.createObjectURL(blob);
-        const next: Item = {
-          ...item,
-          state: 'done',
-          marker,
-          width: result.width,
-          height: result.height,
-          path: result.path,
-          delta: outBytes.byteLength - item.file.size,
-          outUrl: url,
-          outName: name,
-          outBlob: blob,
-        };
-        finished.push(next);
-        setItems((cur) => cur.map((row) => row.id === item.id ? next : row));
-      } catch (err) {
-        const code = String(err instanceof Error ? err.message : err);
-        const message = code === 'unreadable' ? t.unreadable : code === 'unconfirmed' ? t.unconfirmed : code === 'unsupported' ? t.unsupported : t.damaged;
-        track('task_error', { code, mode: liveMode });
-        setItems((cur) => cur.map((row) => row.id === item.id ? { ...row, state: 'failed', error: message } : row));
+      const result = await processOne(item, liveMode, qualityNumber, widthNumber, liveBackground, taken);
+      if (result.next) {
+        finished.push(result.next);
+        setItems((cur) => cur.map((row) => row.id === item.id ? result.next! : row));
+      } else {
+        setItems((cur) => cur.map((row) => row.id === item.id ? { ...row, state: 'failed', error: result.message } : row));
       }
       completed += 1;
       setDoneCount(completed);
     }
-    if (finished.length) {
-      const packed = await Promise.all(finished.map(async (item) => ({
-        name: item.outName || 'image.jpg',
-        bytes: new Uint8Array(await item.outBlob!.arrayBuffer()),
-      })));
-      const blob = zipStore(packed);
-      setZipUrl(URL.createObjectURL(blob));
-      setZipFiles(packed.length);
-      setZipPartial(packed.length < queue.length);
-    }
+    await rebuildZip(items.filter((row) => row.state === 'done').concat(finished), items.length);
     setPhase('result');
     track('tool_job', { ok: finished.length, failed: queue.length - finished.length, mode: liveMode });
     // The selling funnel's "result" step: a job that finished with at least one verified output.
     if (finished.length) track('result', { ok: finished.length, failed: queue.length - finished.length, mode: liveMode });
+  }
+
+  // Retry one failed file. Success turns it done and rejoins the batch ZIP; failure keeps its reason.
+  async function retryOne(item: Item) {
+    if (phase === 'processing') return;
+    const { liveMode, qualityNumber, widthNumber, liveBackground } = readLiveSettings();
+    beginJob(1);
+    const result = await processOne(item, liveMode, qualityNumber, widthNumber, liveBackground, takenOutNames(items));
+    const doneRows = items.filter((row) => row.state === 'done');
+    if (result.next) {
+      doneRows.push(result.next);
+      setItems((cur) => cur.map((row) => row.id === item.id ? result.next! : row));
+    } else {
+      setItems((cur) => cur.map((row) => row.id === item.id ? { ...row, state: 'failed', error: result.message } : row));
+    }
+    setDoneCount(1);
+    await rebuildZip(doneRows, items.length);
+    setPhase('result');
+    track('tool_job', { ok: result.next ? 1 : 0, failed: result.next ? 0 : 1, mode: liveMode, retry: 'one' });
+  }
+
+  // Retry only the failed rows. Verified rows keep their downloads; the ZIP is rebuilt from all of them.
+  async function retryFailed() {
+    if (phase === 'processing') return;
+    const { liveMode, qualityNumber, widthNumber, liveBackground } = readLiveSettings();
+    const queue = items.filter((item) => item.state === 'failed');
+    if (!queue.length) return;
+    beginJob(queue.length);
+    track('tool_start', { files: queue.length, mode: liveMode, retry: 'failed' });
+    const taken = takenOutNames(items);
+    const finished: Item[] = [];
+    let completed = 0;
+    for (const item of queue) {
+      if (stopRef.current) break;
+      const result = await processOne(item, liveMode, qualityNumber, widthNumber, liveBackground, taken);
+      if (result.next) {
+        finished.push(result.next);
+        setItems((cur) => cur.map((row) => row.id === item.id ? result.next! : row));
+      } else {
+        setItems((cur) => cur.map((row) => row.id === item.id ? { ...row, state: 'failed', error: result.message } : row));
+      }
+      completed += 1;
+      setDoneCount(completed);
+    }
+    await rebuildZip(items.filter((row) => row.state === 'done').concat(finished), items.length);
+    setPhase('result');
+    track('tool_job', { ok: finished.length, failed: queue.length - finished.length, mode: liveMode, retry: 'failed' });
   }
 
   function clearQueue() {
@@ -517,8 +602,8 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
       {phase === 'processing' && (
         <div className="progress" role="status">
           <strong>{t.processing}</strong>
-          <p>{doneCount} / {ready.length || items.length}</p>
-          <div className="bar" aria-hidden="true"><span style={{ width: `${Math.round((doneCount / Math.max(1, items.length)) * 100)}%` }} /></div>
+          <p>{doneCount} / {jobTotal || ready.length || items.length}</p>
+          <div className="bar" aria-hidden="true"><span style={{ width: `${Math.round((doneCount / Math.max(1, jobTotal || items.length)) * 100)}%` }} /></div>
         </div>
       )}
       {limitReason && (
@@ -567,6 +652,9 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
       <div className="result" role="status" data-tool-output="" data-state={phase === 'result' ? (summary.ok > 0 ? 'success' : 'error') : phase === 'processing' ? 'working' : 'waiting'}>
         <strong>{t.resultReady}</strong>
         <p>{summary.ok} {t.ok}, {summary.failed} {t.failed}</p>
+        {phase === 'result' && summary.failed > 0 && (
+          <button type="button" className="quiet" onClick={() => void retryFailed()}>{t.retryFailed}</button>
+        )}
         {summary.ok > 0 && <p data-verified-markers="">{items.filter((item) => item.state === 'done').map((item) => item.marker === 'SOF2' ? 'Progressive JPEG (SOF2)' : item.marker === 'SOF0' ? 'Baseline JPEG (SOF0)' : item.marker).filter(Boolean).join(' ')}</p>}
       </div>
       <ol className="queue">
@@ -577,6 +665,9 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
               {item.state === 'done' && item.marker ? `${item.marker} · ${item.width}×${item.height} · ${item.path === 'unchanged' ? t.unchanged : item.path === 'coefficient' ? t.coefficient : t.reencode} · ${item.delta && item.delta > 0 ? '+' : ''}${item.delta ?? 0}` : item.state === 'failed' ? item.error : item.previewFailed ? t.preview : item.state === 'reading' ? t.inspect : t.queued}
             </span>
             {item.state === 'done' && item.outUrl && <a href={item.outUrl} download={item.outName} onClick={() => track('export', { files: 1, kind: 'file', mode })}>{t.download}</a>}
+            {item.state === 'failed' && phase !== 'processing' && (
+              <button type="button" className="quiet" onClick={() => void retryOne(item)}>{t.retryOne}</button>
+            )}
             <button type="button" className="quiet" onClick={() => setItems((cur) => cur.filter((row) => row.id !== item.id))}>{t.remove}</button>
           </li>
         ))}
