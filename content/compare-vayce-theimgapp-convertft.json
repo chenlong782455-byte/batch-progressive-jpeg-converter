@@ -92,6 +92,21 @@
       }
     },
     {
+      "id": "where-files-go",
+      "title": "Where the conversion runs: a competitor's server, or your browser",
+      "body": "Behind the table sits one difference the rows above do not spell out: where the work actually happens. convertft.com, the third converter in this page's address, states it plainly on its own page — processing is server-side, with uploaded files auto-deleted after about an hour. theimgapp runs the same shape of flow: files upload to its servers, are handled in memory with no persistent storage, and are discarded after the run. Either way, an upload-based converter cannot convert the first pixel until the whole batch has crossed the network — and for that hour in between, unpublished client work sits on somebody else's machine.",
+      "items": [
+        {
+          "title": "What the upload round trip costs a batch",
+          "body": "Before a server-side converter shows its first result, every file travels up and each finished JPEG travels back down; on a large batch that transfer dwarfs the encoding itself. The published caps exist for the same reason — theimgapp's 50 files at 50 MB each is sized to what an operator is willing to receive, not to what your machine can do. And because the encode runs remotely, the whole batch dies with the connection."
+        },
+        {
+          "title": "What local processing changes",
+          "body": "This site's browser batch encodes every file on your device. No upload wait: the first result row lands as the file is read, not after a transfer. Nothing stored: no file is sent, so client photos never exist on a server, not even for an hour. No operator-sized cap: the ceiling is your device's memory, not a service's intake limit. And the tool still works with the network down. Try the difference on your own folder — drop a batch into [this site's batch converter](/), and the first row is ready while an upload-based tool is still receiving files."
+        }
+      ]
+    },
+    {
       "id": "how-to-choose",
       "title": "How to choose: progressive vs baseline JPEG",
       "body": "The two encodings differ in one marker. SOF2 marks a progressive frame, painted in a series of passes, which is why a progressive JPEG appears blurry, then sharp. The layout is fixed by the JPEG standard [ITU-T T.81](https://www.w3.org/Graphics/JPEG/itu-t81.pdf). You may also hear \"interlaced JPEG\" — the pass-on-loading idea carried over from GIF — but JPEG's own term is progressive, and that is what converters and the [check](/how-it-checks/) report.",
