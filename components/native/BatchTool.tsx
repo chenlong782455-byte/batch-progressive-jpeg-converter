@@ -188,6 +188,19 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
     if (zipUrl) URL.revokeObjectURL(zipUrl);
   }, []);
 
+  // While a job runs, warn before a refresh or close: the running queue would be
+  // lost. The cleanup runs when the phase changes (the job ended) and on unmount,
+  // so the listener never outlives the job.
+  useEffect(() => {
+    if (phase !== 'processing') return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [phase]);
+
   function worker() {
     if (!workerRef.current) workerRef.current = new Worker('/codec/process.js');
     return workerRef.current;
@@ -317,36 +330,56 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
     return code === 'unreadable' ? t.unreadable : code === 'unconfirmed' ? t.unconfirmed : code === 'unsupported' ? t.unsupported : t.damaged;
   }
 
+  // Transient failures worth one automatic retry: the encode ran but the output's
+  // start-of-frame did not confirm the requested mode ('unconfirmed'), or the
+  // worker's codec died mid-run (a "jpegtran exit"-style message). A retry with
+  // the same settings recovers both; anything else (unreadable, unsupported,
+  // damaged) would fail the same way twice, so it is not retried.
+  function isTransient(code: string) {
+    return code === 'unconfirmed' || /exit/i.test(code);
+  }
+
   // One file's conversion. Returns the finished row on success, or the failure
-  // reason so the caller keeps it beside the file.
-  async function processOne(item: Item, liveMode: Mode, qualityNumber: number, widthNumber: number, liveBackground: string, taken: Set<string>): Promise<{ next?: Item; message?: string }> {
+  // reason so the caller keeps it beside the file. A transient failure (the
+  // encode ran but the start of frame did not confirm, or the worker's codec
+  // died mid-run) is retried once with the same settings before the row is
+  // marked failed; `recovered` says that retry brought the file back, so the
+  // caller can log the recovery on the job's tool_job event.
+  async function processOne(item: Item, liveMode: Mode, qualityNumber: number, widthNumber: number, liveBackground: string, taken: Set<string>): Promise<{ next?: Item; message?: string; recovered?: boolean }> {
     setItems((cur) => cur.map((row) => row.id === item.id ? { ...row, state: 'reading', error: undefined } : row));
-    try {
-      const result = await convertOne(item, liveMode, qualityNumber, widthNumber, liveBackground);
-      const marker = result.marker;
-      const outBytes = new Uint8Array(result.bytes);
-      const confirmed = marker === (liveMode === 'baseline' ? 'SOF0' : 'SOF2');
-      if (!confirmed) throw new Error('unconfirmed');
-      const blob = new Blob([new Uint8Array(outBytes)], { type: 'image/jpeg' });
-      const name = outName(item.name, taken);
-      const url = URL.createObjectURL(blob);
-      return { next: {
-        ...item,
-        state: 'done',
-        marker,
-        width: result.width,
-        height: result.height,
-        path: result.path,
-        delta: outBytes.byteLength - item.file.size,
-        outUrl: url,
-        outName: name,
-        outBlob: blob,
-        error: undefined,
-      } };
-    } catch (err) {
-      const code = String(err instanceof Error ? err.message : err);
-      track('task_error', { code, mode: liveMode });
-      return { message: failureMessage(code) };
+    let recovered = false;
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        const result = await convertOne(item, liveMode, qualityNumber, widthNumber, liveBackground);
+        const marker = result.marker;
+        const outBytes = new Uint8Array(result.bytes);
+        const confirmed = marker === (liveMode === 'baseline' ? 'SOF0' : 'SOF2');
+        if (!confirmed) throw new Error('unconfirmed');
+        const blob = new Blob([new Uint8Array(outBytes)], { type: 'image/jpeg' });
+        const name = outName(item.name, taken);
+        const url = URL.createObjectURL(blob);
+        return { next: {
+          ...item,
+          state: 'done',
+          marker,
+          width: result.width,
+          height: result.height,
+          path: result.path,
+          delta: outBytes.byteLength - item.file.size,
+          outUrl: url,
+          outName: name,
+          outBlob: blob,
+          error: undefined,
+        }, recovered: recovered || undefined };
+      } catch (err) {
+        const code = String(err instanceof Error ? err.message : err);
+        track('task_error', { code, mode: liveMode });
+        if (attempt === 0 && isTransient(code)) {
+          recovered = true;
+          continue;
+        }
+        return { message: failureMessage(code) };
+      }
     }
   }
 
@@ -390,12 +423,14 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
     const taken = takenOutNames(items);
     const finished: Item[] = [];
     let completed = 0;
+    let recovered = 0;
     for (const item of queue) {
       if (stopRef.current) break;
       const result = await processOne(item, liveMode, qualityNumber, widthNumber, liveBackground, taken);
       if (result.next) {
         finished.push(result.next);
         setItems((cur) => cur.map((row) => row.id === item.id ? result.next! : row));
+        if (result.recovered) recovered += 1;
       } else {
         setItems((cur) => cur.map((row) => row.id === item.id ? { ...row, state: 'failed', error: result.message } : row));
       }
@@ -404,7 +439,7 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
     }
     await rebuildZip(items.filter((row) => row.state === 'done').concat(finished), items.length);
     setPhase('result');
-    track('tool_job', { ok: finished.length, failed: queue.length - finished.length, mode: liveMode });
+    track('tool_job', { ok: finished.length, failed: queue.length - finished.length, mode: liveMode, ...(recovered ? { recovered } : {}) });
     // The selling funnel's "result" step: a job that finished with at least one verified output.
     if (finished.length) track('result', { ok: finished.length, failed: queue.length - finished.length, mode: liveMode });
   }
@@ -425,7 +460,7 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
     setDoneCount(1);
     await rebuildZip(doneRows, items.length);
     setPhase('result');
-    track('tool_job', { ok: result.next ? 1 : 0, failed: result.next ? 0 : 1, mode: liveMode, retry: 'one' });
+    track('tool_job', { ok: result.next ? 1 : 0, failed: result.next ? 0 : 1, mode: liveMode, retry: 'one', ...(result.recovered ? { recovered: 1 } : {}) });
   }
 
   // Retry only the failed rows. Verified rows keep their downloads; the ZIP is rebuilt from all of them.
@@ -439,12 +474,14 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
     const taken = takenOutNames(items);
     const finished: Item[] = [];
     let completed = 0;
+    let recovered = 0;
     for (const item of queue) {
       if (stopRef.current) break;
       const result = await processOne(item, liveMode, qualityNumber, widthNumber, liveBackground, taken);
       if (result.next) {
         finished.push(result.next);
         setItems((cur) => cur.map((row) => row.id === item.id ? result.next! : row));
+        if (result.recovered) recovered += 1;
       } else {
         setItems((cur) => cur.map((row) => row.id === item.id ? { ...row, state: 'failed', error: result.message } : row));
       }
@@ -453,7 +490,7 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
     }
     await rebuildZip(items.filter((row) => row.state === 'done').concat(finished), items.length);
     setPhase('result');
-    track('tool_job', { ok: finished.length, failed: queue.length - finished.length, mode: liveMode, retry: 'failed' });
+    track('tool_job', { ok: finished.length, failed: queue.length - finished.length, mode: liveMode, retry: 'failed', ...(recovered ? { recovered } : {}) });
   }
 
   function clearQueue() {
