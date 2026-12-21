@@ -1,5 +1,6 @@
 .interior{padding-block:28px 64px;position:relative;z-index:1}.about-intro{position:relative;z-index:1}
-.about-intro{max-width:72ch}.paper-page .inner-hero{max-width:none}.paper-page .inner-hero>div{max-width:none}.paper-page .inner-hero .lede{max-width:60ch}
+.about-intro{max-width:72ch}.paper-page .inner-hero{max-width:none}.paper-page .inner-hero>div{max-width:none;inline-size:min(var(--ss-feature),100% - 2 * var(--ss-gutter));margin-inline:auto}.paper-page .inner-hero .lede{max-width:60ch}
+.check-page .ss-keycol td:first-child,.check-page .ss-keycol th:first-child{white-space:nowrap}
 .page-return{margin:1.5rem 0 2rem;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .check-page>article>section:not(.ss-section),.check-page .questions{max-width:80ch;margin-inline:auto}
 .check-page .check-tool{max-width:none;margin-left:0;margin-right:0}

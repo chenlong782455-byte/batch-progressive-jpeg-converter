@@ -2,7 +2,7 @@
   "title": "Baseline to Progressive JPEG",
   "description": "Make progressive JPEG from a baseline batch in your browser: the steps, the file size before and after, when progressive is the smaller file — and when it is the worse choice.",
   "h1": "From baseline JPEG to progressive",
-  "heroText": "What progressive JPEG is and who uses it, the browser steps to make progressive JPEG from a baseline batch, and the per-file size comparison and scan-mode check that show what the conversion did to your files.",
+  "heroText": "What changes in the file's bytes when a batch goes baseline to progressive, the per-file size numbers from a real example batch, and when progressive is the worse choice for the destination.",
   "ctas": [
     {
       "label": "Choose images in the batch tool",
@@ -13,35 +13,30 @@
   "sections": [
     {
       "id": "how-they-paint",
-      "title": "What progressive JPEG is, and who uses it",
-      "body": "A baseline JPEG paints top to bottom. A progressive JPEG paints in passes, so it appears blurry, then sharp. The pass layout is why a baseline to progressive JPEG step is aimed at photo-heavy pages — hero images and galleries — rather than icons or UI graphics, where a partially painted frame is never on screen long enough to matter. The difference is the start-of-frame marker: SOF0 marks a baseline frame and SOF2 a progressive one, in the layout fixed by the [JPEG standard](https://www.w3.org/Graphics/JPEG/itu-t81.pdf). To tell which a file is, use the [check](/how-it-checks/).",
-      "items": [
-        {
-          "title": "Webmasters shipping photos",
-          "body": "Above-the-fold photos, slow-connection pages, and pages where a blank image box looks broken are the usual reasons a batch is made progressive."
-        },
-        {
-          "title": "Anyone optimising page weight",
-          "body": "A progressive pass can pack scan data more efficiently, which is why progressive JPEG is a common final step before publish."
-        }
-      ]
+      "title": "First, the short answer: SOF0 is baseline, SOF2 is progressive",
+      "body": "A JPEG states its scan layout in the start-of-frame marker: **SOF0** paints the picture in one scan, top to bottom; **SOF2** paints it in passes, first blurry, then sharper, then sharp. A baseline to progressive conversion changes this layout and nothing else — same pixels, same quantization tables, a different order for the decoder to follow, in the layout fixed by the [JPEG standard](https://www.w3.org/Graphics/JPEG/itu-t81.pdf). To read which layout a file has, use the [check](/how-it-checks/)."
+    },
+    {
+      "id": "hex-header",
+      "title": "A real example: the file header in hex, and the scans before and after",
+      "body": "One photo from the sample batch, earth.jpg (1920 × 1920, 564,059 bytes), read byte by byte. The front of the file is a list of tagged segments: FF D8 opens it, the quantization and Huffman tables follow as FF DB and FF C4 segments, and the frame marker states the scan layout. After the run the frame header has changed in exactly one byte — C0 to C2 — and the single scan has become ten: a DC-only first pass, then refinement passes. The dimensions (07 80 = 1920), the components and every table are carried over."
     },
     {
       "id": "run-the-batch",
-      "title": "Batch make progressive JPEG: the steps",
-      "body": "The hand-off: this site's batch baseline-to-progressive conversion runs in the browser, then shows a per-file size comparison and a scan-mode check of every output. Files never leave your device, so there is no upload step and no account for the core run.",
+      "title": "Batch steps: drop the batch in, choose progressive output, read the rows",
+      "body": "This site's batch baseline-to-progressive conversion runs in the browser and shows a per-file size comparison plus a scan-mode check of every output — files never leave your device, and there is no account for the core run. The whole loop:",
       "steps": [
         {
           "title": "Drop the batch in",
-          "body": "Import your baseline JPEGs into the [batch tool](/). Each file's current encoding is identified on import."
+          "body": "Import your baseline JPEGs into the [batch tool](/)."
         },
         {
           "title": "Choose progressive output",
-          "body": "Choose progressive as the output encoding, and set the one quality and one maximum width the whole batch follows."
+          "body": "Plus the one quality and maximum width the whole batch follows."
         },
         {
-          "title": "Run and read the per-file results",
-          "body": "Run the batch: each result row shows the new size beside the old one and the scan mode confirmed from the output's bytes. Download single files or a ZIP. A failed file does not block the rest, and the free run shows progress without promising speed."
+          "title": "Run and read the rows",
+          "body": "New size beside old, scan mode re-read from each output's bytes; download single files or a ZIP."
         }
       ],
       "table": {
@@ -80,16 +75,16 @@
     },
     {
       "id": "limits",
-      "title": "File size before and after conversion",
-      "body": "A progressive pass can pack the scan data more efficiently, so many photos come out a little smaller — but smaller files are not promised, and the honest answer is the per-file number the run puts beside each original. Expect the size change of a baseline to progressive JPEG run to be modest: often a few percent either way, which is why the comparison matters more than an average.",
+      "title": "The same example batch: real sizes before and after",
+      "body": "The example batch of four photos ran with one setting — progressive output, tables carried over — and every number below is counted from the files themselves. A smaller file is a likely result for photos, not a promise: read the per-file change and keep the original wherever progressive came out bigger. Progressive packs the scan data more efficiently when there is fine detail to spread across passes — the three baseline photos here came out 4–6% smaller.",
       "items": [
         {
-          "title": "Read the comparison, not a promise",
-          "body": "If progressive made a file bigger, keep the original. The conversion never promises a smaller file in either direction."
+          "title": "When progressive is smaller",
+          "body": "Detailed photos re-pack well across passes. Flat, tiny or already-compressed files may not shrink at all — the row shows which happened."
         },
         {
-          "title": "Already compressed photos",
-          "body": "Re-encoding does not restore a photo that was already heavily compressed."
+          "title": "Already progressive",
+          "body": "A file whose marker already reads SOF2 is delivered as the original bytes and marked not rewritten — no change, no loss."
         },
         {
           "title": "Pixel size",
@@ -104,25 +99,11 @@
     {
       "id": "when-to-convert",
       "title": "When progressive is the worse choice",
-      "body": "Some viewers and clients still render progressive scans poorly. When the destination is one of those, progressive is the worse choice no matter what it does for page weight.",
-      "items": [
-        {
-          "title": "Old devices and email clients",
-          "body": "Baseline decodes top to bottom everywhere; a renderer that does not follow the pass layout can show a broken or blank image instead of the picture."
-        },
-        {
-          "title": "Compatibility jobs",
-          "body": "When a batch is headed somewhere that decodes progressive poorly, convert it back the other way — the steps are on [Convert Progressive JPEG to Baseline JPEG](/progressive-to-baseline/)."
-        },
-        {
-          "title": "Choosing between converters",
-          "body": "If you are weighing tools before the batch, [Vayce vs theimgapp: Progressive JPEG Converter Comparison](/compare/vayce-theimgapp-convertft/) sets their limits and privacy side by side."
-        }
-      ]
+      "body": "Some viewers and clients still render progressive scans poorly: a decoder that does not follow the pass layout can show a broken or blank picture where a baseline file would have painted top to bottom. When the destination is one of those, progressive is the worse choice no matter what it does for page weight — and if the batch is already progressive, [Convert Progressive JPEG to Baseline JPEG](/progressive-to-baseline/) walks it back the other way."
     },
     {
       "id": "verify",
-      "title": "Verify the conversion with the check tool",
+      "title": "Verify every output with the check tool",
       "body": "The run already reports scan mode per file, but the output is not done until the downloaded bytes agree: the [check](/how-it-checks/) re-reads each file's start-of-frame marker on your device and reports SOF0 baseline or SOF2 progressive. Publish on what it finds, and keep the originals until it has run.",
       "items": [
         {
