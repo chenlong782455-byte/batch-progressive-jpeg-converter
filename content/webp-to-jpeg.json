@@ -1,0 +1,72 @@
+{
+  "title": "WebP to JPEG Converter — Batch, In-Browser, No Upload",
+  "description": "Convert multiple WebP files to JPEG in one batch, right in your browser. No uploads, no waiting on a server, and every output is verified to be a real JPEG.",
+  "h1": "WebP to JPEG Converter — Batch, In-Browser, No Upload",
+  "heroText": "This queue is preset for the WebP-to-JPEG job: paste or select your WebP files, convert the whole batch in one pass, and download only the outputs verified as real JPEG — all in your browser, nothing uploaded.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "paste-or-select",
+      "title": "Paste or select your WebP images",
+      "body": "Bring the batch in however it suits you: paste WebP images straight from the clipboard, or select multiple files from a folder in one dialog. Every file you add gets its own row in the queue, and you can remove any single file without dropping the rest of the batch. A file that will not decode — a corrupted download, a mislabeled file — is reported on its own row and skipped. It never blocks or discards the files around it.",
+      "items": [
+        {
+          "title": "One row per file",
+          "body": "Each WebP file is listed individually, with its own remove control, so a batch can be trimmed before converting."
+        },
+        {
+          "title": "Failures stay contained",
+          "body": "An undecodable file fails alone and the remaining WebP files convert as normal."
+        }
+      ]
+    },
+    {
+      "id": "one-pass",
+      "title": "One pass turns the whole batch into JPEG",
+      "body": "This page is a batch webp converter, not a one-file-at-a-time loop: you press start once and every queued WebP file is converted to JPEG in a single run. There is no per-file dialog, no re-selecting between files — the run moves through the queue, converts each file, and shows progress as it goes. When it finishes, the whole set of results is there together, ready to review and download."
+    },
+    {
+      "id": "before-and-after",
+      "title": "Before and after: names and sizes, with a verdict per file",
+      "body": "The results table keeps each file's original name and shows the before and after file size side by side, so you can read the effect of the conversion file by file instead of guessing. Alongside the sizes, each row carries a verdict read back from the finished bytes: the tool re-reads the output file and confirms it really is a JPEG before offering it. Only files that pass that check enter the download — an output that did not come out as valid JPEG is flagged, not quietly handed to you in the ZIP."
+    },
+    {
+      "id": "quality",
+      "title": "Choosing a quality level",
+      "body": "The quality number trades file size against fidelity: a higher number keeps the image closer to the original but produces a larger file, a lower number shrinks the file at the cost of visible softening or blocking. To convert webp files to jpeg for web delivery, a mid-high setting is the sensible starting point — 82 works well for most site imagery. Look at the per-file rows afterwards and adjust if fine text, fabric or gradients show artifacts. One thing to be clear about: a webp to jpg conversion re-encodes the pixels, so the output is a new lossy JPEG, not a lossless copy of the WebP. If the original must be preserved untouched, keep the WebP too."
+    },
+    {
+      "id": "when-to-convert",
+      "title": "When converting WebP to JPEG makes sense",
+      "body": "The swap earns its place when the receiving end cannot read WebP: older software, older devices, image pipelines or delivery specifications that only accept JPEG. Converting gives those recipients a file they will open, without you maintaining a second export workflow. One honest caveat: JPEG has no transparency channel, so where a WebP has transparent areas, a background color is applied to fill them. Pick a background that matches where the image will sit, and keep the original WebP if the cutout itself matters. If your batch is PNG rather than WebP, the [PNG to JPEG converter](/png-to-jpeg/) is the same queue preset for that job."
+    },
+    {
+      "id": "local-processing",
+      "title": "Local processing: your images never upload",
+      "body": "The conversion runs entirely in your browser. The WebP files you add are read from your device, converted on your device, and written back to your device — they never leave it, and there is no account to create. That is the commitment described on the [privacy page](/privacy/). It is also why the queue keeps working after the page has loaded even if you go offline: there is no server in the loop. Upload-based converters work differently — your files travel to a server that holds them and deletes them on a schedule, commonly within an hour. Nothing here is uploaded at all, so there is no deletion window to trust. And if your batch mixes WebP with PNG and other formats, the [batch images-to-JPG converter](/batch-convert-images-to-jpg/) handles the mixed queue in the same browser run."
+    },
+    {
+      "id": "faq",
+      "title": "Frequently asked questions",
+      "body": "Short answers to what the page above does not already settle. When you are ready, head back to the tool at the top of the page and convert your WebP batch to JPEG there."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does converting change the quality?",
+      "answer": "The output is a fresh JPEG encoding of the image, so it is not a byte-for-byte copy. How close it stays to the original is what the quality setting controls — see the quality guidance above for where to start and how to read the results."
+    },
+    {
+      "question": "Is it really free of uploads?",
+      "answer": "Yes. The conversion happens in your own browser session, so you can prove it to yourself: load the page, add your files, then disconnect from the network and run the batch — it completes."
+    },
+    {
+      "question": "Why did my file get bigger or smaller?",
+      "answer": "WebP and JPEG compress differently, so the same image can land on either side: photographic WebP files usually come out smaller as JPEG, while flat graphics with sharp edges can come out larger. The per-file before/after sizes in the results table show you exactly which happened, file by file."
+    },
+    {
+      "question": "What happens to a file that fails?",
+      "answer": "It is reported on its own row with the failure named, and it is left out of the download. Every other file in the batch converts, is verified, and downloads as normal."
+    }
+  ]
+}
