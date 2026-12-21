@@ -8,7 +8,7 @@ import { SiteHeader, SiteFooter } from '../site/SiteChrome';
    and size figures hold the real numbers measured from the sample batch. */
 const paintAside = (
   <figure>
-    <div className="ss-scroll">
+    <div className="ss-scroll" tabIndex={0} role="region" aria-label="Paint order by frame marker">
       <table className="ss-keycol">
         <caption>How the picture arrives</caption>
         <thead><tr><th scope="col">Frame marker</th><th scope="col">Paint order</th></tr></thead>
@@ -23,7 +23,7 @@ const paintAside = (
 );
 const hexAside = (
   <figure>
-    <div className="ss-scroll">
+    <div className="ss-scroll" tabIndex={0} role="region" aria-label="File header bytes before and after conversion">
       <table className="ss-keycol">
         <caption>earth.jpg, 1920 × 1920, read byte by byte</caption>
         <thead><tr><th scope="col">In the file</th><th scope="col">Baseline, before</th><th scope="col">Progressive, after</th></tr></thead>
@@ -40,7 +40,7 @@ const hexAside = (
 );
 const sizeAside = (
   <figure>
-    <div className="ss-scroll">
+    <div className="ss-scroll" tabIndex={0} role="region" aria-label="Batch size before and after">
       <table>
         <caption>The example batch, progressive output, one run</caption>
         <thead><tr><th scope="col">File</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Change</th></tr></thead>
@@ -57,7 +57,7 @@ const sizeAside = (
 );
 const destAside = (
   <figure>
-    <div className="ss-scroll">
+    <div className="ss-scroll" tabIndex={0} role="region" aria-label="Scan mode by destination">
       <table>
         <caption>Match the scan mode to the destination</caption>
         <thead><tr><th scope="col">Where the batch goes</th><th scope="col">Scan mode</th></tr></thead>
@@ -71,7 +71,7 @@ const destAside = (
 );
 const markerAside = (
   <figure>
-    <div className="ss-scroll">
+    <div className="ss-scroll" tabIndex={0} role="region" aria-label="Start-of-frame marker verdicts">
       <table className="ss-keycol">
         <caption>The start-of-frame marker the check reads</caption>
         <thead><tr><th scope="col">Bytes</th><th scope="col">Verdict</th></tr></thead>
@@ -116,7 +116,7 @@ export default function ProgressiveJpegPage({ config, content, route }: NativeRo
             </Section>
           )}
           {run && (
-            <Section id={run.id} title={run.title} aside={run.table ? <div className="ss-scroll"><SectionTable table={run.table} /></div> : undefined}>
+            <Section id={run.id} title={run.title} aside={run.table ? <div className="ss-scroll" tabIndex={0} role="region" aria-label="Per-file batch results"><SectionTable table={run.table} /></div> : undefined}>
               <p>{renderCopy(run.body)}</p>
               {run.steps && (
                 <ol>{run.steps.map((x, i) => <li key={i}><strong>{renderCopy(x.title)}</strong>{x.body && <p>{renderCopy(x.body)}</p>}</li>)}</ol>
