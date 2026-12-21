@@ -17,6 +17,7 @@ import ProgressiveToBaselinePage from "./ProgressiveToBaselinePage";
 import CompareVayceTheimgappPage from "./CompareVayceTheimgappPage";
 import BatchConvertImagesToJpgPage from "./BatchConvertImagesToJpgPage";
 import PngToJpegPage from "./PngToJpegPage";
+import WebpToJpegPage from "./WebpToJpegPage";
 
 // AUTO-COMPOSED by the per-route native authoring pass — entries are
 // merged per route from each accepted patch; hand edits are overwritten.
@@ -42,5 +43,6 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/compare/vayce-theimgapp-convertft/": CompareVayceTheimgappPage,
   "/batch-convert-images-to-jpg/": BatchConvertImagesToJpgPage,
   "/png-to-jpeg/": PngToJpegPage,
+  "/webp-to-jpeg/": WebpToJpegPage,
 };
 

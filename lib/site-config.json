@@ -290,6 +290,17 @@
       "navLabel": "PNG to JPEG",
       "lastModified": "2026-12-18",
       "canonical": "/png-to-jpeg/"
+    },
+    {
+      "path": "/webp-to-jpeg/",
+      "contentKey": "webp-to-jpeg",
+      "role": "tool_variant",
+      "title": "WebP to JPEG Converter — Batch, In-Browser, No Upload",
+      "description": "Convert multiple WebP files to JPEG in one batch, right in your browser. No uploads, no waiting on a server, and every output is verified to be a real JPEG.",
+      "index": true,
+      "navLabel": "WebP to JPEG",
+      "lastModified": "2026-12-21",
+      "canonical": "/webp-to-jpeg/"
     }
   ],
   "nav": [
@@ -320,6 +331,10 @@
     {
       "label": "PNG to JPEG",
       "href": "/png-to-jpeg/"
+    },
+    {
+      "label": "WebP to JPEG",
+      "href": "/webp-to-jpeg/"
     },
     {
       "label": "Pricing",

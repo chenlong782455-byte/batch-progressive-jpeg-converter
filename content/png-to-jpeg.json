@@ -43,7 +43,7 @@
     {
       "id": "same-engine",
       "title": "One engine, three presets — and your batch is ready below",
-      "body": "This page is the PNG-specific preset of the site's batch JPEG engine; the progressive scan layout it can emit comes from the same [batch progressive JPEG engine](/progressive-jpeg/), and the version that takes mixed PNG, WebP and JPEG inputs is the [general images-to-JPG variant](/batch-convert-images-to-jpg/). Same queue, same no-upload run — each page just has the options already chosen for its job. Your PNGs are the only thing missing: [convert your batch in the tool above](#tool)."
+      "body": "This page is the PNG-specific preset of the site's batch JPEG engine; the progressive scan layout it can emit comes from the same [batch progressive JPEG engine](/progressive-jpeg/), and the version that takes mixed PNG, WebP and JPEG inputs is the [general images-to-JPG variant](/batch-convert-images-to-jpg/). Same queue, same no-upload run — each page just has the options already chosen for its job. Your PNGs are the only thing missing: [convert your batch in the tool above](#tool). And when the queue starts from WebP files instead, the [WebP to JPEG converter](/webp-to-jpeg/) is the same engine's preset for that input."
     }
   ],
   "faq": [
