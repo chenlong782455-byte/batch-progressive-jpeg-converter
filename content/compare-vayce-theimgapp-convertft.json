@@ -98,11 +98,11 @@
       "items": [
         {
           "title": "What the upload round trip costs a batch",
-          "body": "Before a server-side converter shows its first result, every file travels up and each finished JPEG travels back down; on a large batch that transfer dwarfs the encoding itself. The published caps exist for the same reason — theimgapp's 50 files at 50 MB each is sized to what an operator is willing to receive, not to what your machine can do. And because the encode runs remotely, the whole batch dies with the connection."
+          "body": "On the two upload-based converters above, the first result waits on a round trip: the whole batch must be received before anything renders, and each finished JPEG is then sent back; on a large batch that transfer dwarfs the encoding itself. The published caps exist for the same reason — theimgapp's 50 files at 50 MB each is sized to what an operator is willing to receive, not to what your machine can do. And because the encode runs remotely, the whole batch dies with the connection."
         },
         {
           "title": "What local processing changes",
-          "body": "This site's browser batch encodes every file on your device. No upload wait: the first result row lands as the file is read, not after a transfer. Nothing stored: no file is sent, so client photos never exist on a server, not even for an hour. No operator-sized cap: the ceiling is your device's memory, not a service's intake limit. And the tool still works with the network down. Try the difference on your own folder — drop a batch into [this site's batch converter](/), and the first row is ready while an upload-based tool is still receiving files."
+          "body": "This site's browser batch encodes every file on your device. Nothing is uploaded: the first result row lands as the file is read, not after a transfer. Nothing stored: no file is sent, so client photos never exist on a server, not even for an hour. No operator-sized cap: the ceiling is your device's memory, not a service's intake limit. And the tool still works with the network down. Try the difference on your own folder — drop a batch into [this site's batch converter](/), and the first row is ready while an upload-based tool is still receiving files."
         }
       ]
     },
