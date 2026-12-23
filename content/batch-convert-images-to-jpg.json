@@ -1,6 +1,6 @@
 {
-  "title": "Batch Convert Images to JPG — Free, No Upload",
-  "description": "Drop a mixed queue of JPEG, PNG and WebP files and convert them all to JPG in your browser. Per-file verification, ZIP download, nothing uploaded.",
+  "title": "JPEG Converter — Batch Convert Images to JPEG Online, No Upload",
+  "description": "Free in-browser JPEG converter for any batch of images: JPEG, PNG and WebP files become JPEG right on your device — no upload, no file-count or size caps, per-file verification and one ZIP download.",
   "h1": "Batch Convert Images to JPG",
   "heroText": "Drop a whole batch of PNG, WebP and JPEG files and convert them all to JPG in one run in your browser — no upload, per-file results, one ZIP download.",
   "ctas": [
@@ -49,6 +49,11 @@
         ],
         "lastCheckedAt": "2026-12-15"
       }
+    },
+    {
+      "id": "jpeg-converter-for-any-batch",
+      "title": "JPEG converter for any batch of images",
+      "body": "This page is the site's general JPEG converter: drop any mix of JPEG, PNG and WebP files into one queue, pick one quality, and take the whole batch back as a single ZIP. Every output is verified before you download it — the tool re-reads the finished bytes and confirms the JPEG start of frame, so a row only offers a file it has proven is a real JPEG in the mode you asked for. Server-upload converters cap a queue at around 30 files or 30 MB and hold your images on their machines while they work; this one has no file-count or size cap, because nothing is uploaded — the run happens in your browser, and the files never leave your device. If your batch is already JPEG and you want it delivered as [progressive JPEG](/progressive-jpeg/), that scan-structure edit is the [homepage batch progressive converter](/)'s job — one select away in the same queue."
     },
     {
       "id": "hand-off",

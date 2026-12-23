@@ -273,11 +273,11 @@
       "path": "/batch-convert-images-to-jpg/",
       "contentKey": "batch-convert-images-to-jpg",
       "role": "tool_variant",
-      "title": "Batch Convert Images to JPG — Free, No Upload",
-      "description": "Drop a mixed queue of JPEG, PNG and WebP files and convert them all to JPG in your browser. Per-file verification, ZIP download, nothing uploaded.",
+      "title": "JPEG Converter — Batch Convert Images to JPEG Online, No Upload",
+      "description": "Free in-browser JPEG converter for any batch of images: JPEG, PNG and WebP files become JPEG right on your device — no upload, no file-count or size caps, per-file verification and one ZIP download.",
       "index": true,
       "navLabel": "Batch to JPG",
-      "lastModified": "2026-12-15",
+      "lastModified": "2026-12-23",
       "canonical": "/batch-convert-images-to-jpg/"
     },
     {

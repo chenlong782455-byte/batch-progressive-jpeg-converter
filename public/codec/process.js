@@ -4,7 +4,16 @@
    resize is the maximum width in pixels (the page's "width" control). recode forces a pixel re-encode.
    Reply: { id, ok, marker, width, height, bytes, path } or { id, error }.
    path is "coefficient" | "recode" | "unchanged". Marker is read from the bytes that are returned. */
-importScripts("./jpegtran.js");
+/* The codec script is loaded lazily and guarded: a load failure is reported per job
+   as "engine-load" (a connection or device problem), never as a damaged input file. */
+let engineScriptReady = false;
+let engineScriptError = "";
+try {
+  importScripts("./jpegtran.js");
+  engineScriptReady = true;
+} catch (err) {
+  engineScriptError = String(err && err.message || err || "script load failed");
+}
 
 function framesOf(bytes) {
   const u = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
@@ -56,6 +65,17 @@ function loadJpegtran() {
     });
   }
   return jpegtranPromise;
+}
+
+// A codec that could not load (script fetch, WASM compile, memory) is an engine-load
+// failure — a connection or device problem, never a damaged input file.
+async function loadEngine() {
+  if (!engineScriptReady) throw new Error("engine-load script: " + engineScriptError);
+  try {
+    return await loadJpegtran();
+  } catch (err) {
+    throw new Error("engine-load wasm: " + String(err && err.message || err || ""));
+  }
 }
 
 function runTran(mod, input, mode) {
@@ -168,12 +188,25 @@ async function encodeJpeg(bitmap, quality, background, maxWidth) {
   const scale = maxWidth && bitmap.width > maxWidth ? maxWidth / bitmap.width : 1;
   const w = Math.max(1, Math.round(bitmap.width * scale));
   const h = Math.max(1, Math.round(bitmap.height * scale));
-  const canvas = new OffscreenCanvas(w, h);
+  // Canvas allocation or JPEG encoding failing for size reasons is a confirmed
+  // encoding size limit: the UI suggests a smaller output only for this code.
+  let canvas;
+  try {
+    canvas = new OffscreenCanvas(w, h);
+  } catch (e) {
+    throw new Error("encode-size " + w + "x" + h + " canvas: " + String(e && e.message || e || ""));
+  }
   const ctx = canvas.getContext("2d", { alpha: false });
+  if (!ctx) throw new Error("encode-size " + w + "x" + h + " context");
   ctx.fillStyle = background && /^#[0-9a-fA-F]{6}$/.test(background) ? background : "#ffffff";
   ctx.fillRect(0, 0, w, h);
   ctx.drawImage(bitmap, 0, 0, w, h);
-  const blob = await canvas.convertToBlob({ type: "image/jpeg", quality: Math.min(1, Math.max(0.4, (quality || 85) / 100)) });
+  let blob;
+  try {
+    blob = await canvas.convertToBlob({ type: "image/jpeg", quality: Math.min(1, Math.max(0.4, (quality || 85) / 100)) });
+  } catch (e) {
+    throw new Error("encode-size " + w + "x" + h + " encode: " + String(e && e.message || e || ""));
+  }
   return new Uint8Array(await blob.arrayBuffer());
 }
 
@@ -208,7 +241,7 @@ self.onmessage = async (event) => {
       out = raw;
       path = "unchanged";
     } else if (coefficient) {
-      const mod = await loadJpegtran();
+      const mod = await loadEngine();
       out = runTran(mod, raw, mode);
       path = "coefficient";
       if (readJpeg(out).marker !== wanted) {
@@ -222,7 +255,7 @@ self.onmessage = async (event) => {
       const bitmap = await decodeImage(new Blob([raw], { type: type || "image/jpeg" }), raw);
       const encoded = await encodeJpeg(bitmap, quality || 85, background, resize);
       bitmap.close?.();
-      const mod = await loadJpegtran();
+      const mod = await loadEngine();
       out = runTran(mod, encoded, mode);
       path = "recode";
     }
@@ -236,7 +269,16 @@ self.onmessage = async (event) => {
     self.postMessage({ id, ok: true, marker, width: dims.width, height: dims.height, bytes: copy.buffer, path, inBytes: raw.length }, [copy.buffer]);
   } catch (err) {
     const message = String(err && err.message || err || "");
-    const unreadable = /decode|Image|format|not supported/i.test(message);
-    self.postMessage({ id, error: unreadable ? "unreadable" : "damaged", detail: message.slice(0, 400) });
+    // A codec that could not load and a confirmed encoding size limit get their
+    // own codes; only a genuine decode failure calls a file unreadable, and any
+    // other failure is damaged input.
+    if (/^engine-load/.test(message)) {
+      self.postMessage({ id, error: "engine-load", detail: message.slice(0, 400) });
+    } else if (/^encode-size/.test(message)) {
+      self.postMessage({ id, error: "encode-size", detail: message.slice(0, 400) });
+    } else {
+      const unreadable = /decode|Image|format|not supported/i.test(message);
+      self.postMessage({ id, error: unreadable ? "unreadable" : "damaged", detail: message.slice(0, 400) });
+    }
   }
 };
