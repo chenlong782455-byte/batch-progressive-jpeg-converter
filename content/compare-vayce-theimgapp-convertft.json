@@ -98,7 +98,7 @@
       "items": [
         {
           "title": "What the upload round trip costs a batch",
-          "body": "On the two upload-based converters above, the first result waits on a round trip: the whole batch must be received before anything renders, and each finished JPEG is then sent back; on a large batch that transfer dwarfs the encoding itself. The published caps exist for the same reason — theimgapp's 50 files at 50 MB each is sized to what an operator is willing to receive, not to what your machine can do. And because the encode runs remotely, the whole batch dies with the connection."
+          "body": "On the two upload-based converters above, the first result waits on a round trip: the whole batch must be received before anything renders, and each finished JPEG is then sent back; on a large batch that transfer dwarfs the encoding itself. The published caps exist for the same reason — theimgapp's intake cap (the table's batch-limits row) is sized to what an operator is willing to receive, not to what your machine can do. And because the encode runs remotely, the whole batch dies with the connection."
         },
         {
           "title": "What local processing changes",
@@ -207,7 +207,7 @@
         {
           "id": "theimgapp",
           "title": "theimgapp suits large batches, or a pipeline that expects MozJPEG",
-          "body": "It processes up to 50 files per batch at 50 MB each, requires no account, and encodes with [MozJPEG](https://github.com/mozilla/mozjpeg). If MozJPEG output specifically is what your pipeline expects, this is the tool that has it."
+          "body": "It takes batches up to its published cap, requires no account, and encodes with [MozJPEG](https://github.com/mozilla/mozjpeg). If MozJPEG output specifically is what your pipeline expects, this is the tool that has it."
         },
         {
           "id": "this-site",
@@ -235,7 +235,7 @@
         },
         {
           "title": "The batch limits are theimgapp's published ones",
-          "body": "The 50 files at 50 MB figures are quoted from its converter page. Re-check them there before you commit a batch to it; if its page has changed, that row has changed with it."
+          "body": "Up to 50 files per batch at 50 MB each, quoted from its converter page. Re-check them there before you commit a batch to it; if its page has changed, that row has changed with it."
         }
       ]
     }
