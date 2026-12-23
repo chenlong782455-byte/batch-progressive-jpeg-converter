@@ -1,5 +1,5 @@
 .interior{padding-block:28px 64px;position:relative;z-index:1}.about-intro{position:relative;z-index:1}
-.about-intro{max-width:72ch}.paper-page .inner-hero{max-width:none}.paper-page .inner-hero>div{max-width:none;inline-size:min(var(--ss-feature),100% - 2 * var(--ss-gutter));margin-inline:auto}.paper-page .inner-hero .lede{max-width:60ch}
+.about-intro{max-width:72ch}.paper-page .inner-hero{max-width:none}.paper-page .inner-hero>div{max-width:none;inline-size:min(var(--ss-feature),100% - 2 * var(--ss-gutter));margin-inline:auto}.paper-page.wrap .inner-hero>div{inline-size:100%;margin-inline:0}.paper-page .inner-hero .lede{max-width:60ch}
 .check-page .ss-keycol td:first-child,.check-page .ss-keycol th:first-child{white-space:nowrap}
 .check-page .ss-scroll > table{inline-size:max-content}
 .check-page .ss-scroll:focus-visible{outline:2px solid var(--accent,var(--ss-accent,#06c));outline-offset:2px}
