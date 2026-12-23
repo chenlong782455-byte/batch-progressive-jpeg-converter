@@ -160,6 +160,10 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
   const [limitReason, setLimitReason] = useState<'presets_limit' | 'delivery_limit' | null>(null);
   const [presetNote, setPresetNote] = useState('');
   const [deliveryNote, setDeliveryNote] = useState('');
+  // Mirror of the queue for async handlers: a batch-level failure reads the rows that are
+  // verified right now, without a stale closure.
+  const itemsRef = useRef<Item[]>([]);
+  itemsRef.current = items;
 
   useEffect(() => {
     const input = inputRef.current;
@@ -202,7 +206,15 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
   }, [phase]);
 
   function worker() {
-    if (!workerRef.current) workerRef.current = new Worker('/codec/process.js');
+    if (!workerRef.current) {
+      // A Worker constructor that fails (script blocked, no worker support) is an
+      // engine problem, not a damaged file: the caller reports engine-load.
+      try {
+        workerRef.current = new Worker('/codec/process.js');
+      } catch (err) {
+        throw new Error('engine-load worker: ' + String(err instanceof Error ? err.message : err));
+      }
+    }
     return workerRef.current;
   }
 
@@ -287,13 +299,32 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
     const current = worker();
     const bytes = await item.file.arrayBuffer();
     return new Promise<{ marker: string; width: number; height: number; bytes: ArrayBuffer; path: PathName }>((resolve, reject) => {
-      const onMessage = (event: MessageEvent) => {
-        if (event.data?.id !== item.id) return;
+      // A worker that dies without answering (uncaught error after a script or
+      // WASM load failure) must still settle this promise: a frozen wait is
+      // worse than a failure. The dead worker is dropped so the next run builds
+      // a fresh one, and the failure is reported as an engine problem.
+      let settled = false;
+      const cleanup = () => {
         current.removeEventListener('message', onMessage);
+        current.removeEventListener('error', onError);
+      };
+      const onMessage = (event: MessageEvent) => {
+        if (settled || event.data?.id !== item.id) return;
+        settled = true;
+        cleanup();
         if (event.data.error) reject(new Error(event.data.error));
         else resolve(event.data);
       };
+      const onError = (event: ErrorEvent) => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        try { current.terminate(); } catch {}
+        workerRef.current = null;
+        reject(new Error('engine-load worker: ' + (event.message || 'the conversion worker failed')));
+      };
       current.addEventListener('message', onMessage);
+      current.addEventListener('error', onError);
       current.postMessage({
         id: item.id,
         bytes,
@@ -327,6 +358,8 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
   }
 
   function failureMessage(code: string) {
+    if (code === 'engine-load' || /^engine-load/.test(code)) return t.engineLoad;
+    if (code === 'encode-size' || /^encode-size/.test(code)) return t.encodeSize;
     return code === 'unreadable' ? t.unreadable : code === 'unconfirmed' ? t.unconfirmed : code === 'unsupported' ? t.unsupported : t.damaged;
   }
 
@@ -384,9 +417,12 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
   }
 
   // Rebuild the batch ZIP from every verified row, so a retry that succeeds joins the download.
+  // The previous ZIP stays downloadable until the new one is packed: a failed rebuild throws and
+  // keeps the files, the settings and the last verified result exactly as they were.
   async function rebuildZip(rows: Item[], total: number) {
-    if (zipUrl) URL.revokeObjectURL(zipUrl);
+    const previous = zipUrl;
     if (!rows.length) {
+      if (previous) URL.revokeObjectURL(previous);
       setZipUrl('');
       setZipPartial(false);
       setZipFiles(0);
@@ -397,9 +433,11 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
       bytes: new Uint8Array(await item.outBlob!.arrayBuffer()),
     })));
     const blob = zipStore(packed);
-    setZipUrl(URL.createObjectURL(blob));
+    const url = URL.createObjectURL(blob);
+    setZipUrl(url);
     setZipFiles(packed.length);
     setZipPartial(packed.length < total);
+    if (previous && previous !== url) URL.revokeObjectURL(previous);
   }
 
   function beginJob(total: number) {
@@ -417,27 +455,36 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
     const queue = items.filter((item) => item.state === 'queued' || item.state === 'preview-failed' || item.state === 'failed');
     beginJob(queue.length);
     setLimitReason(null);
-    if (zipUrl) URL.revokeObjectURL(zipUrl);
-    setZipUrl('');
+    // The previous ZIP stays downloadable while this run works; it is replaced
+    // only when the new one is packed, so a failed run keeps the last result.
     track('tool_start', { files: queue.length, mode: liveMode });
     const taken = takenOutNames(items);
     const finished: Item[] = [];
     let completed = 0;
     let recovered = 0;
-    for (const item of queue) {
-      if (stopRef.current) break;
-      const result = await processOne(item, liveMode, qualityNumber, widthNumber, liveBackground, taken);
-      if (result.next) {
-        finished.push(result.next);
-        setItems((cur) => cur.map((row) => row.id === item.id ? result.next! : row));
-        if (result.recovered) recovered += 1;
-      } else {
-        setItems((cur) => cur.map((row) => row.id === item.id ? { ...row, state: 'failed', error: result.message } : row));
+    // One unexpected rejection (a file that cannot be read from disk, a worker
+    // that dies) stops the batch with a visible error: the files, the settings
+    // and the verified results are kept, and failed rows can be retried here.
+    try {
+      for (const item of queue) {
+        if (stopRef.current) break;
+        const result = await processOne(item, liveMode, qualityNumber, widthNumber, liveBackground, taken);
+        if (result.next) {
+          finished.push(result.next);
+          setItems((cur) => cur.map((row) => row.id === item.id ? result.next! : row));
+          if (result.recovered) recovered += 1;
+        } else {
+          setItems((cur) => cur.map((row) => row.id === item.id ? { ...row, state: 'failed', error: result.message } : row));
+        }
+        completed += 1;
+        setDoneCount(completed);
       }
-      completed += 1;
-      setDoneCount(completed);
+      // Await every export before reporting success; a ZIP that fails to pack is
+      // a visible error and leaves each verified row's own download intact.
+      await rebuildZip(items.filter((row) => row.state === 'done').concat(finished), items.length);
+    } catch {
+      setError(t.batchStopped);
     }
-    await rebuildZip(items.filter((row) => row.state === 'done').concat(finished), items.length);
     setPhase('result');
     track('tool_job', { ok: finished.length, failed: queue.length - finished.length, mode: liveMode, ...(recovered ? { recovered } : {}) });
     // The selling funnel's "result" step: a job that finished with at least one verified output.
@@ -449,18 +496,24 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
     if (phase === 'processing') return;
     const { liveMode, qualityNumber, widthNumber, liveBackground } = readLiveSettings();
     beginJob(1);
-    const result = await processOne(item, liveMode, qualityNumber, widthNumber, liveBackground, takenOutNames(items));
-    const doneRows = items.filter((row) => row.state === 'done');
-    if (result.next) {
-      doneRows.push(result.next);
-      setItems((cur) => cur.map((row) => row.id === item.id ? result.next! : row));
-    } else {
-      setItems((cur) => cur.map((row) => row.id === item.id ? { ...row, state: 'failed', error: result.message } : row));
+    try {
+      const result = await processOne(item, liveMode, qualityNumber, widthNumber, liveBackground, takenOutNames(items));
+      const doneRows = items.filter((row) => row.state === 'done');
+      if (result.next) {
+        doneRows.push(result.next);
+        setItems((cur) => cur.map((row) => row.id === item.id ? result.next! : row));
+      } else {
+        setItems((cur) => cur.map((row) => row.id === item.id ? { ...row, state: 'failed', error: result.message } : row));
+      }
+      setDoneCount(1);
+      await rebuildZip(doneRows, items.length);
+      setPhase('result');
+      track('tool_job', { ok: result.next ? 1 : 0, failed: result.next ? 0 : 1, mode: liveMode, retry: 'one', ...(result.recovered ? { recovered: 1 } : {}) });
+    } catch {
+      // The retry fails without losing the queue or the verified results.
+      setError(t.batchStopped);
+      setPhase('result');
     }
-    setDoneCount(1);
-    await rebuildZip(doneRows, items.length);
-    setPhase('result');
-    track('tool_job', { ok: result.next ? 1 : 0, failed: result.next ? 0 : 1, mode: liveMode, retry: 'one', ...(result.recovered ? { recovered: 1 } : {}) });
   }
 
   // Retry only the failed rows. Verified rows keep their downloads; the ZIP is rebuilt from all of them.
@@ -475,20 +528,25 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
     const finished: Item[] = [];
     let completed = 0;
     let recovered = 0;
-    for (const item of queue) {
-      if (stopRef.current) break;
-      const result = await processOne(item, liveMode, qualityNumber, widthNumber, liveBackground, taken);
-      if (result.next) {
-        finished.push(result.next);
-        setItems((cur) => cur.map((row) => row.id === item.id ? result.next! : row));
-        if (result.recovered) recovered += 1;
-      } else {
-        setItems((cur) => cur.map((row) => row.id === item.id ? { ...row, state: 'failed', error: result.message } : row));
+    try {
+      for (const item of queue) {
+        if (stopRef.current) break;
+        const result = await processOne(item, liveMode, qualityNumber, widthNumber, liveBackground, taken);
+        if (result.next) {
+          finished.push(result.next);
+          setItems((cur) => cur.map((row) => row.id === item.id ? result.next! : row));
+          if (result.recovered) recovered += 1;
+        } else {
+          setItems((cur) => cur.map((row) => row.id === item.id ? { ...row, state: 'failed', error: result.message } : row));
+        }
+        completed += 1;
+        setDoneCount(completed);
       }
-      completed += 1;
-      setDoneCount(completed);
+      await rebuildZip(items.filter((row) => row.state === 'done').concat(finished), items.length);
+    } catch {
+      // Failed retries keep the verified rows and their downloads untouched.
+      setError(t.batchStopped);
     }
-    await rebuildZip(items.filter((row) => row.state === 'done').concat(finished), items.length);
     setPhase('result');
     track('tool_job', { ok: finished.length, failed: queue.length - finished.length, mode: liveMode, retry: 'failed', ...(recovered ? { recovered } : {}) });
   }
