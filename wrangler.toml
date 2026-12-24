@@ -46,6 +46,7 @@ binding = "CF_VERSION_METADATA"
 [env.preview.vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-1d574ef5-86b-batch-progressi.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "preview"
+SHIPSITE_PROJECT_ID = "prj_1d574ef5-86b"
 
 [env.production]
 name = "shipsite-site-prj-1d574ef5-86b-batch-progressi"
@@ -71,3 +72,4 @@ binding = "CF_VERSION_METADATA"
 [env.production.vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-1d574ef5-86b-batch-progressi.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
+SHIPSITE_PROJECT_ID = "prj_1d574ef5-86b"

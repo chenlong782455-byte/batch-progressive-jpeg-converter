@@ -2,10 +2,12 @@ const COOKIE = "shipsite_session";
 const DAY = 86400;
 
 function json(data, status = 200, extra = {}) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...extra },
-  });
+  const headers = new Headers({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
+  for (const [key, value] of Object.entries(extra)) {
+    if (Array.isArray(value)) for (const item of value) headers.append(key, item);
+    else headers.append(key, value);
+  }
+  return new Response(JSON.stringify(data), { status, headers });
 }
 
 function cookie(value, maxAge) {
@@ -269,9 +271,65 @@ export async function handleApi(request, env) {
     return json({ ok: true, stored: true });
   }
   if (path === "/api/auth/me") {
-    if (!env.DB) return json({ error: "sign_in_not_connected", signed_in: false }, 503);
+    if (!env.DB) return json({ signedIn: false, error: "sign_in_not_connected" }, 503);
+    // The shipsite_sessions row is the source of truth (written by the
+    // platform's sign-in module on callback): the cookie token matches the
+    // stored SHA-256 hash and the row is unexpired. Existing rows keep
+    // working; their account is linked lazily so the plan can be read.
+    const token = sessionId(request);
+    const session = token
+      ? await env.DB.prepare(
+          "SELECT id, user_sub, user_email, account_id FROM shipsite_sessions WHERE token_hash = ? AND expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')"
+        ).bind(await sha256Hex(token)).first()
+      : null;
+    if (!session) return json({ signedIn: false }, 401);
     const account = await accountFor(env, request);
-    return json(account ? { signed_in: true, email: account.email, account_id: account.id } : { signed_in: false });
+    const accountId = account?.id || session.account_id;
+    const profile = await env.DB.prepare(
+      "SELECT name, picture FROM shipsite_auth_identities WHERE user_sub = ? ORDER BY updated_at_ms DESC LIMIT 1"
+    ).bind(session.user_sub).first().catch(() => null);
+    let plan = "free";
+    let subscription = false;
+    if (accountId) {
+      const sub = await env.DB.prepare(
+        "SELECT tier_id FROM subscriptions WHERE account_id = ? AND status IN ('active','trialing') ORDER BY updated_at DESC LIMIT 1"
+      ).bind(accountId).first().catch(() => null);
+      if (sub?.tier_id) {
+        plan = String(sub.tier_id);
+        subscription = true;
+      }
+    }
+    return json({
+      signedIn: true,
+      user: {
+        email: account?.email || session.user_email,
+        name: profile?.name || null,
+        picture: profile?.picture || null,
+      },
+      plan,
+      subscription,
+    });
+  }
+  if (path === "/api/auth/logout") {
+    const token = sessionId(request);
+    if (token && env.DB) {
+      // Revoke the session row; other sessions of the same visitor stay valid.
+      await env.DB.prepare("DELETE FROM shipsite_sessions WHERE token_hash = ?")
+        .bind(await sha256Hex(token)).run();
+    }
+    const clearCookies = [
+      `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`,
+      "shipsite_session_hint=; Path=/; Secure; SameSite=Lax; Max-Age=0",
+    ];
+    // A browser navigation (a "sign out" link) lands back on the home page; a
+    // fetch from the app gets JSON.
+    if ((request.headers.get("sec-fetch-mode") || "") === "navigate") {
+      return new Response(null, {
+        status: 303,
+        headers: { Location: "/", "Cache-Control": "no-store", "Set-Cookie": clearCookies },
+      });
+    }
+    return json({ signedIn: false }, 200, { "Set-Cookie": clearCookies });
   }
   if (path === "/api/auth/google/start") return googleStart(request, env);
   if (path === "/api/auth/google/callback") return googleCallback(request, env);
@@ -283,7 +341,12 @@ export async function handleApi(request, env) {
   }
   if (path === "/api/pay/status") {
     const lane = paymentLane(env);
-    return json({ keysBound: Boolean(lane.secretKey), mode: lane.mode });
+    // The products are the ids this environment's checkout charges with, read
+    // from the same config chargeCheckout reads (owner-accounts.md, "status").
+    const products = {};
+    if (env.PAYMENT_PRICE_WORKSPACE) products.workspace = String(env.PAYMENT_PRICE_WORKSPACE);
+    if (env.PAYMENT_PRICE_WORKSPACE_ANNUAL) products["workspace-annual"] = String(env.PAYMENT_PRICE_WORKSPACE_ANNUAL);
+    return json({ keysBound: Boolean(lane.secretKey), mode: lane.mode, project: env.SHIPSITE_PROJECT_ID || "", products });
   }
   if (path === "/api/pay/checkout" && request.method === "POST") {
     return chargeCheckout(request, env);
@@ -405,9 +468,12 @@ async function chargeCheckout(request, env) {
   const priceId = tier === "workspace-annual" ? env.PAYMENT_PRICE_WORKSPACE_ANNUAL : tier === "workspace" ? env.PAYMENT_PRICE_WORKSPACE : "";
   if (!sid) return json({ error: "visit_id_required" }, 400);
   if (!tier || !priceId) return json({ error: "plan_not_chargeable" }, 503);
-  // Stripe Checkout (the plan's provider): the visit's id rides in the session
-  // and the subscription's metadata as shipsite_sid, so the webhook can write
-  // the purchase with it.
+  // The opaque order this checkout grants: the provider carries it back on the
+  // session, the subscription and the payment intent, and fulfillment matches
+  // it by order_id and the project tag.
+  const orderBytes = new Uint8Array(12);
+  crypto.getRandomValues(orderBytes);
+  const orderId = "ord_" + [...orderBytes].map((b) => b.toString(16).padStart(2, "0")).join("");
   const params = new URLSearchParams({
     mode: "subscription",
     "line_items[0][price]": priceId,
@@ -417,8 +483,16 @@ async function chargeCheckout(request, env) {
     client_reference_id: sid,
     "metadata[shipsite_sid]": sid,
     "metadata[shipsite_tier_id]": tier,
+    "metadata[shipsite_project_id]": env.SHIPSITE_PROJECT_ID || "",
+    "metadata[order_id]": orderId,
     "subscription_data[metadata][shipsite_sid]": sid,
     "subscription_data[metadata][shipsite_tier_id]": tier,
+    "subscription_data[metadata][shipsite_project_id]": env.SHIPSITE_PROJECT_ID || "",
+    "subscription_data[metadata][order_id]": orderId,
+    "payment_intent_data[metadata][shipsite_sid]": sid,
+    "payment_intent_data[metadata][shipsite_tier_id]": tier,
+    "payment_intent_data[metadata][shipsite_project_id]": env.SHIPSITE_PROJECT_ID || "",
+    "payment_intent_data[metadata][order_id]": orderId,
   });
   const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST",
@@ -473,21 +547,78 @@ async function payWebhook(request, env) {
   }
   let event = null;
   try { event = JSON.parse(raw); } catch { event = null; }
-  if (!event?.type || !env.DB) return json({ error: "invalid_event" }, 400);
+  if (!event?.type) return json({ error: "invalid_event" }, 400);
+  // Signature verified above; the shared fulfillment runs below and reports
+  // success only after its DB writes commit, so Stripe retries on failure.
+  let outcome = null;
+  try {
+    outcome = await fulfillStripeEvent(event, env);
+  } catch {
+    return json({ error: "fulfillment_failed" }, 503);
+  }
+  if (!outcome || outcome.received !== true) return json({ error: "fulfillment_failed" }, 503);
+  return json(outcome);
+}
+
+// Dedupe storage shared by /api/pay/webhook and the platform relay
+// (/api/pay/relay): one row per Stripe event id, so the same notification
+// delivered to either address — or retried to the other — grants once.
+const relayDedupeReady = new WeakMap();
+async function ensureRelayDedupe(db) {
+  let pending = relayDedupeReady.get(db);
+  if (!pending) {
+    pending = db.prepare(
+      "CREATE TABLE IF NOT EXISTS shipsite_relay_events (event_id TEXT PRIMARY KEY, event_type TEXT NOT NULL, processed_at_ms INTEGER NOT NULL)"
+    ).run().catch((error) => { relayDedupeReady.delete(db); throw error; });
+    relayDedupeReady.set(db, pending);
+  }
+  return pending;
+}
+
+// Fulfillment for an ALREADY VERIFIED Stripe event: /api/pay/webhook checks
+// STRIPE_WEBHOOK_SECRET (the lane's PAYMENT_*_WEBHOOK_SECRET) and the platform
+// relay checks OWNER_RELAY_SECRET — no signature check lives here. Returns
+// { received: true } only after the DB writes commit; throws or returns false
+// on failure, so the relay records its receipt only then. Dedupe runs two
+// ways: by Stripe event id (shared table above) and by business effect (the
+// subscription upsert is idempotent, and the purchase funnel events are
+// written only on the first grant of that order).
+export async function fulfillStripeEvent(event, env) {
+  if (!event || typeof event.type !== "string" || !env.DB) return false;
+  const object = event.data?.object || {};
+  // A notification tagged for another project is acknowledged without side
+  // effects; this project's own events fulfill as normal.
+  const projectId = String(env.SHIPSITE_PROJECT_ID || "");
+  const tagged = object?.metadata?.shipsite_project_id;
+  if (projectId && tagged != null && tagged !== "" && String(tagged) !== projectId) {
+    return { received: true };
+  }
+  await ensureRelayDedupe(env.DB);
+  const eventId = /^evt_/.test(String(event.id || "")) ? String(event.id) : "";
+  if (eventId) {
+    const seen = await env.DB.prepare("SELECT event_id FROM shipsite_relay_events WHERE event_id = ?").bind(eventId).first();
+    if (seen) return { received: true, duplicate: true };
+  }
+  const lane = paymentLane(env);
+  await ensureEventsTable(env.DB);
   // The purchase keeps the visit's id: metadata.shipsite_sid is written as the
   // row's sid, so the funnel reads end to end (visit -> checkout -> paying
-  // Workspace).
-  await ensureEventsTable(env.DB);
+  // Workspace). The visit's id is read back from the order's metadata right
+  // where the purchase is written: the checkout put it there as shipsite_sid
+  // (and in the session's client_reference_id).
   if (event.type === "checkout.session.completed") {
-    const session = event.data?.object || {};
+    const session = object;
     const providerSub = String(session.subscription || "");
-    // The visit's id is read back from the order's metadata right where the
-    // purchase is written: the checkout put it there as shipsite_sid (and in
-    // the session's client_reference_id), so the paying visit stays traceable.
     const sid = /^[0-9a-f]{16}$/.test(String(session.metadata?.shipsite_sid || "")) ? String(session.metadata.shipsite_sid) : String(session.client_reference_id || "").slice(0, 64);
     const tier = String(session.metadata?.shipsite_tier_id || "workspace").slice(0, 40);
     const amountUsd = session.currency && session.currency !== "usd" ? null : Math.round(Number(session.amount_total || 0)) / 100;
+    let firstGrant = true;
     if (providerSub) {
+      // Business-effect dedupe: if this order's subscription row already
+      // exists (granted through the relay first, a different event id), only
+      // the status is refreshed — the purchase is not written twice.
+      const existing = await env.DB.prepare("SELECT id FROM subscriptions WHERE id = ?").bind(providerSub.slice(0, 120)).first();
+      firstGrant = !existing;
       await env.DB.prepare(
         "INSERT INTO subscriptions (id, tier_id, status, provider_customer, provider_subscription, sid) VALUES (?, ?, 'active', ?, ?, ?) " +
         "ON CONFLICT(id) DO UPDATE SET status = 'active', tier_id = excluded.tier_id, provider_customer = excluded.provider_customer, sid = excluded.sid"
@@ -501,26 +632,32 @@ async function payWebhook(request, env) {
     }
     // The plan is granted, so the funnel's money events are written here, by
     // the Worker, with that visit's id (owner-accounts.md, "Events").
-    const props = { plan: tier, amount_usd: amountUsd, test: lane.mode === "test" };
-    await env.DB.batch([
-      funnelEvent(env, "checkout_completed", props, sid),
-      funnelEvent(env, "purchase", props, sid),
-    ]);
+    if (firstGrant) {
+      const props = { plan: tier, amount_usd: amountUsd, test: lane.mode === "test" };
+      await env.DB.batch([
+        funnelEvent(env, "checkout_completed", props, sid),
+        funnelEvent(env, "purchase", props, sid),
+      ]);
+    }
   } else if (event.type === "charge.refunded") {
-    const charge = event.data?.object || {};
+    const charge = object;
     const sid = /^[0-9a-f]{16}$/.test(String(charge.metadata?.shipsite_sid || "")) ? String(charge.metadata.shipsite_sid) : "";
     await env.DB.batch([
       funnelEvent(env, "refund", { amount_usd: Math.round(Number(charge.amount_refunded || 0)) / 100, test: lane.mode === "test" }, sid),
     ]);
   } else if (event.type === "customer.subscription.updated" || event.type === "customer.subscription.deleted") {
-    const sub = event.data?.object || {};
+    const sub = object;
     const status = event.type === "customer.subscription.deleted" ? "canceled" : String(sub.status || "past_due");
     const periodEnd = sub.current_period_end ? new Date(Number(sub.current_period_end) * 1000).toISOString() : null;
     await env.DB.prepare(
       "UPDATE subscriptions SET status = ?, current_period_end = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE provider_subscription = ?"
     ).bind(status.slice(0, 40), periodEnd, String(sub.id || "").slice(0, 120)).run();
   }
-  return json({ received: true });
+  if (eventId) {
+    await env.DB.prepare("INSERT OR IGNORE INTO shipsite_relay_events (event_id, event_type, processed_at_ms) VALUES (?, ?, ?)")
+      .bind(eventId, String(event.type || "").slice(0, 120), Date.now()).run();
+  }
+  return { received: true };
 }
 
 

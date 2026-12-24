@@ -188,7 +188,9 @@ async function retainedStyle(request, response, env, ctx) {
   return response;
 }
 
-import { handleApi } from "./backend/api.mjs";
+import { handleApi, fulfillStripeEvent } from "./backend/api.mjs";
+import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
+import { handleShipsiteRelay } from "./lib/shipsite-relay.mjs";
 
 export default {
   async fetch(request, env, ctx) {
@@ -197,6 +199,14 @@ export default {
     const domainUrl = domainRedirectFor(request.url, env.SHIPSITE_ENVIRONMENT);
     if (domainUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: domainUrl, "Cache-Control": "public, max-age=3600" } });
     const url = new URL(request.url);
+    // The platform's sign-in and payment-relay modules answer their own routes
+    // first (/api/auth/google/*, /api/pay/relay); everything else, including
+    // /api/auth/me, /api/auth/logout and /api/pay/webhook, falls through to the
+    // site's own handlers below.
+    const authResponse = await handleShipsiteAuth(request, env, { projectId: env.SHIPSITE_PROJECT_ID });
+    if (authResponse) return authResponse;
+    const relayResponse = await handleShipsiteRelay(request, env, { projectId: env.SHIPSITE_PROJECT_ID, fulfill: (event, e) => fulfillStripeEvent(event, e) });
+    if (relayResponse) return relayResponse;
     if (url.pathname.startsWith("/api/")) {
       const api = await handleApi(request, env);
       if (api) return api;
