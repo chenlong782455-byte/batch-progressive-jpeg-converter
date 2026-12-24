@@ -158,11 +158,11 @@
       "items": [
         {
           "title": "Why the name clash costs a file",
-          "body": "A 4-file batch should come back as 4 files. Because vayce.app gave the PNG and the WebP output the same name, batch_photo_progressive.jpg, only one of them can survive under that name — the ZIP arrives with 3 files and the batch is silently short one. Distinct, queue-order names are what keep every output reachable, which is how [this site's batch tool](/) names the ZIP it builds: the same names the queue showed, with duplicates numbered instead of overwritten."
+          "body": "Because vayce.app gave the PNG and the WebP output the same name, batch_photo_progressive.jpg, only one of them can survive under that name — the ZIP arrives with 3 files and the batch is silently short one. Distinct, queue-order names are what keep every output reachable, which is how [this site's batch tool](/) names the ZIP it builds: the same names the queue showed, with duplicates numbered instead of overwritten."
         },
         {
           "title": "Run the same test on your own batch",
-          "body": "Drop a baseline JPG, a progressive JPG, a PNG and a WebP of one photo into [the batch tool](/), take the ZIP, and open it: the 4 files are there under 4 distinct names, each one byte-verified in your browser before the download. Nothing uploads, so the test runs on whatever files you already have."
+          "body": "Drop a baseline JPG, a progressive JPG, a PNG and a WebP of one photo into [the batch tool](/), take the ZIP, and open it: every output is there under its own distinct name, each one byte-verified in your browser before the download. Nothing uploads, so the test runs on whatever files you already have."
         }
       ]
     },
