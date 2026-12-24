@@ -19,7 +19,21 @@
     {
       "id": "hex-header",
       "title": "A real example: the file header in hex, and the scans before and after",
-      "body": "One photo from the sample batch, earth.jpg (1920 × 1920, 564,059 bytes), read byte by byte. The front of the file is a list of tagged segments: FF D8 opens it, the quantization and Huffman tables follow as FF DB and FF C4 segments, and the frame marker states the scan layout. After the run the frame header has changed in exactly one byte — C0 to C2 — and the single scan has become ten: a DC-only first pass, then refinement passes. The dimensions (07 80 = 1920), the components and every table are carried over."
+      "body": "One photo from the sample batch, earth.jpg (1920 × 1920, 564,059 bytes), read byte by byte before and after the run:",
+      "items": [
+        {
+          "title": "The front of the file",
+          "body": "A list of tagged segments: FF D8 opens it, the quantization and Huffman tables follow as FF DB and FF C4 segments, and the frame marker states the scan layout."
+        },
+        {
+          "title": "After the run",
+          "body": "The frame header has changed in exactly one byte — C0 to C2 — and the single scan has become ten: a DC-only first pass, then refinement passes."
+        },
+        {
+          "title": "Carried over",
+          "body": "The dimensions (07 80 = 1920), the components and every table."
+        }
+      ]
     },
     {
       "id": "run-the-batch",

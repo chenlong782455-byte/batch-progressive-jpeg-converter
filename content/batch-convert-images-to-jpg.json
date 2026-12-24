@@ -13,7 +13,7 @@
     {
       "id": "one-run-to-jpg",
       "title": "The direct answer: batch JPG conversion happens in your browser, in one run",
-      "body": "You select a folder of mixed PNG, WebP and JPEG files, and the browser converts every one of them to JPG in a single run. Nothing is uploaded: once the page has loaded, the whole run works offline, and the files never leave your device. A file that fails to decode is reported on its own row and does not block or discard the rest of the batch."
+      "body": "A file that fails to decode is reported on its own row and does not block or discard the rest of the batch. Nothing is uploaded: once the page has loaded, the whole run works offline, and the files never leave your device."
     },
     {
       "id": "options",
@@ -53,7 +53,7 @@
     {
       "id": "jpeg-converter-for-any-batch",
       "title": "JPEG converter for any batch of images",
-      "body": "This page is the site's general JPEG converter: drop any mix of JPEG, PNG and WebP files into one queue, pick one quality, and take the whole batch back as a single ZIP. Every output is verified before you download it — the tool re-reads the finished bytes and confirms the JPEG start of frame, so a row only offers a file it has proven is a real JPEG in the mode you asked for. Server-upload converters cap a queue at around 30 files or 30 MB and hold your images on their machines while they work; this one has no file-count or size cap, because nothing is uploaded — the run happens in your browser, and the files never leave your device. If your batch is already JPEG and you want it delivered as [progressive JPEG](/progressive-jpeg/), that scan-structure edit is the [homepage batch progressive converter](/)'s job — one select away in the same queue."
+      "body": "Every output is verified before you download it — the tool re-reads the finished bytes and confirms the JPEG start of frame, so a row only offers a file it has proven is a real JPEG in the mode you asked for. Server-upload converters cap a queue at around 30 files or 30 MB and hold your images on their machines while they work; this one has no file-count or size cap, because nothing is uploaded — the run happens in your browser, and the files never leave your device. If your batch is already JPEG and you want it delivered as [progressive JPEG](/progressive-jpeg/), that scan-structure edit is the [homepage batch progressive converter](/)'s job — one select away in the same queue."
     },
     {
       "id": "hand-off",

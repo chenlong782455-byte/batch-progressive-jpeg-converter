@@ -113,6 +113,7 @@ export default function ProgressiveJpegPage({ config, content, route }: NativeRo
           {hex && (
             <Section id={hex.id} title={hex.title} aside={hexAside}>
               <p>{renderCopy(hex.body)}</p>
+              {hex.items && <Points items={hex.items} />}
             </Section>
           )}
           {run && (
