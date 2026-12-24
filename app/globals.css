@@ -8,7 +8,7 @@ header{display:flex;align-items:center;gap:24px;min-height:64px;height:auto;posi
 nav{display:flex;gap:18px}nav a{color:var(--text);text-decoration:none;font-weight:600}
 .account{margin-left:auto;color:var(--text);font-weight:600}
 h1{font:700 56px/0.95 var(--heading);margin:8px 0 4px;text-wrap:balance}
-.lede{margin:0 0 12px;max-width:880px;text-wrap:balance}
+.lede{margin:0 0 12px;max-width:var(--ss-measure,66ch);text-wrap:balance}
 h2,h3{text-wrap:balance}p,li{text-wrap:pretty}
 .tool{background:var(--surface);border-radius:8px;padding:12px 14px}
 	.tool .stage{padding:0;box-shadow:none}
@@ -60,6 +60,9 @@ button.dl:hover{background:var(--accent);color:#fff}button.dl:disabled{opacity:.
 .tablewrap td{text-align:left}
 .lesson ol,.check-page article ol{list-style:none;counter-reset:step;display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;margin:18px 0;padding:0}
 .lesson ol>li:last-child:nth-child(odd),.check-page article ol>li:last-child:nth-child(odd){grid-column:1/-1}
+/* ss-points[data-columns="3"] collapses to 2 tracks between the 36rem and 56rem container steps
+   (frame.css): an odd last item would sit alone in a half-width row — span it across both. */
+@container (min-width:36rem) and (max-width:55.9375rem){.ss-points[data-columns="3"]>li:last-child:nth-child(odd){grid-column:1/-1}}
 .lesson ol li,.check-page article ol li{counter-increment:step;position:relative;margin:0;padding:12px 14px 12px 44px;background:var(--surface);border-radius:8px}
 .lesson ol li::before,.check-page article ol li::before{content:counter(step,decimal-leading-zero);position:absolute;left:14px;top:13px;font:700 15px var(--heading);color:var(--accent)}
 .lesson ol li>strong:first-child,.check-page article ol li>strong:first-child{display:block;margin:0 0 4px}
