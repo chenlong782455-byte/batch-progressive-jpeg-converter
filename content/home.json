@@ -53,7 +53,27 @@
       "items": [
         {
           "title": "The bytes from one real 12-file run",
-          "body": "A mixed folder of 12 files — four baseline JPEGs (SOF0), four PNGs, three WebPs, and one JPEG already progressive (SOF2) — came out as 12 JPEGs, and all 12 re-read as SOF2 before their downloads unlocked. The four baseline JPEGs took the coefficient path and got 2.3–7.7 KB smaller each; the four PNGs re-encoded from 1.36–1.76 MB to 91–153 KB; the three small WebPs grew by 34–42 KB, because a fresh JPEG of a small image is larger than its WebP; the already-progressive file came back as its original bytes, unchanged. The folder went from 7,490,867 bytes in to 2,956,109 bytes out — about 60% less."
+          "body": "A mixed folder — four baseline JPEGs (SOF0), four PNGs, three WebPs, and one JPEG already progressive (SOF2) — came out as 12 JPEGs, and all 12 re-read as SOF2 before their downloads unlocked."
+        },
+        {
+          "title": "What each kind of file became",
+          "body": "The four baseline JPEGs took the coefficient path and got 2.3–7.7 KB smaller each."
+        },
+        {
+          "title": "The four PNGs re-encoded smallest",
+          "body": "They went from 1.36–1.76 MB to 91–153 KB each."
+        },
+        {
+          "title": "The three small WebPs grew",
+          "body": "By 34–42 KB each: a fresh JPEG of a small image is larger than its WebP."
+        },
+        {
+          "title": "The already-progressive file was untouched",
+          "body": "It came back as its original bytes, unchanged."
+        },
+        {
+          "title": "The whole folder: about 60% less",
+          "body": "7,490,867 bytes in, 2,956,109 bytes out."
         },
         {
           "title": "How to verify the result yourself",
@@ -293,7 +313,7 @@
   "faq": [
     {
       "question": "What does a batch progressive JPEG converter do?",
-      "answer": "It turns every image in a folder into a JPEG whose bytes are arranged in progressive scans, so the file's start-of-frame marker reads SOF2 instead of the baseline SOF0. In a real 12-file run here — four baseline JPEGs, four PNGs, three WebPs, and one already-progressive JPEG — all 12 outputs re-read as SOF2 before their downloads unlocked, and the folder went from 7,490,867 bytes to 2,956,109. [How the check works](/how-it-checks/) shows how to read the marker in any file yourself."
+      "answer": "It turns every image in a folder into a JPEG whose bytes are arranged in progressive scans, so the file's start-of-frame marker reads SOF2 instead of the baseline SOF0. The measured bytes of one real 12-file run are in [the direct answer above](#direct-answer); [How the check works](/how-it-checks/) shows how to read the marker in any file yourself."
     },
     {
       "question": "Will a progressive file always be smaller?",
@@ -339,7 +359,7 @@
             "name": "What does a batch progressive JPEG converter do?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "It turns every image in a folder into a JPEG whose bytes are arranged in progressive scans, so the file's start-of-frame marker reads SOF2 instead of the baseline SOF0. In a real 12-file run here — four baseline JPEGs, four PNGs, three WebPs, and one already-progressive JPEG — all 12 outputs re-read as SOF2 before their downloads unlocked, and the folder went from 7,490,867 bytes to 2,956,109."
+              "text": "It turns every image in a folder into a JPEG whose bytes are arranged in progressive scans, so the file's start-of-frame marker reads SOF2 instead of the baseline SOF0. The measured bytes of one real 12-file run are in the direct answer section of the same page."
             }
           },
           {

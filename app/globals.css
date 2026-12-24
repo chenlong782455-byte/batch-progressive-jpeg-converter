@@ -59,6 +59,7 @@ button.dl:hover{background:var(--accent);color:#fff}button.dl:disabled{opacity:.
 .tablewrap th{white-space:nowrap;min-width:max-content;text-align:left}
 .tablewrap td{text-align:left}
 .lesson ol,.check-page article ol{list-style:none;counter-reset:step;display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;margin:18px 0;padding:0}
+.lesson ol>li:last-child:nth-child(odd),.check-page article ol>li:last-child:nth-child(odd){grid-column:1/-1}
 .lesson ol li,.check-page article ol li{counter-increment:step;position:relative;margin:0;padding:12px 14px 12px 44px;background:var(--surface);border-radius:8px}
 .lesson ol li::before,.check-page article ol li::before{content:counter(step,decimal-leading-zero);position:absolute;left:14px;top:13px;font:700 15px var(--heading);color:var(--accent)}
 .lesson ol li>strong:first-child,.check-page article ol li>strong:first-child{display:block;margin:0 0 4px}
