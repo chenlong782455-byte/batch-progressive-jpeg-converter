@@ -28,6 +28,8 @@ type Item = {
   outName?: string;
   outBlob?: Blob;
   error?: string;
+  /** True when the failure cannot succeed on retry (unreadable, unsupported, damaged, encode-size). */
+  permanent?: boolean;
 };
 
 const EXAMPLE = {
@@ -372,13 +374,20 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
     return code === 'unconfirmed' || /exit/i.test(code);
   }
 
+  // A failure no retry can fix: the source is unreadable, unsupported or damaged, or the
+  // image exceeds the encoder's size limit. Such rows get a replace hint, not a retry button.
+  function isPermanent(code: string) {
+    const message = failureMessage(code);
+    return message === t.unreadable || message === t.unsupported || message === t.damaged || message === t.encodeSize;
+  }
+
   // One file's conversion. Returns the finished row on success, or the failure
   // reason so the caller keeps it beside the file. A transient failure (the
   // encode ran but the start of frame did not confirm, or the worker's codec
   // died mid-run) is retried once with the same settings before the row is
   // marked failed; `recovered` says that retry brought the file back, so the
   // caller can log the recovery on the job's tool_job event.
-  async function processOne(item: Item, liveMode: Mode, qualityNumber: number, widthNumber: number, liveBackground: string, taken: Set<string>): Promise<{ next?: Item; message?: string; recovered?: boolean }> {
+  async function processOne(item: Item, liveMode: Mode, qualityNumber: number, widthNumber: number, liveBackground: string, taken: Set<string>): Promise<{ next?: Item; message?: string; permanent?: boolean; recovered?: boolean }> {
     setItems((cur) => cur.map((row) => row.id === item.id ? { ...row, state: 'reading', error: undefined } : row));
     let recovered = false;
     for (let attempt = 0; ; attempt += 1) {
@@ -411,7 +420,7 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
           recovered = true;
           continue;
         }
-        return { message: failureMessage(code) };
+        return { message: failureMessage(code), permanent: isPermanent(code) };
       }
     }
   }
@@ -474,7 +483,7 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
           setItems((cur) => cur.map((row) => row.id === item.id ? result.next! : row));
           if (result.recovered) recovered += 1;
         } else {
-          setItems((cur) => cur.map((row) => row.id === item.id ? { ...row, state: 'failed', error: result.message } : row));
+          setItems((cur) => cur.map((row) => row.id === item.id ? { ...row, state: 'failed', error: result.message, permanent: result.permanent || undefined } : row));
         }
         completed += 1;
         setDoneCount(completed);
@@ -503,7 +512,7 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
         doneRows.push(result.next);
         setItems((cur) => cur.map((row) => row.id === item.id ? result.next! : row));
       } else {
-        setItems((cur) => cur.map((row) => row.id === item.id ? { ...row, state: 'failed', error: result.message } : row));
+        setItems((cur) => cur.map((row) => row.id === item.id ? { ...row, state: 'failed', error: result.message, permanent: result.permanent || undefined } : row));
       }
       setDoneCount(1);
       await rebuildZip(doneRows, items.length);
@@ -537,7 +546,7 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
           setItems((cur) => cur.map((row) => row.id === item.id ? result.next! : row));
           if (result.recovered) recovered += 1;
         } else {
-          setItems((cur) => cur.map((row) => row.id === item.id ? { ...row, state: 'failed', error: result.message } : row));
+          setItems((cur) => cur.map((row) => row.id === item.id ? { ...row, state: 'failed', error: result.message, permanent: result.permanent || undefined } : row));
         }
         completed += 1;
         setDoneCount(completed);
@@ -626,6 +635,8 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
 
   const label = phase === 'processing' ? t.working : canStart || phase === 'result' ? t.start : t.missing;
   const dataState = phase === 'processing' ? 'working' : phase === 'result' ? (summary.ok > 0 ? 'success' : 'error') : items.length ? 'ready' : 'empty';
+  const failedRows = items.filter((item) => item.state === 'failed');
+  const retryableFailed = failedRows.some((item) => !item.permanent);
 
   useEffect(() => {
     const surface = toolRef.current?.closest<HTMLElement>('[data-capability="batch-jpeg"][data-operation="client-image"]');
@@ -730,12 +741,21 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
         >
           {label}
         </button>
-        {zipUrl && (
-          <a data-zip="batch" href={zipUrl} download={zipPartial ? 'partial-batch.zip' : 'batch.zip'} onClick={() => track('export', { files: zipFiles, kind: zipPartial ? 'partial-zip' : 'zip', mode })}>
-            {zipPartial ? t.partial : t.zip} · {zipFiles} {t.zipCount}
+        {zipPartial ? (
+          <div className="zip-partial-warning">
+            <strong>{t.partialWarning}</strong>
+            {zipUrl && (
+              <a data-zip="batch" href={zipUrl} download="partial-batch.zip" onClick={() => track('export', { files: zipFiles, kind: 'partial-zip', mode })}>
+                {t.partial} · {zipFiles} {t.zipCount}
+              </a>
+            )}
+            <p>{t.partialNote}</p>
+          </div>
+        ) : zipUrl ? (
+          <a data-zip="batch" href={zipUrl} download="batch.zip" onClick={() => track('export', { files: zipFiles, kind: 'zip', mode })}>
+            {t.zip} · {zipFiles} {t.zipCount}
           </a>
-        )}
-        {zipPartial && <p>{t.partialNote}</p>}
+        ) : null}
         {phase === 'result' && summary.ok > 0 && (
           <div className="delivery-save">
             <button type="button" className="quiet" onClick={() => void saveDelivery()}>{t.saveDelivery}</button>
@@ -747,8 +767,15 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
       <div className="result" role="status" data-tool-output="" data-state={phase === 'result' ? (summary.ok > 0 ? 'success' : 'error') : phase === 'processing' ? 'working' : 'waiting'}>
         <strong>{t.resultReady}</strong>
         <p>{summary.ok} {t.ok}, {summary.failed} {t.failed}</p>
+        {phase === 'result' && failedRows.length > 0 && (
+          <ul className="failed-list">
+            {failedRows.map((item) => <li key={item.id}>{item.name} — {item.error}</li>)}
+          </ul>
+        )}
         {phase === 'result' && summary.failed > 0 && (
-          <button type="button" className="quiet" onClick={() => void retryFailed()}>{t.retryFailed}</button>
+          retryableFailed
+            ? <button type="button" className="quiet" onClick={() => void retryFailed()}>{t.retryFailed}</button>
+            : <p className="hint">{t.allPermanent}</p>
         )}
         {summary.ok > 0 && <p data-verified-markers="">{items.filter((item) => item.state === 'done').map((item) => item.marker === 'SOF2' ? 'Progressive JPEG (SOF2)' : item.marker === 'SOF0' ? 'Baseline JPEG (SOF0)' : item.marker).filter(Boolean).join(' ')}</p>}
       </div>
@@ -761,7 +788,9 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
             </span>
             {item.state === 'done' && item.outUrl && <a href={item.outUrl} download={item.outName} onClick={() => track('export', { files: 1, kind: 'file', mode })}>{t.download}</a>}
             {item.state === 'failed' && phase !== 'processing' && (
-              <button type="button" className="quiet" onClick={() => void retryOne(item)}>{t.retryOne}</button>
+              item.permanent
+                ? <span className="hint" data-permanent="true">{t.retryHopeless}</span>
+                : <button type="button" className="quiet" onClick={() => void retryOne(item)}>{t.retryOne}</button>
             )}
             <button type="button" className="quiet" onClick={() => setItems((cur) => cur.filter((row) => row.id !== item.id))}>{t.remove}</button>
           </li>
