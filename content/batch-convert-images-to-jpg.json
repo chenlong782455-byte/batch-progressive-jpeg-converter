@@ -53,7 +53,17 @@
     {
       "id": "jpeg-converter-for-any-batch",
       "title": "JPEG converter for any batch of images",
-      "body": "Every output is verified before you download it — the tool re-reads the finished bytes and confirms the JPEG start of frame, so a row only offers a file it has proven is a real JPEG in the mode you asked for. Server-upload converters cap a queue at around 30 files or 30 MB and hold your images on their machines while they work; this one has no file-count or size cap, because nothing is uploaded — the run happens in your browser, and the files never leave your device. If your batch is already JPEG and you want it delivered as [progressive JPEG](/progressive-jpeg/), that scan-structure edit is the [homepage batch progressive converter](/)'s job — one select away in the same queue."
+      "body": "Every output is verified before you download it — the tool re-reads the finished bytes and confirms the JPEG start of frame, so a row only offers a file it has proven is a real JPEG in the mode you asked for.",
+      "items": [
+        {
+          "title": "No file-count or size cap, nothing uploaded",
+          "body": "Server-upload converters cap a queue at around 30 files or 30 MB and hold your images on their machines while they work; this one has no file-count or size cap, because nothing is uploaded — the run happens in your browser, and the files never leave your device."
+        },
+        {
+          "title": "Already JPEG, want progressive delivery?",
+          "body": "If your batch is already JPEG and you want it delivered as [progressive JPEG](/progressive-jpeg/), that scan-structure edit is the [homepage batch progressive converter](/)'s job — one select away in the same queue."
+        }
+      ]
     },
     {
       "id": "hand-off",
