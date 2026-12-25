@@ -5,6 +5,7 @@ html:root{--ss-measure:66ch}
 .check-page .ss-scroll > table{inline-size:max-content}
 .check-page .ss-scroll:focus-visible{outline:2px solid var(--accent,var(--ss-accent,#06c));outline-offset:2px}
 .page-return{margin:1.5rem 0 2rem;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.page-meta{max-width:60ch;margin-inline:auto}
 .check-page>article>section:not(.ss-section),.check-page .questions{max-width:66ch;margin-inline:auto}
 .check-page .check-tool{max-width:none;margin-left:0;margin-right:0}
 .about-method,.account-explain{display:grid;gap:28px;margin-top:28px}.checkout-steps{display:grid;gap:28px;margin:0;max-width:none}

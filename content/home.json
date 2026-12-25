@@ -177,8 +177,16 @@
     {
       "id": "two-paths",
       "title": "Two paths in the sample: coefficient passthrough vs re-encode, which files take which",
-      "body": "The sample's five files split across three outcomes, and every row is labelled with the path it took. A JPEG that needs only its scan layout rewritten takes the coefficient path: the converter rewrites the scan structure and passes the existing DCT coefficients through unchanged, so the pixels are never recomputed and no quality is lost. Everything else takes the re-encode path: the image is decoded to pixels and a fresh progressive JPEG is written, which is a lossy step.",
+      "body": "The sample's five files split across three outcomes, and every row is labelled with the path it took.",
       "items": [
+        {
+          "title": "The coefficient path: pixels never recomputed",
+          "body": "A JPEG that needs only its scan layout rewritten takes the coefficient path: the converter rewrites the scan structure and passes the existing DCT coefficients through unchanged, so the pixels are never recomputed and no quality is lost."
+        },
+        {
+          "title": "The re-encode path: a lossy fresh write",
+          "body": "Everything else takes the re-encode path: the image is decoded to pixels and a fresh progressive JPEG is written, which is a lossy step."
+        },
         {
           "title": "Coefficient passthrough",
           "body": "hero.jpg: a valid JPEG with no quality value or width limit set, only a scan-mode change. [Prepare the image](#quality) lists the settings that would push a JPEG onto the re-encode path instead."
