@@ -38,7 +38,7 @@
     {
       "id": "outputs",
       "title": "Download each JPEG, or take the whole batch as one ZIP",
-      "body": "When the run finishes, every converted file keeps its source name with the .jpg extension and can be downloaded on its own, or the whole batch can leave in one ZIP download. A failed or unreadable file never blocks the rest: it gets its own per-file message on its row, the batch continues around it, and you can see exactly which item to fix or re-drop."
+      "body": "When the run finishes, every converted file keeps its source name with the .jpg extension and can be downloaded on its own, or the whole batch can leave in one ZIP download. Each row's verdict comes from re-reading the finished bytes, not from the setting — the same check the [progressive jpeg checker](/how-it-checks/) explains. A failed or unreadable file never blocks the rest: it gets its own per-file message on its row, the batch continues around it, and you can see exactly which item to fix or re-drop."
     },
     {
       "id": "same-engine",
