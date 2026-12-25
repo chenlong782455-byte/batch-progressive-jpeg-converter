@@ -34,6 +34,8 @@ export const uiStrings = {
   processing: "Converting the batch",
   resultReady: "Verified results",
   zipCount: "files in this ZIP",
+  savedFileNote: "Saved {name} — check your downloads folder.",
+  savedZipNote: "Saved {name} ({n} files).",
   partialNote: "Some files failed. This ZIP contains only the verified files.",
   retryHopeless: "This file will fail the same way again — replace or remove it.",
   allPermanent: "Every failed file cannot be converted — replace or remove it to finish the batch.",

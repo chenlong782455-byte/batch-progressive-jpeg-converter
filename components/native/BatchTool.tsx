@@ -162,6 +162,18 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
   const [limitReason, setLimitReason] = useState<'presets_limit' | 'delivery_limit' | null>(null);
   const [presetNote, setPresetNote] = useState('');
   const [deliveryNote, setDeliveryNote] = useState('');
+  // A second click on the same download within two seconds is an impatient double
+  // click, not a second export: ignore it and show where the first copy went.
+  const lastDownloadRef = useRef<{ key: string; at: number }>({ key: '', at: 0 });
+  const [downloadNote, setDownloadNote] = useState('');
+  function downloadGuard(key: string, note: string, onFirst: () => void) {
+    const now = Date.now();
+    const last = lastDownloadRef.current;
+    if (last.key === key && now - last.at < 2000) return;
+    lastDownloadRef.current = { key, at: now };
+    onFirst();
+    setDownloadNote(note);
+  }
   // Mirror of the queue for async handlers: a batch-level failure reads the rows that are
   // verified right now, without a stale closure.
   const itemsRef = useRef<Item[]>([]);
@@ -745,14 +757,14 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
           <div className="zip-partial-warning">
             <strong>{t.partialWarning}</strong>
             {zipUrl && (
-              <a data-zip="batch" href={zipUrl} download="partial-batch.zip" onClick={() => track('export', { files: zipFiles, kind: 'partial-zip', mode })}>
+              <a data-zip="batch" href={zipUrl} download="partial-batch.zip" onClick={() => downloadGuard('zip', t.savedZipNote.replace('{name}', 'partial-batch.zip').replace('{n}', String(zipFiles)), () => track('export', { files: zipFiles, kind: 'partial-zip', mode }))}>
                 {t.partial} · {zipFiles} {t.zipCount}
               </a>
             )}
             <p>{t.partialNote}</p>
           </div>
         ) : zipUrl ? (
-          <a data-zip="batch" href={zipUrl} download="batch.zip" onClick={() => track('export', { files: zipFiles, kind: 'zip', mode })}>
+          <a data-zip="batch" href={zipUrl} download="batch.zip" onClick={() => downloadGuard('zip', t.savedZipNote.replace('{name}', 'batch.zip').replace('{n}', String(zipFiles)), () => track('export', { files: zipFiles, kind: 'zip', mode }))}>
             {t.zip} · {zipFiles} {t.zipCount}
           </a>
         ) : null}
@@ -767,6 +779,7 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
       <div className="result" role="status" data-tool-output="" data-state={phase === 'result' ? (summary.ok > 0 ? 'success' : 'error') : phase === 'processing' ? 'working' : 'waiting'}>
         <strong>{t.resultReady}</strong>
         <p>{summary.ok} {t.ok}, {summary.failed} {t.failed}</p>
+        {downloadNote && <p className="hint" role="status">{downloadNote}</p>}
         {phase === 'result' && failedRows.length > 0 && (
           <ul className="failed-list">
             {failedRows.map((item) => <li key={item.id}>{item.name} — {item.error}</li>)}
@@ -786,7 +799,7 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
             <span className="meta">
               {item.state === 'done' && item.marker ? `${item.marker} · ${item.width}×${item.height} · ${item.path === 'unchanged' ? t.unchanged : item.path === 'coefficient' ? t.coefficient : t.reencode} · ${item.delta && item.delta > 0 ? '+' : ''}${item.delta ?? 0}` : item.state === 'failed' ? item.error : item.previewFailed ? t.preview : item.state === 'reading' ? t.inspect : t.queued}
             </span>
-            {item.state === 'done' && item.outUrl && <a href={item.outUrl} download={item.outName} onClick={() => track('export', { files: 1, kind: 'file', mode })}>{t.download}</a>}
+            {item.state === 'done' && item.outUrl && <a href={item.outUrl} download={item.outName ?? item.name} onClick={() => downloadGuard(item.outName ?? item.name, t.savedFileNote.replace('{name}', item.outName ?? item.name), () => track('export', { files: 1, kind: 'file', mode }))}>{t.download}</a>}
             {item.state === 'failed' && phase !== 'processing' && (
               item.permanent
                 ? <span className="hint" data-permanent="true">{t.retryHopeless}</span>
