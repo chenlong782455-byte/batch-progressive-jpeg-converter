@@ -322,10 +322,9 @@ export async function handleApi(request, env) {
     try { body = await request.json(); } catch { body = {}; }
     const events = Array.isArray(body.events) ? body.events : [body];
     const valid = events.filter((e) => e && /^[a-z][a-z0-9_]{1,39}$/.test(String(e.name || e.event || ""))).slice(0, 50);
-    // The funnel's money events are the Worker's own writes (owner-accounts.md,
-    // "Events"): a page that posts one is refused with 400 and nothing is
-    // stored, so a visitor can never fabricate a purchase.
-    if (events.some((e) => e && /^(?:purchase|refund|checkout_started|checkout_completed)$/.test(String(e.name || e.event || "")))) {
+    // Reject the entire batch for server-only events. Local conversions have
+    // no server settlement; optional Workspace summaries are client assertions.
+    if (events.some((e) => e && /^(?:trial_task|purchase|refund|checkout_started|checkout_completed)$/.test(String(e.name || e.event || "")))) {
       return json({ error: "event_not_writable" }, 400);
     }
     if (!env.DB) return json({ error: "events_unavailable" }, 503);
