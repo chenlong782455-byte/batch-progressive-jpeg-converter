@@ -15,7 +15,89 @@ function cookie(value, maxAge) {
   return value ? `${COOKIE}=${value}; ${secure}` : `${COOKIE}=; ${secure}`;
 }
 
-export function sessionId(request) {
+function sessionCookie(token) {
+  return cookie(token, 30 * DAY);
+}
+
+function redirect(location, extra = {}) {
+  const headers = new Headers({ location, "cache-control": "no-store" });
+  for (const [key, value] of Object.entries(extra)) headers.append(key, value);
+  return new Response(null, { status: 303, headers });
+}
+
+function publicPlans() {
+  return Object.fromEntries(Object.entries(PLANS).map(([id, plan]) => [id, { limits: plan.limits }]));
+}
+
+// Cookie-free callers see only the free plan and the public limits every tier
+// publishes. Buyer identity, status and private grants stay behind a verified
+// session. A return URL never supplies that identity.
+async function payPlan(request, env) {
+  const publicAnswer = {
+    paid: false,
+    plan: "free",
+    signedIn: false,
+    limits: PLANS.free.limits,
+    plans: publicPlans(),
+  };
+  const account = await accountFor(env, request);
+  if (!account) return json(publicAnswer);
+  const sub = await env.DB.prepare(
+    "SELECT tier_id, status, current_period_end FROM subscriptions WHERE account_id = ? AND status IN ('active','trialing') ORDER BY updated_at DESC LIMIT 1"
+  ).bind(account.id).first().catch(() => null);
+  if (!sub?.tier_id) return json({ ...publicAnswer, signedIn: true });
+  const planId = String(sub.tier_id);
+  const plan = PLANS[planId] || PLANS.free;
+  return json({
+    paid: planId !== "free",
+    plan: planId,
+    signedIn: true,
+    status: sub.status,
+    currentPeriodEnd: sub.current_period_end || null,
+    limits: plan.limits,
+    plans: publicPlans(),
+  });
+}
+
+// A guest sale is restored only when the verified Google email matches the
+// receipt email stored at fulfillment. A return URL, a typed email, and a
+// different Google account never grant. The buyer cookie is set on the
+// verified session so the same entitlement follows that account.
+async function restorePurchase(request, env) {
+  if (!env.DB) return json({ error: "restore_unavailable" }, 503);
+  const account = await accountFor(env, request);
+  if (!account) {
+    const next = encodeURIComponent("/api/pay/restore");
+    if ((request.headers.get("sec-fetch-mode") || "") === "navigate") {
+      return redirect(origin(request, env) + "/api/auth/google/start?next=" + next);
+    }
+    return json({ error: "sign_in_required", login: "/api/auth/google/start?next=" + next }, 401);
+  }
+  const email = String(account.email || "").trim().toLowerCase();
+  const sub = email
+    ? await env.DB.prepare(
+        "SELECT id, tier_id, status, current_period_end FROM subscriptions WHERE lower(receipt_email) = ? AND status IN ('active','trialing') ORDER BY updated_at DESC LIMIT 1"
+      ).bind(email).first().catch(() => null)
+    : null;
+  if (!sub) {
+    if ((request.headers.get("sec-fetch-mode") || "") === "navigate") {
+      return redirect(origin(request, env) + "/pricing/?restore=none");
+    }
+    return json({ restored: false, plan: "free" });
+  }
+  if (sub && account.id) {
+    await env.DB.prepare("UPDATE subscriptions SET account_id = ?, updated_at = ? WHERE id = ?")
+      .bind(account.id, new Date().toISOString(), sub.id).run().catch(() => null);
+  }
+  const token = sessionId(request);
+  const headers = token ? { "Set-Cookie": sessionCookie(token) } : {};
+  if ((request.headers.get("sec-fetch-mode") || "") === "navigate") {
+    return redirect(origin(request, env) + "/pricing/?restore=ok", headers);
+  }
+  return json({ restored: true, plan: String(sub.tier_id) }, 200, headers);
+}
+
+function sessionId(request) {
   const raw = request.headers.get("cookie") || "";
   const hit = raw.split(";").map((p) => p.trim()).find((p) => p.startsWith(COOKIE + "="));
   return hit ? decodeURIComponent(hit.slice(COOKIE.length + 1)) : "";
@@ -341,7 +423,10 @@ export async function handleApi(request, env) {
     return json({ error: "sign_in_not_connected", signed_in: false }, 503);
   }
   if (path === "/api/pay/plan") {
-    return json({ plans: Object.values(PLANS), public_sales: true });
+    return payPlan(request, env);
+  }
+  if (path === "/api/pay/restore") {
+    return restorePurchase(request, env);
   }
   if (path === "/api/pay/status") {
     const lane = paymentLane(env);
@@ -725,16 +810,18 @@ export async function fulfillStripeEvent(event, env) {
       firstGrant = !existing;
       const accountId = String(session.metadata?.shipsite_account_id || "").slice(0, 80);
       await env.DB.prepare(
-        "INSERT INTO subscriptions (id, account_id, tier_id, status, provider_customer, provider_subscription, sid) VALUES (?, ?, ?, 'active', ?, ?, ?) " +
+        "INSERT INTO subscriptions (id, account_id, tier_id, status, provider_customer, provider_subscription, sid, receipt_email) VALUES (?, ?, ?, 'active', ?, ?, ?, ?) " +
         "ON CONFLICT(id) DO UPDATE SET status = 'active', tier_id = excluded.tier_id, provider_customer = excluded.provider_customer, sid = excluded.sid, " +
-        "account_id = COALESCE(excluded.account_id, subscriptions.account_id)"
+        "account_id = COALESCE(excluded.account_id, subscriptions.account_id), " +
+        "receipt_email = COALESCE(excluded.receipt_email, subscriptions.receipt_email)"
       ).bind(
         providerSub.slice(0, 120),
         accountId || null,
         tier,
         String(session.customer || "").slice(0, 120),
         providerSub.slice(0, 120),
-        sid
+        sid,
+        String(session.customer_details?.email || session.customer_email || "").trim().toLowerCase().slice(0, 200) || null
       ).run();
     }
     // The plan is granted, so the funnel's money events are written here, by
