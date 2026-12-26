@@ -22,11 +22,11 @@
         },
         {
           "title": "Workspace",
-      "body": "$4 a month. Saved presets: 10. New delivery records per month: 100. Retained delivery records: 100. Seats: 1."
+          "body": "Saved presets: 10. New delivery records per month: 100. Retained delivery records: 100. Seats: 1. Monthly billing renews each month."
         },
         {
           "title": "Workspace",
-          "body": "$3.25 a month equivalent, billed $39 a year. Save about 19% compared with twelve monthly payments. Same Workspace features and limits with yearly billing."
+          "body": "About 19% less than twelve monthly payments. Same Workspace features and limits, billed once a year."
         }
       ]
     },
@@ -73,21 +73,21 @@
     {
       "id": "checkout-trust",
       "title": "Payment",
-      "body": "Checkout is open. Workspace is $4 a month, or $3.25 a month equivalent billed $39 a year (save about 19%). Payment is handled securely by Stripe, plans renew at the price shown, and you can cancel any time before a renewal. Refunds follow the [subscription terms](/terms/)."
+      "body": "Checkout is open. Payment is handled securely by Stripe, plans renew at the price shown on the card, and you can cancel any time before a renewal. A year of Workspace is the same plan billed once, about 19% under twelve separate months."
     }
   ],
   "faq": [
     {
       "question": "When am I charged?",
-      "answer": "Nothing is charged until you subscribe. Workspace is $4 a month or $39 a year, and each renewal bills at the same price shown here until you cancel."
+      "answer": "Nothing is charged until you subscribe. Each renewal bills at the price shown on the plan card until you cancel."
     },
     {
       "question": "How do I stop renewal?",
-      "answer": "Use Manage or cancel on this page or in the site menu. That opens the billing portal, where you cancel before the next renewal. Your plan stays active until the end of the period you have already paid for, and no further payments are taken after that. Refunds follow the subscription terms."
+      "answer": "Use Manage or cancel on this page or in the site menu. That opens the billing portal, where you cancel before the next renewal. Your plan stays active until the end of the period you have already paid for, and no further payments are taken after that."
     },
     {
       "question": "How do I request a refund?",
-      "answer": "Follow the refund request instructions in the [subscription terms](/terms/)."
+      "answer": "Write through the [contact page](/contact/) with the email used at checkout and the date of the charge. Include the charge amount and which plan it was for so the request can be matched."
     }
   ],
   "schema": {
@@ -100,7 +100,7 @@
         "name": "When am I charged?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Nothing is charged until you subscribe. Workspace is $4 a month or $39 a year, and each renewal bills at the same price shown here until you cancel."
+          "text": "Nothing is charged until you subscribe. Each renewal bills at the price shown on the plan card until you cancel."
         }
       },
       {
@@ -108,7 +108,7 @@
         "name": "How do I stop renewal?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Use Manage or cancel on this page or in the site menu. That opens the billing portal, where you cancel before the next renewal. Your plan stays active until the end of the period you have already paid for, and no further payments are taken after that. Refunds follow the subscription terms."
+          "text": "Use Manage or cancel on this page or in the site menu. That opens the billing portal, where you cancel before the next renewal. Your plan stays active until the end of the period you have already paid for, and no further payments are taken after that."
         }
       },
       {
@@ -116,7 +116,7 @@
         "name": "How do I request a refund?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Follow the refund request instructions in the subscription terms."
+          "text": "Write through the contact page with the email used at checkout and the date of the charge. Include the charge amount and which plan it was for so the request can be matched."
         }
       }
     ]
