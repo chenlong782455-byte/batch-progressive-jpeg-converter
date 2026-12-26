@@ -32,6 +32,12 @@ function publicPlans() {
 // Cookie-free callers see only the free plan and the public limits every tier
 // publishes. Buyer identity, status and private grants stay behind a verified
 // session. A return URL never supplies that identity.
+async function activeSubscription(env, account) {
+  return env.DB.prepare(
+    "SELECT tier_id, status, current_period_end FROM subscriptions WHERE account_id = ? AND status IN ('active','trialing') ORDER BY updated_at DESC LIMIT 1"
+  ).bind(account.id).first().catch(() => null);
+}
+
 async function payPlan(request, env) {
   const publicAnswer = {
     paid: false,
@@ -42,9 +48,7 @@ async function payPlan(request, env) {
   };
   const account = await accountFor(env, request);
   if (!account) return json(publicAnswer);
-  const sub = await env.DB.prepare(
-    "SELECT tier_id, status, current_period_end FROM subscriptions WHERE account_id = ? AND status IN ('active','trialing') ORDER BY updated_at DESC LIMIT 1"
-  ).bind(account.id).first().catch(() => null);
+  const sub = await activeSubscription(env, account);
   if (!sub?.tier_id) return json({ ...publicAnswer, signedIn: true });
   const planId = String(sub.tier_id);
   const plan = PLANS[planId] || PLANS.free;
@@ -203,10 +207,11 @@ async function ensureEventsTable(db) {
 // free plan saves nothing; Workspace keeps 10 saved settings and 100 new
 // delivery records a month. /api/pay/plan reports these per tier, so a page's
 // numbers are the numbers this Worker enforces.
+const workspaceLimits = { saved_presets: 10, new_delivery_records_per_month: 100, retained_delivery_records: 100, seats: 1 };
 const PLANS = {
-  free: { id: "free", name: "Free", price_usd: 0, period: "none", images: "on-device conversion, no sign-in", workspace: false, save_presets: 0, new_delivery_records_per_month: 0 },
-  workspace: { id: "workspace", name: "Workspace", price_usd: 4, period: "month", images: "on-device conversion, no sign-in", workspace: true, save_presets: 10, new_delivery_records_per_month: 100 },
-  "workspace-annual": { id: "workspace-annual", name: "Workspace", price_usd: 39, period: "year", images: "on-device conversion, no sign-in", workspace: true, save_presets: 10, new_delivery_records_per_month: 100 },
+  free: { id: "free", name: "Free", price_usd: 0, period: "none", images: "on-device conversion, no sign-in", workspace: false, limits: { saved_presets: 0, new_delivery_records_per_month: 0 } },
+  workspace: { id: "workspace", name: "Workspace", price_usd: 4, period: "month", images: "on-device conversion, no sign-in", workspace: true, limits: workspaceLimits },
+  "workspace-annual": { id: "workspace-annual", name: "Workspace", price_usd: 39, period: "year", images: "on-device conversion, no sign-in", workspace: true, limits: workspaceLimits },
 };
 
 // --- Sign in with Google: the owner's own OAuth client, direct --------------
@@ -468,10 +473,10 @@ export async function handleApi(request, env) {
       if (!body?.name || !body.settings) return json({ error: "invalid_preset" }, 400);
       // The free plan saves nothing; only a Workspace account saves, and it
       // holds the contract's 10 saved settings.
-      const plan = PLANS[account.tier] || PLANS.free;
+      const plan = PLANS[(await activeSubscription(env, account))?.tier_id] || PLANS.free;
       if (!plan.workspace) return json({ error: "workspace_required" }, 403);
       const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM presets WHERE account_id = ?").bind(account.id).first();
-      if ((count?.n || 0) >= plan.save_presets) return json({ error: "preset_limit" }, 409);
+      if ((count?.n || 0) >= plan.limits.saved_presets) return json({ error: "preset_limit" }, 409);
       const id = crypto.randomUUID();
       await env.DB.prepare("INSERT INTO presets (id, account_id, name, settings_json) VALUES (?, ?, ?, ?)").bind(id, account.id, String(body.name).slice(0, 80), JSON.stringify(body.settings)).run();
       return json({ id }, 201);
@@ -481,7 +486,7 @@ export async function handleApi(request, env) {
     const account = await accountFor(env, request);
     if (!account) return json({ error: "sign_in_required" }, 401);
     if (request.method === "GET") {
-      const rows = await env.DB.prepare("SELECT id, summary_json, file_count, verified_count, created_at FROM deliveries WHERE account_id = ? ORDER BY created_at DESC LIMIT 50").bind(account.id).all();
+      const rows = await env.DB.prepare("SELECT id, summary_json, file_count, verified_count, created_at FROM deliveries WHERE account_id = ? ORDER BY created_at DESC LIMIT ?").bind(account.id, PLANS.workspace.limits.retained_delivery_records).all();
       return json({ deliveries: rows.results || [] });
     }
     if (request.method === "POST") {
@@ -489,13 +494,13 @@ export async function handleApi(request, env) {
       if (!body || typeof body.file_count !== "number") return json({ error: "invalid_delivery" }, 400);
       // A Workspace account writes at most the contract's 100 new delivery
       // records a month; the free plan writes none.
-      const plan = PLANS[account.tier] || PLANS.free;
+      const plan = PLANS[(await activeSubscription(env, account))?.tier_id] || PLANS.free;
       if (!plan.workspace) return json({ error: "workspace_required" }, 403);
       const monthStart = new Date();
       monthStart.setUTCMonth(monthStart.getUTCMonth(), 1);
       monthStart.setUTCHours(0, 0, 0, 0);
       const used = await env.DB.prepare("SELECT COUNT(*) AS n FROM deliveries WHERE account_id = ? AND created_at >= ?").bind(account.id, monthStart.toISOString()).first();
-      if ((used?.n || 0) >= plan.new_delivery_records_per_month) return json({ error: "delivery_limit" }, 409);
+      if ((used?.n || 0) >= plan.limits.new_delivery_records_per_month) return json({ error: "delivery_limit" }, 409);
       const id = crypto.randomUUID();
       await env.DB.prepare("INSERT INTO deliveries (id, account_id, request_id, summary_json, file_count, verified_count) VALUES (?, ?, ?, ?, ?, ?)").bind(
         id, account.id, body.request_id || null, JSON.stringify(body.summary || {}), body.file_count, body.verified_count || 0
