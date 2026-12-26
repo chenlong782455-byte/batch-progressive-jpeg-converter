@@ -413,6 +413,9 @@ export async function handleApi(request, env) {
     }
     return json({ signedIn: false }, 200, { "Set-Cookie": clearCookies });
   }
+  if (path === "/api/auth/config" && request.method === "GET") {
+    return json({ sign_in_ready: googleReady(env) });
+  }
   if (path === "/api/auth/google/start") return googleStart(request, env);
   if (path === "/api/auth/google/callback") return googleCallback(request, env);
   if (path.startsWith("/api/auth/")) {
