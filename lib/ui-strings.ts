@@ -81,6 +81,7 @@ export const uiStrings = {
   buyMonthly: "Start monthly",
   buyAnnual: "Start yearly",
   cancelAnytime: "Cancel anytime.",
+  manageOrCancel: "Manage or cancel",
   billingPeriod: "Billing period",
   freePlan: "Use the tool",
   saveYear: "Save",

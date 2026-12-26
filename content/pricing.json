@@ -83,7 +83,7 @@
     },
     {
       "question": "How do I stop renewal?",
-      "answer": "Contact us at any time and your Workspace subscription is cancelled before the next renewal. Your plan stays active until the end of the period you have already paid for, and no further payments are taken after that. Refunds follow the subscription terms."
+      "answer": "Use Manage or cancel on this page or in the site menu. That opens the billing portal, where you cancel before the next renewal. Your plan stays active until the end of the period you have already paid for, and no further payments are taken after that. Refunds follow the subscription terms."
     },
     {
       "question": "How do I request a refund?",
@@ -108,7 +108,7 @@
         "name": "How do I stop renewal?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Contact us at any time and your Workspace subscription is cancelled before the next renewal. Your plan stays active until the end of the period you have already paid for, and no further payments are taken after that. Refunds follow the subscription terms."
+          "text": "Use Manage or cancel on this page or in the site menu. That opens the billing portal, where you cancel before the next renewal. Your plan stays active until the end of the period you have already paid for, and no further payments are taken after that. Refunds follow the subscription terms."
         }
       },
       {

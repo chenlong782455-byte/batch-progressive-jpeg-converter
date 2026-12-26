@@ -152,10 +152,13 @@ function idTokenClaims(idToken) {
   }
 }
 
-// A return address only ever points back into this site.
+// A return address only ever points back into this site. /api/ is closed
+// except the billing portal, so a guest who followed Manage or cancel comes
+// back to it after Google sign-in and is not dropped on the home page.
 function safeReturn(value) {
   const v = String(value || "");
-  if (!v.startsWith("/") || v.startsWith("//") || v.includes("\\") || v.startsWith("/api/")) return "/";
+  if (!v.startsWith("/") || v.startsWith("//") || v.includes("\\")) return "/";
+  if (v.startsWith("/api/") && v !== "/api/pay/portal" && !v.startsWith("/api/pay/portal?")) return "/";
   return v.slice(0, 300);
 }
 
@@ -166,7 +169,8 @@ async function googleStart(request, env) {
   if (!googleReady(env)) return json({ error: "google_auth_not_configured", signed_in: false }, 409);
   const nonce = b64url(crypto.getRandomValues(new Uint8Array(16)));
   const url = new URL(request.url);
-  const state = await signState(env, { n: nonce, r: safeReturn(url.searchParams.get("return")), exp: Date.now() + 600000 });
+  const back = url.searchParams.get("next") || url.searchParams.get("return");
+  const state = await signState(env, { n: nonce, r: safeReturn(back), exp: Date.now() + 600000 });
   const auth = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   auth.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
   auth.searchParams.set("redirect_uri", origin(request, env) + "/api/auth/google/callback");
@@ -351,6 +355,9 @@ export async function handleApi(request, env) {
   }
   // The pricing page's calls to action are plain anchors (data-shipsite-checkout);
   // the GET lane answers them with a 303 to the provider's hosted checkout.
+  if (path === "/api/pay/portal" && request.method === "GET") {
+    return openBillingPortal(request, env);
+  }
   if (path === "/api/pay/checkout" && request.method === "GET") {
     const result = await chargeCheckout(request, env, new URL(request.url).searchParams);
     if (result.status >= 400 && (request.headers.get("sec-fetch-mode") === "navigate" || request.headers.get("accept")?.includes("text/html"))) {
@@ -528,6 +535,15 @@ async function chargeCheckout(request, env, searchParams) {
     "subscription_data[metadata][shipsite_project_id]": env.SHIPSITE_PROJECT_ID || "",
     "subscription_data[metadata][order_id]": orderId,
   });
+  // Bind the hosted session to the signed-in account so Manage or cancel can
+  // open the Stripe customer portal for this buyer later. A guest checkout
+  // still works; the portal then asks them to sign in or write via contact.
+  const account = await accountFor(env, request);
+  if (account?.email) {
+    params.set("customer_email", String(account.email).slice(0, 200));
+    params.set("metadata[shipsite_account_id]", String(account.id).slice(0, 120));
+    params.set("subscription_data[metadata][shipsite_account_id]", String(account.id).slice(0, 120));
+  }
   // Sandbox prices lack the tax codes required by Stripe Managed Payments.
   if (env.SHIPSITE_ENVIRONMENT === "preview") params.set("managed_payments[enabled]", "false");
   const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
@@ -548,6 +564,51 @@ async function chargeCheckout(request, env, searchParams) {
     return new Response(null, { status: 303, headers });
   }
   return json({ url: data.url });
+}
+
+function portalPage(title, body) {
+  return new Response(
+    "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" + title + "</title>" +
+    "<main style=\"font:16px/1.5 system-ui,sans-serif;max-width:36rem;margin:4rem auto;padding:0 1rem\">" + body + "</main></html>",
+    { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } }
+  );
+}
+
+// Manage or cancel: the signed-in buyer's Stripe customer portal. Guests are
+// sent to Google sign-in and return here. A signed-in account with no linked
+// purchase is told how to find it (the same place the FAQ and terms name).
+async function openBillingPortal(request, env) {
+  const back = origin(request, env) + "/pricing/";
+  const account = await accountFor(env, request);
+  if (!account) return new Response(null, { status: 303, headers: { location: origin(request, env) + "/api/auth/google/start?next=/api/pay/portal", "cache-control": "no-store" } });
+  const row = env.DB
+    ? await env.DB.prepare(
+        "SELECT provider_customer FROM subscriptions WHERE account_id = ? AND provider_customer IS NOT NULL AND provider_customer != '' ORDER BY updated_at DESC LIMIT 1"
+      ).bind(account.id).first().catch(() => null)
+    : null;
+  const customer = row && row.provider_customer;
+  if (!customer) {
+    return portalPage(
+      "Manage or cancel",
+      "<h1>Manage or cancel</h1>" +
+      "<p>No purchase is linked to this account yet. Sign in with the Google account you used at checkout, then open Manage or cancel again from the pricing page or the site menu. " +
+      "If you paid without signing in, write through the <a href=\"/contact/\">contact page</a> with the email used at checkout and the date of the charge, and the operator opens the billing portal for that purchase.</p>" +
+      "<p><a href=\"/pricing/\">Back to pricing</a></p>"
+    );
+  }
+  const lane = paymentLane(env);
+  if (!lane.keysBound) return portalPage("Manage or cancel", "<h1>Manage or cancel</h1><p>The billing portal is not available right now. Write through the <a href=\"/contact/\">contact page</a> and the operator opens it for this purchase.</p><p><a href=\"/pricing/\">Back to pricing</a></p>");
+  const params = new URLSearchParams({ customer: String(customer), return_url: back });
+  const res = await fetch("https://api.stripe.com/v1/billing_portal/sessions", {
+    method: "POST",
+    headers: { authorization: `Bearer ${lane.secretKey}`, "content-type": "application/x-www-form-urlencoded" },
+    body: params,
+  }).catch(() => null);
+  const data = res ? await res.json().catch(() => null) : null;
+  if (!res || !res.ok || !data?.url) {
+    return portalPage("Manage or cancel", "<h1>Manage or cancel</h1><p>The billing portal could not be opened. Try again from Manage or cancel, or write through the <a href=\"/contact/\">contact page</a> with the email used at checkout.</p><p><a href=\"/pricing/\">Back to pricing</a></p>");
+  }
+  return new Response(null, { status: 303, headers: { location: data.url, "cache-control": "no-store" } });
 }
 
 async function stripeSignatureOk(raw, header, secret) {
@@ -662,11 +723,14 @@ export async function fulfillStripeEvent(event, env) {
       // the status is refreshed — the purchase is not written twice.
       const existing = await env.DB.prepare("SELECT id FROM subscriptions WHERE id = ?").bind(providerSub.slice(0, 120)).first();
       firstGrant = !existing;
+      const accountId = String(session.metadata?.shipsite_account_id || "").slice(0, 80);
       await env.DB.prepare(
-        "INSERT INTO subscriptions (id, tier_id, status, provider_customer, provider_subscription, sid) VALUES (?, ?, 'active', ?, ?, ?) " +
-        "ON CONFLICT(id) DO UPDATE SET status = 'active', tier_id = excluded.tier_id, provider_customer = excluded.provider_customer, sid = excluded.sid"
+        "INSERT INTO subscriptions (id, account_id, tier_id, status, provider_customer, provider_subscription, sid) VALUES (?, ?, ?, 'active', ?, ?, ?) " +
+        "ON CONFLICT(id) DO UPDATE SET status = 'active', tier_id = excluded.tier_id, provider_customer = excluded.provider_customer, sid = excluded.sid, " +
+        "account_id = COALESCE(excluded.account_id, subscriptions.account_id)"
       ).bind(
         providerSub.slice(0, 120),
+        accountId || null,
         tier,
         String(session.customer || "").slice(0, 120),
         providerSub.slice(0, 120),
