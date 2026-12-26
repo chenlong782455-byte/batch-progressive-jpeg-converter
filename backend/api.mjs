@@ -22,7 +22,7 @@ function sessionCookie(token) {
 function redirect(location, extra = {}) {
   const headers = new Headers({ location, "cache-control": "no-store" });
   for (const [key, value] of Object.entries(extra)) headers.append(key, value);
-  return new Response(null, { status: 303, headers });
+  return new Response(null, { status: 302, headers });
 }
 
 function publicPlans() {
@@ -215,10 +215,6 @@ const PLANS = {
 // server-side (with the client secret), checks the id_token's issuer,
 // audience, expiry and nonce, and keeps the visitor's account and session in
 // this site's D1. No broker and no third-party sign-in service is involved.
-
-function redirect(location, extra = {}) {
-  return new Response(null, { status: 302, headers: { location, "cache-control": "no-store", ...extra } });
-}
 
 function googleReady(env) {
   return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
