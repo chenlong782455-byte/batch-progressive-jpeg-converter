@@ -43,7 +43,7 @@
     {
       "id": "refund-policy",
       "title": "Refund Policy",
-      "body": "A paid Workspace plan renews at the price shown on the pricing page until you cancel. To manage or cancel, use Manage or cancel on the pricing page or in the site menu, which opens the billing portal. Cancel before the next renewal date and the plan stays active through the end of the period already paid; no further payments are taken after that. Refunds are considered when a charge was made in error or the paid feature could not be delivered. Request a refund through the contact page with the email used at checkout and the date of the charge. Approved refunds are returned to the original payment method. A refund request does not by itself cancel renewal: cancel in the billing portal as well if you do not want the plan to renew."
+      "body": "A paid Workspace plan renews at the price shown on the pricing page until you cancel. To manage or cancel, use Manage or cancel on the pricing page or in the site menu, which opens the billing portal. Cancel before the next renewal date and the plan stays active through the end of the period already paid; no further payments are taken after that.\n\nRefunds are considered when a charge was made in error or the paid feature could not be delivered. Request a refund through the contact page with the email used at checkout and the date of the charge. Approved refunds are returned to the original payment method.\n\nA refund request does not by itself cancel renewal: cancel in the billing portal as well if you do not want the plan to renew."
     },
     {
       "id": "non-affiliation",
