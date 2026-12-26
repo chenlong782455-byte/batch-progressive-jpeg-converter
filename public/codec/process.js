@@ -242,9 +242,14 @@ self.onmessage = async (event) => {
       path = "unchanged";
     } else if (coefficient) {
       const mod = await loadEngine();
-      out = runTran(mod, raw, mode);
-      path = "coefficient";
-      if (readJpeg(out).marker !== wanted) {
+      try {
+        out = runTran(mod, raw, mode);
+        path = "coefficient";
+      } catch (e) {
+        // A file the browser displays fine but jpegtran refuses (restart-marker
+        // quirks, lossless SOF3, mildly broken-but-decodable streams) is not
+        // damaged input: fall through to the pixel recode path and still
+        // deliver a result instead of calling the file corrupt.
         const bitmap = await decodeImage(new Blob([raw], { type: type || "image/jpeg" }), raw);
         const encoded = await encodeJpeg(bitmap, quality || 85, background, resize);
         bitmap.close?.();
@@ -256,7 +261,14 @@ self.onmessage = async (event) => {
       const encoded = await encodeJpeg(bitmap, quality || 85, background, resize);
       bitmap.close?.();
       const mod = await loadEngine();
-      out = runTran(mod, encoded, mode);
+      try {
+        out = runTran(mod, encoded, mode);
+      } catch (e) {
+        // Our own canvas bytes are clean baseline JPEG; when the final scan-mode
+        // pass fails but baseline is what was asked, the encode is the answer.
+        if (wanted !== "SOF0") throw e;
+        out = encoded;
+      }
       path = "recode";
     }
     const dims = readJpeg(out);
@@ -276,6 +288,10 @@ self.onmessage = async (event) => {
       self.postMessage({ id, error: "engine-load", detail: message.slice(0, 400) });
     } else if (/^encode-size/.test(message)) {
       self.postMessage({ id, error: "encode-size", detail: message.slice(0, 400) });
+    } else if (/OffscreenCanvas|DecompressionStream|WebAssembly|not defined/i.test(message)) {
+      // A missing browser API or an allocation failure is a device or browser
+      // problem (retryable), never a damaged input file.
+      self.postMessage({ id, error: "engine-load", detail: message.slice(0, 400) });
     } else {
       const unreadable = /decode|Image|format|not supported/i.test(message);
       self.postMessage({ id, error: unreadable ? "unreadable" : "damaged", detail: message.slice(0, 400) });

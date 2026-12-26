@@ -8,7 +8,7 @@
     {
       "id": "terms",
       "title": "Terms",
-      "body": "By using Batch Progressive JPEG Converter you agree to these terms. If you do not agree, please stop using the site. The basic tool is free to use, with no usage cap and no account required. A paid plan is optional; its price, renewal, cancellation and refund are as stated on the pricing page and in the refund policy."
+      "body": "By using Batch Progressive JPEG Converter you agree to these terms. If you do not agree, please stop using the site. The basic tool is free to use, with no usage cap and no account required. A paid plan is optional; its price, renewal, cancellation and refund are as stated on the pricing page and in the refund policy. To manage or cancel a subscription, use Manage or cancel on the pricing page or in the site menu, which opens the billing portal."
     },
     {
       "id": "acceptable-use",
@@ -39,6 +39,11 @@
       "id": "changes-to-these-terms",
       "title": "Changes To These Terms",
       "body": "These terms may change as the site changes. The updated terms are published on this page and apply from then on; continuing to use the site after an update means you accept them."
+    },
+    {
+      "id": "refund-policy",
+      "title": "Refund Policy",
+      "body": "A paid Workspace plan renews at the price shown on the pricing page until you cancel. To manage or cancel, use Manage or cancel on the pricing page or in the site menu, which opens the billing portal. Cancel before the next renewal date and the plan stays active through the end of the period already paid; no further payments are taken after that. Refunds are considered when a charge was made in error or the paid feature could not be delivered. Request a refund through the contact page with the email used at checkout and the date of the charge. Approved refunds are returned to the original payment method. A refund request does not by itself cancel renewal: cancel in the billing portal as well if you do not want the plan to renew."
     },
     {
       "id": "non-affiliation",

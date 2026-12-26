@@ -205,7 +205,7 @@ function Checkout({ moment, offer, marks }: { moment: PaywallMoment; offer: Payw
   return (
     <>
       {offer.href ? (
-        <a {...ctaMarks(moment, offer, marks)} href={offer.href} style={look.button}>{offer.button}</a>
+        <a {...ctaMarks(moment, offer, marks)} href={offer.href} data-shipsite-checkout data-product={offer.tierId} style={look.button}>{offer.button}</a>
       ) : (
         <button type="button" {...ctaMarks(moment, offer, marks)} style={look.button}>{offer.button}</button>
       )}

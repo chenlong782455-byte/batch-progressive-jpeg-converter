@@ -881,9 +881,9 @@
       "Inspect a batch of JPEG, PNG and WebP files locally, convert readable images to progressive or baseline JPEG with selectable quality and background, then verify each output and return individual files or a ZIP."
     ],
     "requiresAuth": false,
-    "requiresBilling": false
+    "requiresBilling": true
   },
-  "publicSalesAllowed": false,
+  "publicSalesAllowed": true,
   "runtimePrivacy": {
     "analytics": "session",
     "requiresConsent": true
@@ -1093,12 +1093,6 @@
   "footerNote": "An independent site run by its owner.",
   "attribution": false,
   "contactEmail": "hello@jpegbatchlab.com",
-  "freeFirstLaunch": {
-    "reason": "accounts_missing",
-    "deferred": [
-      "google_sign_in"
-    ]
-  },
   "analyticsTags": {
     "ga4": "G-2MZEPY003T",
     "clarity": "zpmkcm0nst",

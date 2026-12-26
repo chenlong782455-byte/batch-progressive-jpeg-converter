@@ -152,10 +152,13 @@ function idTokenClaims(idToken) {
   }
 }
 
-// A return address only ever points back into this site.
+// A return address only ever points back into this site. /api/ is closed
+// except the billing portal, so a guest who followed Manage or cancel comes
+// back to it after Google sign-in and is not dropped on the home page.
 function safeReturn(value) {
   const v = String(value || "");
-  if (!v.startsWith("/") || v.startsWith("//") || v.includes("\\") || v.startsWith("/api/")) return "/";
+  if (!v.startsWith("/") || v.startsWith("//") || v.includes("\\")) return "/";
+  if (v.startsWith("/api/") && v !== "/api/pay/portal" && !v.startsWith("/api/pay/portal?")) return "/";
   return v.slice(0, 300);
 }
 
@@ -166,7 +169,8 @@ async function googleStart(request, env) {
   if (!googleReady(env)) return json({ error: "google_auth_not_configured", signed_in: false }, 409);
   const nonce = b64url(crypto.getRandomValues(new Uint8Array(16)));
   const url = new URL(request.url);
-  const state = await signState(env, { n: nonce, r: safeReturn(url.searchParams.get("return")), exp: Date.now() + 600000 });
+  const back = url.searchParams.get("next") || url.searchParams.get("return");
+  const state = await signState(env, { n: nonce, r: safeReturn(back), exp: Date.now() + 600000 });
   const auth = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   auth.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
   auth.searchParams.set("redirect_uri", origin(request, env) + "/api/auth/google/callback");
@@ -337,12 +341,10 @@ export async function handleApi(request, env) {
     return json({ error: "sign_in_not_connected", signed_in: false }, 503);
   }
   if (path === "/api/pay/plan") {
-    return json({ plans: Object.values(PLANS), public_sales: false });
+    return json({ plans: Object.values(PLANS), public_sales: true });
   }
   if (path === "/api/pay/status") {
     const lane = paymentLane(env);
-    // The products are the ids this environment's checkout charges with, read
-    // from the same config chargeCheckout reads (owner-accounts.md, "status").
     const products = {};
     if (env.PAYMENT_PRICE_WORKSPACE) products.workspace = String(env.PAYMENT_PRICE_WORKSPACE);
     if (env.PAYMENT_PRICE_WORKSPACE_ANNUAL) products["workspace-annual"] = String(env.PAYMENT_PRICE_WORKSPACE_ANNUAL);
@@ -350,6 +352,20 @@ export async function handleApi(request, env) {
   }
   if (path === "/api/pay/checkout" && request.method === "POST") {
     return chargeCheckout(request, env);
+  }
+  // The pricing page's calls to action are plain anchors (data-shipsite-checkout);
+  // the GET lane answers them with a 303 to the provider's hosted checkout.
+  if (path === "/api/pay/portal" && request.method === "GET") {
+    return openBillingPortal(request, env);
+  }
+  if (path === "/api/pay/checkout" && request.method === "GET") {
+    const result = await chargeCheckout(request, env, new URL(request.url).searchParams);
+    if (result.status >= 400 && (request.headers.get("sec-fetch-mode") === "navigate" || request.headers.get("accept")?.includes("text/html"))) {
+      return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workspace checkout unavailable</title><main><h1>We couldn’t open Workspace checkout</h1><p>Please try again later. You can still convert images for free.</p><a href="/pricing/">Back to pricing</a> · <a href="/">Convert images</a></main></html>`, {
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow", "x-content-type-options": "nosniff", "strict-transport-security": "max-age=31536000", "x-frame-options": "DENY" }
+      });
+    }
+    return result;
   }
   if (path === "/api/pay/webhook" && request.method === "POST") {
     return payWebhook(request, env);
@@ -432,14 +448,13 @@ export async function handleApi(request, env) {
 }
 
 // --- Payments --------------------------------------------------------------
-// The pricing contract has public sales paused for this launch (free-first):
-// plans are shown as coming soon and nobody can buy, so charging routes answer
-// 503 payments_not_connected and no checkout session is ever created. The
-// Stripe wiring below is the path this site takes the moment the owner opens
-// sales, written so the funnel stays traceable from the first sale: the
-// checkout puts the visit's id in the provider's metadata (shipsite_sid) and
-// the webhook writes the purchase with that metadata as its sid.
-const PUBLIC_SALES_OPEN = false;
+// Public sales are open (lib/site-config.json publicSalesAllowed): the pricing
+// page's checkout links create a Stripe subscription checkout charging exactly
+// what the page states ($4/month, $39/year; the contract has no intro offer).
+// The funnel stays traceable from the first sale: the checkout puts the
+// visit's id in the provider's metadata (shipsite_sid) and the webhook writes
+// the purchase with that metadata as its sid.
+const PUBLIC_SALES_OPEN = true;
 
 function paymentLane(env) {
   // The lane follows the environment this Worker runs in, never the keys it
@@ -457,19 +472,49 @@ function paymentLane(env) {
   return { production, secretKey, mode, keysBound: Boolean(secretKey) };
 }
 
-async function chargeCheckout(request, env) {
+// What a tier charges, exactly what the pricing page states: the checkout
+// never takes an amount from the client, so the page's $4/month and $39/year
+// are the only prices this route can bill.
+const TIER_CHARGES = {
+  workspace: { envVar: "PAYMENT_PRICE_WORKSPACE", product: "Workspace", amount: 400, interval: "month" },
+  "workspace-annual": { envVar: "PAYMENT_PRICE_WORKSPACE_ANNUAL", product: "Workspace", amount: 3900, interval: "year" },
+};
+
+async function chargeCheckout(request, env, searchParams) {
   const lane = paymentLane(env);
   if (!PUBLIC_SALES_OPEN || !lane.keysBound) {
     return json({ error: "payments_not_connected" }, 503);
   }
-  const body = await request.json().catch(() => null);
-  const sid = /^[0-9a-f]{16}$/.test(String(body?.sid || "")) ? String(body.sid) : "";
-  const tier = body?.tier === "workspace" || body?.tier === "workspace-annual" ? String(body.tier) : "";
-  const priceId = tier === "workspace-annual" ? env.PAYMENT_PRICE_WORKSPACE_ANNUAL : tier === "workspace" ? env.PAYMENT_PRICE_WORKSPACE : "";
+  let sid = "";
+  let tier = "";
+  let sidCookie = false;
+  if (searchParams) {
+    const plan = String(searchParams.get("plan") || "");
+    tier = TIER_CHARGES[plan] ? plan : "";
+    sid = /^[0-9a-f]{16}$/.test(String(searchParams.get("sid") || "")) ? String(searchParams.get("sid")) : "";
+    if (!sid) {
+      // The anchor carries no visit id, so the checkout reads it from the
+      // visit cookie, or mints one and hands it back on the redirect.
+      const match = (request.headers.get("cookie") || "").match(/(?:^|;\s*)shipsite_visit=([0-9a-f]{16})(?:;|$)/);
+      sid = match ? match[1] : "";
+    }
+    if (!sid) {
+      const bytes = new Uint8Array(8);
+      crypto.getRandomValues(bytes);
+      sid = [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+      sidCookie = true;
+    }
+  } else {
+    const body = await request.json().catch(() => null);
+    sid = /^[0-9a-f]{16}$/.test(String(body?.sid || "")) ? String(body.sid) : "";
+    tier = TIER_CHARGES[String(body?.tier || "")] ? String(body.tier) : "";
+  }
   if (!sid) return json({ error: "visit_id_required" }, 400);
-  if (!tier || !priceId) return json({ error: "plan_not_chargeable" }, 503);
+  if (!Object.hasOwn(TIER_CHARGES, tier)) return json({ error: "plan_not_chargeable" }, 400);
+  const priceId = String(env[TIER_CHARGES[tier].envVar] || "").trim();
+  if (!priceId) return json({ error: "plan_not_chargeable" }, 503);
   // The opaque order this checkout grants: the provider carries it back on the
-  // session, the subscription and the payment intent, and fulfillment matches
+  // session and the subscription, and fulfillment matches
   // it by order_id and the project tag.
   const orderBytes = new Uint8Array(12);
   crypto.getRandomValues(orderBytes);
@@ -489,23 +534,81 @@ async function chargeCheckout(request, env) {
     "subscription_data[metadata][shipsite_tier_id]": tier,
     "subscription_data[metadata][shipsite_project_id]": env.SHIPSITE_PROJECT_ID || "",
     "subscription_data[metadata][order_id]": orderId,
-    "payment_intent_data[metadata][shipsite_sid]": sid,
-    "payment_intent_data[metadata][shipsite_tier_id]": tier,
-    "payment_intent_data[metadata][shipsite_project_id]": env.SHIPSITE_PROJECT_ID || "",
-    "payment_intent_data[metadata][order_id]": orderId,
   });
+  // Bind the hosted session to the signed-in account so Manage or cancel can
+  // open the Stripe customer portal for this buyer later. A guest checkout
+  // still works; the portal then asks them to sign in or write via contact.
+  const account = await accountFor(env, request);
+  if (account?.email) {
+    params.set("customer_email", String(account.email).slice(0, 200));
+    params.set("metadata[shipsite_account_id]", String(account.id).slice(0, 120));
+    params.set("subscription_data[metadata][shipsite_account_id]", String(account.id).slice(0, 120));
+  }
+  // Sandbox prices lack the tax codes required by Stripe Managed Payments.
+  if (env.SHIPSITE_ENVIRONMENT === "preview") params.set("managed_payments[enabled]", "false");
   const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST",
     headers: { authorization: `Bearer ${lane.secretKey}`, "content-type": "application/x-www-form-urlencoded" },
     body: params,
-  });
+  }).catch(() => null);
+  if (!res) return json({ error: "checkout_failed" }, 502);
   const data = await res.json().catch(() => null);
-  if (!res.ok || !data?.url) return json({ error: "checkout_failed" }, 502);
+  if (!res.ok || !data?.url) return json({ error: "checkout_failed", upstream_status: res.status }, 502);
   // The provider's checkout exists, so the visit has left for it: the Worker
-  // writes checkout_started itself, with the plan and the visit's id.
+  // writes checkout_started itself, with the plan, the order and the visit's id.
   await ensureEventsTable(env.DB);
-  await env.DB.batch([funnelEvent(env, "checkout_started", { plan: tier }, sid)]);
+  await env.DB.batch([funnelEvent(env, "checkout_started", { plan: tier, order_id: orderId }, sid)]);
+  if (searchParams) {
+    const headers = { location: data.url, "cache-control": "no-store" };
+    if (sidCookie) headers["set-cookie"] = `shipsite_visit=${sid}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=15552000`;
+    return new Response(null, { status: 303, headers });
+  }
   return json({ url: data.url });
+}
+
+function portalPage(title, body) {
+  return new Response(
+    "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" + title + "</title>" +
+    "<main style=\"font:16px/1.5 system-ui,sans-serif;max-width:36rem;margin:4rem auto;padding:0 1rem\">" + body + "</main></html>",
+    { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } }
+  );
+}
+
+// Manage or cancel: the signed-in buyer's Stripe customer portal. Guests are
+// sent to Google sign-in and return here. A signed-in account with no linked
+// purchase is told how to find it (the same place the FAQ and terms name).
+async function openBillingPortal(request, env) {
+  const back = origin(request, env) + "/pricing/";
+  const account = await accountFor(env, request);
+  if (!account) return new Response(null, { status: 303, headers: { location: origin(request, env) + "/api/auth/google/start?next=/api/pay/portal", "cache-control": "no-store" } });
+  const row = env.DB
+    ? await env.DB.prepare(
+        "SELECT provider_customer FROM subscriptions WHERE account_id = ? AND provider_customer IS NOT NULL AND provider_customer != '' ORDER BY updated_at DESC LIMIT 1"
+      ).bind(account.id).first().catch(() => null)
+    : null;
+  const customer = row && row.provider_customer;
+  if (!customer) {
+    return portalPage(
+      "Manage or cancel",
+      "<h1>Manage or cancel</h1>" +
+      "<p>No purchase is linked to this account yet. Sign in with the Google account you used at checkout, then open Manage or cancel again from the pricing page or the site menu. " +
+      "If you paid without signing in, write through the <a href=\"/contact/\">contact page</a> with the email used at checkout and the date of the charge, and the operator opens the billing portal for that purchase.</p>" +
+      "<p><a href=\"/pricing/\">Back to pricing</a></p>"
+    );
+  }
+  const lane = paymentLane(env);
+  if (!lane.keysBound) return portalPage("Manage or cancel", "<h1>Manage or cancel</h1><p>The billing portal is not available right now. Write through the <a href=\"/contact/\">contact page</a> and the operator opens it for this purchase.</p><p><a href=\"/pricing/\">Back to pricing</a></p>");
+  const params = new URLSearchParams({ customer: String(customer), return_url: back });
+  const res = await fetch("https://api.stripe.com/v1/billing_portal/sessions", {
+    method: "POST",
+    headers: { authorization: `Bearer ${lane.secretKey}`, "content-type": "application/x-www-form-urlencoded" },
+    body: params,
+  }).catch(() => null);
+  const data = res ? await res.json().catch(() => null) : null;
+  if (!res || !res.ok || !data?.url) {
+    return portalPage("Manage or cancel", "<h1>Manage or cancel</h1><p>The billing portal could not be opened. Try again from Manage or cancel, or write through the <a href=\"/contact/\">contact page</a> with the email used at checkout.</p><p><a href=\"/pricing/\">Back to pricing</a></p>");
+  }
+  return new Response(null, { status: 303, headers: { location: data.url, "cache-control": "no-store" } });
 }
 
 async function stripeSignatureOk(raw, header, secret) {
@@ -538,9 +641,10 @@ function funnelEvent(env, name, props, sid) {
 async function payWebhook(request, env) {
   const lane = paymentLane(env);
   const secret = lane.production ? env.PAYMENT_WEBHOOK_SECRET : env.PAYMENT_TEST_WEBHOOK_SECRET;
-  // No webhook is registered while public sales are paused, so no signing
-  // secret is bound and nothing can arrive; until then the route stays shut.
-  if (!secret) return json({ error: "webhook_not_configured" }, 503);
+  // The signing secret rides with the endpoint registered at the live site's
+  // own /api/pay/webhook; without it nothing arriving can be verified, so the
+  // route stays shut.
+  if (!secret) return json({ error: "invalid_signature" }, 400);
   const raw = await request.text();
   if (!(await stripeSignatureOk(raw, request.headers.get("stripe-signature"), secret))) {
     return json({ error: "invalid_signature" }, 400);
@@ -619,11 +723,14 @@ export async function fulfillStripeEvent(event, env) {
       // the status is refreshed — the purchase is not written twice.
       const existing = await env.DB.prepare("SELECT id FROM subscriptions WHERE id = ?").bind(providerSub.slice(0, 120)).first();
       firstGrant = !existing;
+      const accountId = String(session.metadata?.shipsite_account_id || "").slice(0, 80);
       await env.DB.prepare(
-        "INSERT INTO subscriptions (id, tier_id, status, provider_customer, provider_subscription, sid) VALUES (?, ?, 'active', ?, ?, ?) " +
-        "ON CONFLICT(id) DO UPDATE SET status = 'active', tier_id = excluded.tier_id, provider_customer = excluded.provider_customer, sid = excluded.sid"
+        "INSERT INTO subscriptions (id, account_id, tier_id, status, provider_customer, provider_subscription, sid) VALUES (?, ?, ?, 'active', ?, ?, ?) " +
+        "ON CONFLICT(id) DO UPDATE SET status = 'active', tier_id = excluded.tier_id, provider_customer = excluded.provider_customer, sid = excluded.sid, " +
+        "account_id = COALESCE(excluded.account_id, subscriptions.account_id)"
       ).bind(
         providerSub.slice(0, 120),
+        accountId || null,
         tier,
         String(session.customer || "").slice(0, 120),
         providerSub.slice(0, 120),
