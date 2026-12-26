@@ -341,23 +341,9 @@ export async function handleApi(request, env) {
   }
   if (path === "/api/pay/status") {
     const lane = paymentLane(env);
-    // The products are the ids this environment's checkout charges with: a pinned
-    // price id when wrangler.toml records one, otherwise the lane's own catalogue
-    // (looked up by this project's tags, created when missing — the same path
-    // chargeCheckout uses), so status always reports what checkout charges with.
     const products = {};
     if (env.PAYMENT_PRICE_WORKSPACE) products.workspace = String(env.PAYMENT_PRICE_WORKSPACE);
     if (env.PAYMENT_PRICE_WORKSPACE_ANNUAL) products["workspace-annual"] = String(env.PAYMENT_PRICE_WORKSPACE_ANNUAL);
-    if (lane.secretKey && (!products.workspace || !products["workspace-annual"])) {
-      try {
-        for (const tier of Object.keys(TIER_CHARGES)) {
-          if (!products[tier]) {
-            const id = await lanePriceId(lane, env, tier);
-            if (id) products[tier] = id;
-          }
-        }
-      } catch { /* a catalogue problem surfaces at checkout, not in status */ }
-    }
     return json({ keysBound: Boolean(lane.secretKey), mode: lane.mode, project: env.SHIPSITE_PROJECT_ID || "", products });
   }
   if (path === "/api/pay/checkout" && request.method === "POST") {
@@ -366,7 +352,13 @@ export async function handleApi(request, env) {
   // The pricing page's calls to action are plain anchors (data-shipsite-checkout);
   // the GET lane answers them with a 303 to the provider's hosted checkout.
   if (path === "/api/pay/checkout" && request.method === "GET") {
-    return chargeCheckout(request, env, new URL(request.url).searchParams);
+    const result = await chargeCheckout(request, env, new URL(request.url).searchParams);
+    if (result.status >= 400 && (request.headers.get("sec-fetch-mode") === "navigate" || request.headers.get("accept")?.includes("text/html"))) {
+      return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workspace checkout unavailable</title><main><h1>We couldn’t open Workspace checkout</h1><p>Please try again later. You can still convert images for free.</p><a href="/pricing/">Back to pricing</a> · <a href="/">Convert images</a></main></html>`, {
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow", "x-content-type-options": "nosniff", "strict-transport-security": "max-age=31536000", "x-frame-options": "DENY" }
+      });
+    }
+    return result;
   }
   if (path === "/api/pay/webhook" && request.method === "POST") {
     return payWebhook(request, env);
@@ -481,62 +473,6 @@ const TIER_CHARGES = {
   "workspace-annual": { envVar: "PAYMENT_PRICE_WORKSPACE_ANNUAL", product: "Workspace", amount: 3900, interval: "year" },
 };
 
-// The lane's own price id for a tier: the pinned var when it is set, else the
-// lane's own catalogue, looked up by this site's tags (shipsite_project_id and
-// shipsite_tier_id) and created there once — so each lane charges with a price
-// from its own mode, never one copied across modes or from another site.
-async function lanePriceId(lane, env, tier) {
-  const spec = TIER_CHARGES[tier];
-  if (!spec) return "";
-  const pinned = String(env[spec.envVar] || "").trim();
-  if (pinned) return pinned;
-  const project = env.SHIPSITE_PROJECT_ID || "";
-  const auth = { authorization: `Bearer ${lane.secretKey}`, "content-type": "application/x-www-form-urlencoded" };
-  const found = await fetch(
-    `https://api.stripe.com/v1/products?metadata[shipsite_project_id]=${encodeURIComponent(project)}&metadata[shipsite_tier_id]=workspace&limit=10`,
-    { headers: auth },
-  );
-  const data = await found.json().catch(() => null);
-  let product = Array.isArray(data?.data) && data.data[0]?.id ? data.data[0] : null;
-  if (!product) {
-    const made = await fetch("https://api.stripe.com/v1/products", {
-      method: "POST",
-      headers: auth,
-      body: new URLSearchParams({
-        name: spec.product,
-        "metadata[shipsite_project_id]": project,
-        "metadata[shipsite_tier_id]": "workspace",
-      }),
-    });
-    const madeData = await made.json().catch(() => null);
-    product = made.ok && madeData?.id ? madeData : null;
-  }
-  if (!product) return "";
-  const listed = await fetch(
-    `https://api.stripe.com/v1/prices?product=${encodeURIComponent(product.id)}&active=true&currency=usd&limit=100`,
-    { headers: auth },
-  );
-  const listedData = await listed.json().catch(() => null);
-  const price = (Array.isArray(listedData?.data) ? listedData.data : []).find(
-    (p) => p.unit_amount === spec.amount && p.recurring?.interval === spec.interval,
-  );
-  if (price?.id) return price.id;
-  const created = await fetch("https://api.stripe.com/v1/prices", {
-    method: "POST",
-    headers: auth,
-    body: new URLSearchParams({
-      product: product.id,
-      currency: "usd",
-      unit_amount: String(spec.amount),
-      "recurring[interval]": spec.interval,
-      "metadata[shipsite_project_id]": project,
-      "metadata[shipsite_tier_id]": tier,
-    }),
-  });
-  const createdData = await created.json().catch(() => null);
-  return created.ok && createdData?.id ? createdData.id : "";
-}
-
 async function chargeCheckout(request, env, searchParams) {
   const lane = paymentLane(env);
   if (!PUBLIC_SALES_OPEN || !lane.keysBound) {
@@ -567,11 +503,11 @@ async function chargeCheckout(request, env, searchParams) {
     tier = TIER_CHARGES[String(body?.tier || "")] ? String(body.tier) : "";
   }
   if (!sid) return json({ error: "visit_id_required" }, 400);
-  if (!tier) return json({ error: "plan_not_chargeable" }, 503);
-  const priceId = await lanePriceId(lane, env, tier);
+  if (!Object.hasOwn(TIER_CHARGES, tier)) return json({ error: "plan_not_chargeable" }, 400);
+  const priceId = String(env[TIER_CHARGES[tier].envVar] || "").trim();
   if (!priceId) return json({ error: "plan_not_chargeable" }, 503);
   // The opaque order this checkout grants: the provider carries it back on the
-  // session, the subscription and the payment intent, and fulfillment matches
+  // session and the subscription, and fulfillment matches
   // it by order_id and the project tag.
   const orderBytes = new Uint8Array(12);
   crypto.getRandomValues(orderBytes);
@@ -591,18 +527,17 @@ async function chargeCheckout(request, env, searchParams) {
     "subscription_data[metadata][shipsite_tier_id]": tier,
     "subscription_data[metadata][shipsite_project_id]": env.SHIPSITE_PROJECT_ID || "",
     "subscription_data[metadata][order_id]": orderId,
-    "payment_intent_data[metadata][shipsite_sid]": sid,
-    "payment_intent_data[metadata][shipsite_tier_id]": tier,
-    "payment_intent_data[metadata][shipsite_project_id]": env.SHIPSITE_PROJECT_ID || "",
-    "payment_intent_data[metadata][order_id]": orderId,
   });
+  // Sandbox prices lack the tax codes required by Stripe Managed Payments.
+  if (env.SHIPSITE_ENVIRONMENT === "preview") params.set("managed_payments[enabled]", "false");
   const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST",
     headers: { authorization: `Bearer ${lane.secretKey}`, "content-type": "application/x-www-form-urlencoded" },
     body: params,
-  });
+  }).catch(() => null);
+  if (!res) return json({ error: "checkout_failed" }, 502);
   const data = await res.json().catch(() => null);
-  if (!res.ok || !data?.url) return json({ error: "checkout_failed" }, 502);
+  if (!res.ok || !data?.url) return json({ error: "checkout_failed", upstream_status: res.status }, 502);
   // The provider's checkout exists, so the visit has left for it: the Worker
   // writes checkout_started itself, with the plan, the order and the visit's id.
   await ensureEventsTable(env.DB);
@@ -648,7 +583,7 @@ async function payWebhook(request, env) {
   // The signing secret rides with the endpoint registered at the live site's
   // own /api/pay/webhook; without it nothing arriving can be verified, so the
   // route stays shut.
-  if (!secret) return json({ error: "webhook_not_configured" }, 503);
+  if (!secret) return json({ error: "invalid_signature" }, 400);
   const raw = await request.text();
   if (!(await stripeSignatureOk(raw, request.headers.get("stripe-signature"), secret))) {
     return json({ error: "invalid_signature" }, 400);

@@ -45,7 +45,9 @@ enabled = true
 binding = "CF_VERSION_METADATA"
 
 [env.preview.vars]
-NEXT_PUBLIC_SITE_URL = "https://prj-1d574ef5-86b-batch-progressi.shipsite-preview.dev"
+PAYMENT_PRICE_WORKSPACE = "price_1Uqp4iFbBTgBQqABmrxNc0Ha"
+PAYMENT_PRICE_WORKSPACE_ANNUAL = "price_1Uqp4kFbBTgBQqABB2Q9GdJt"
+NEXT_PUBLIC_SITE_URL = "https://shipsite-site-prj-1d574ef5-86b-batch-progressi-preview.chenlong782455.workers.dev"
 SHIPSITE_ENVIRONMENT = "preview"
 SHIPSITE_PROJECT_ID = "prj_1d574ef5-86b"
 
