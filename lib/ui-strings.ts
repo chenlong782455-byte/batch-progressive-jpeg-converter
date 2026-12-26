@@ -76,6 +76,8 @@ export const uiStrings = {
   monthly: "Monthly",
   yearly: "Yearly",
   signInGoogle: "Sign in with Google",
+  signInSoon: "Sign-in coming soon",
+  signInRetry: "Retry sign-in",
   restorePurchase: "Already paid? Restore purchase",
   checkoutMonthly: "Get Workspace monthly",
   checkoutYearly: "Get Workspace yearly",
