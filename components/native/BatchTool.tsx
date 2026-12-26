@@ -38,15 +38,15 @@ const EXAMPLE = {
   type: 'image/jpeg',
 };
 
-// The Workspace upgrade the free tier is shown at its limits. Payments are not open yet, so the offer
-// carries no checkout link: the button leads with the entry offer's words ("Get Workspace — $4/month"),
-// the annual plan appears only as a beside-comparison line, and clicking it only reports cta_click.
+// The Workspace upgrade the free tier is shown at its limits. Sales are open: the button leads with
+// the entry offer's words ("Get Workspace — $4/month") and carries the monthly checkout link; the
+// annual plan stays a beside-comparison line on the offer's terms row.
 const WORKSPACE_OFFER: PaywallOffer = {
   id: 'workspace',
   tierId: 'workspace',
   button: 'Get Workspace — $4/month',
   terms: 'annual: $39/yr · save $9',
-  href: '',
+  href: '/api/pay/checkout?plan=workspace',
 };
 
 // The paywall events' variant tag: the conversion block's live tests for this
@@ -163,15 +163,16 @@ export function BatchTool({ t, defaultMode = 'progressive' }: { t: UiStrings; de
   const [presetNote, setPresetNote] = useState('');
   const [deliveryNote, setDeliveryNote] = useState('');
   // A second click on the same download within two seconds is an impatient double
-  // click, not a second export: ignore it and show where the first copy went.
+  // click, not a second export: the export itself is counted once, but every click
+  // still shows where the copy went, so a rapid run of clicks never reads as dead.
   const lastDownloadRef = useRef<{ key: string; at: number }>({ key: '', at: 0 });
   const [downloadNote, setDownloadNote] = useState('');
   function downloadGuard(key: string, note: string, onFirst: () => void) {
     const now = Date.now();
     const last = lastDownloadRef.current;
-    if (last.key === key && now - last.at < 2000) return;
+    const repeat = last.key === key && now - last.at < 2000;
     lastDownloadRef.current = { key, at: now };
-    onFirst();
+    if (!repeat) onFirst();
     setDownloadNote(note);
   }
   // Mirror of the queue for async handlers: a batch-level failure reads the rows that are

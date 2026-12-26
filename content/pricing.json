@@ -73,17 +73,17 @@
     {
       "id": "checkout-trust",
       "title": "Payment",
-      "body": "Checkout is not available yet. Paid plans stay listed as Coming soon, with nothing to buy today."
+      "body": "Checkout is open. Workspace is $4 a month, or $3.25 a month equivalent billed $39 a year (save about 19%). Payment is handled securely by Stripe, plans renew at the price shown, and you can cancel any time before a renewal. Refunds follow the [subscription terms](/terms/)."
     }
   ],
   "faq": [
     {
       "question": "When am I charged?",
-      "answer": "Nothing is charged today. Checkout is not available yet, so a paid plan stays Coming soon."
+      "answer": "Nothing is charged until you subscribe. Workspace is $4 a month or $39 a year, and each renewal bills at the same price shown here until you cancel."
     },
     {
       "question": "How do I stop renewal?",
-      "answer": "There is no account and nothing to cancel today. When paid plans open, cancellation will be available from the pricing page."
+      "answer": "Contact us at any time and your Workspace subscription is cancelled before the next renewal. Your plan stays active until the end of the period you have already paid for, and no further payments are taken after that. Refunds follow the subscription terms."
     },
     {
       "question": "How do I request a refund?",
@@ -100,7 +100,7 @@
         "name": "When am I charged?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Nothing is charged today. Checkout is not available yet, so a paid plan stays Coming soon."
+          "text": "Nothing is charged until you subscribe. Workspace is $4 a month or $39 a year, and each renewal bills at the same price shown here until you cancel."
         }
       },
       {
@@ -108,7 +108,7 @@
         "name": "How do I stop renewal?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "There is no account and nothing to cancel today. When paid plans open, cancellation will be available from the pricing page."
+          "text": "Contact us at any time and your Workspace subscription is cancelled before the next renewal. Your plan stays active until the end of the period you have already paid for, and no further payments are taken after that. Refunds follow the subscription terms."
         }
       },
       {

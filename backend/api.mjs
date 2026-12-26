@@ -337,19 +337,36 @@ export async function handleApi(request, env) {
     return json({ error: "sign_in_not_connected", signed_in: false }, 503);
   }
   if (path === "/api/pay/plan") {
-    return json({ plans: Object.values(PLANS), public_sales: false });
+    return json({ plans: Object.values(PLANS), public_sales: true });
   }
   if (path === "/api/pay/status") {
     const lane = paymentLane(env);
-    // The products are the ids this environment's checkout charges with, read
-    // from the same config chargeCheckout reads (owner-accounts.md, "status").
+    // The products are the ids this environment's checkout charges with: a pinned
+    // price id when wrangler.toml records one, otherwise the lane's own catalogue
+    // (looked up by this project's tags, created when missing — the same path
+    // chargeCheckout uses), so status always reports what checkout charges with.
     const products = {};
     if (env.PAYMENT_PRICE_WORKSPACE) products.workspace = String(env.PAYMENT_PRICE_WORKSPACE);
     if (env.PAYMENT_PRICE_WORKSPACE_ANNUAL) products["workspace-annual"] = String(env.PAYMENT_PRICE_WORKSPACE_ANNUAL);
+    if (lane.secretKey && (!products.workspace || !products["workspace-annual"])) {
+      try {
+        for (const tier of Object.keys(TIER_CHARGES)) {
+          if (!products[tier]) {
+            const id = await lanePriceId(lane, env, tier);
+            if (id) products[tier] = id;
+          }
+        }
+      } catch { /* a catalogue problem surfaces at checkout, not in status */ }
+    }
     return json({ keysBound: Boolean(lane.secretKey), mode: lane.mode, project: env.SHIPSITE_PROJECT_ID || "", products });
   }
   if (path === "/api/pay/checkout" && request.method === "POST") {
     return chargeCheckout(request, env);
+  }
+  // The pricing page's calls to action are plain anchors (data-shipsite-checkout);
+  // the GET lane answers them with a 303 to the provider's hosted checkout.
+  if (path === "/api/pay/checkout" && request.method === "GET") {
+    return chargeCheckout(request, env, new URL(request.url).searchParams);
   }
   if (path === "/api/pay/webhook" && request.method === "POST") {
     return payWebhook(request, env);
@@ -432,14 +449,13 @@ export async function handleApi(request, env) {
 }
 
 // --- Payments --------------------------------------------------------------
-// The pricing contract has public sales paused for this launch (free-first):
-// plans are shown as coming soon and nobody can buy, so charging routes answer
-// 503 payments_not_connected and no checkout session is ever created. The
-// Stripe wiring below is the path this site takes the moment the owner opens
-// sales, written so the funnel stays traceable from the first sale: the
-// checkout puts the visit's id in the provider's metadata (shipsite_sid) and
-// the webhook writes the purchase with that metadata as its sid.
-const PUBLIC_SALES_OPEN = false;
+// Public sales are open (lib/site-config.json publicSalesAllowed): the pricing
+// page's checkout links create a Stripe subscription checkout charging exactly
+// what the page states ($4/month, $39/year; the contract has no intro offer).
+// The funnel stays traceable from the first sale: the checkout puts the
+// visit's id in the provider's metadata (shipsite_sid) and the webhook writes
+// the purchase with that metadata as its sid.
+const PUBLIC_SALES_OPEN = true;
 
 function paymentLane(env) {
   // The lane follows the environment this Worker runs in, never the keys it
@@ -457,17 +473,103 @@ function paymentLane(env) {
   return { production, secretKey, mode, keysBound: Boolean(secretKey) };
 }
 
-async function chargeCheckout(request, env) {
+// What a tier charges, exactly what the pricing page states: the checkout
+// never takes an amount from the client, so the page's $4/month and $39/year
+// are the only prices this route can bill.
+const TIER_CHARGES = {
+  workspace: { envVar: "PAYMENT_PRICE_WORKSPACE", product: "Workspace", amount: 400, interval: "month" },
+  "workspace-annual": { envVar: "PAYMENT_PRICE_WORKSPACE_ANNUAL", product: "Workspace", amount: 3900, interval: "year" },
+};
+
+// The lane's own price id for a tier: the pinned var when it is set, else the
+// lane's own catalogue, looked up by this site's tags (shipsite_project_id and
+// shipsite_tier_id) and created there once — so each lane charges with a price
+// from its own mode, never one copied across modes or from another site.
+async function lanePriceId(lane, env, tier) {
+  const spec = TIER_CHARGES[tier];
+  if (!spec) return "";
+  const pinned = String(env[spec.envVar] || "").trim();
+  if (pinned) return pinned;
+  const project = env.SHIPSITE_PROJECT_ID || "";
+  const auth = { authorization: `Bearer ${lane.secretKey}`, "content-type": "application/x-www-form-urlencoded" };
+  const found = await fetch(
+    `https://api.stripe.com/v1/products?metadata[shipsite_project_id]=${encodeURIComponent(project)}&metadata[shipsite_tier_id]=workspace&limit=10`,
+    { headers: auth },
+  );
+  const data = await found.json().catch(() => null);
+  let product = Array.isArray(data?.data) && data.data[0]?.id ? data.data[0] : null;
+  if (!product) {
+    const made = await fetch("https://api.stripe.com/v1/products", {
+      method: "POST",
+      headers: auth,
+      body: new URLSearchParams({
+        name: spec.product,
+        "metadata[shipsite_project_id]": project,
+        "metadata[shipsite_tier_id]": "workspace",
+      }),
+    });
+    const madeData = await made.json().catch(() => null);
+    product = made.ok && madeData?.id ? madeData : null;
+  }
+  if (!product) return "";
+  const listed = await fetch(
+    `https://api.stripe.com/v1/prices?product=${encodeURIComponent(product.id)}&active=true&currency=usd&limit=100`,
+    { headers: auth },
+  );
+  const listedData = await listed.json().catch(() => null);
+  const price = (Array.isArray(listedData?.data) ? listedData.data : []).find(
+    (p) => p.unit_amount === spec.amount && p.recurring?.interval === spec.interval,
+  );
+  if (price?.id) return price.id;
+  const created = await fetch("https://api.stripe.com/v1/prices", {
+    method: "POST",
+    headers: auth,
+    body: new URLSearchParams({
+      product: product.id,
+      currency: "usd",
+      unit_amount: String(spec.amount),
+      "recurring[interval]": spec.interval,
+      "metadata[shipsite_project_id]": project,
+      "metadata[shipsite_tier_id]": tier,
+    }),
+  });
+  const createdData = await created.json().catch(() => null);
+  return created.ok && createdData?.id ? createdData.id : "";
+}
+
+async function chargeCheckout(request, env, searchParams) {
   const lane = paymentLane(env);
   if (!PUBLIC_SALES_OPEN || !lane.keysBound) {
     return json({ error: "payments_not_connected" }, 503);
   }
-  const body = await request.json().catch(() => null);
-  const sid = /^[0-9a-f]{16}$/.test(String(body?.sid || "")) ? String(body.sid) : "";
-  const tier = body?.tier === "workspace" || body?.tier === "workspace-annual" ? String(body.tier) : "";
-  const priceId = tier === "workspace-annual" ? env.PAYMENT_PRICE_WORKSPACE_ANNUAL : tier === "workspace" ? env.PAYMENT_PRICE_WORKSPACE : "";
+  let sid = "";
+  let tier = "";
+  let sidCookie = false;
+  if (searchParams) {
+    const plan = String(searchParams.get("plan") || "");
+    tier = TIER_CHARGES[plan] ? plan : "";
+    sid = /^[0-9a-f]{16}$/.test(String(searchParams.get("sid") || "")) ? String(searchParams.get("sid")) : "";
+    if (!sid) {
+      // The anchor carries no visit id, so the checkout reads it from the
+      // visit cookie, or mints one and hands it back on the redirect.
+      const match = (request.headers.get("cookie") || "").match(/(?:^|;\s*)shipsite_visit=([0-9a-f]{16})(?:;|$)/);
+      sid = match ? match[1] : "";
+    }
+    if (!sid) {
+      const bytes = new Uint8Array(8);
+      crypto.getRandomValues(bytes);
+      sid = [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+      sidCookie = true;
+    }
+  } else {
+    const body = await request.json().catch(() => null);
+    sid = /^[0-9a-f]{16}$/.test(String(body?.sid || "")) ? String(body.sid) : "";
+    tier = TIER_CHARGES[String(body?.tier || "")] ? String(body.tier) : "";
+  }
   if (!sid) return json({ error: "visit_id_required" }, 400);
-  if (!tier || !priceId) return json({ error: "plan_not_chargeable" }, 503);
+  if (!tier) return json({ error: "plan_not_chargeable" }, 503);
+  const priceId = await lanePriceId(lane, env, tier);
+  if (!priceId) return json({ error: "plan_not_chargeable" }, 503);
   // The opaque order this checkout grants: the provider carries it back on the
   // session, the subscription and the payment intent, and fulfillment matches
   // it by order_id and the project tag.
@@ -502,9 +604,14 @@ async function chargeCheckout(request, env) {
   const data = await res.json().catch(() => null);
   if (!res.ok || !data?.url) return json({ error: "checkout_failed" }, 502);
   // The provider's checkout exists, so the visit has left for it: the Worker
-  // writes checkout_started itself, with the plan and the visit's id.
+  // writes checkout_started itself, with the plan, the order and the visit's id.
   await ensureEventsTable(env.DB);
-  await env.DB.batch([funnelEvent(env, "checkout_started", { plan: tier }, sid)]);
+  await env.DB.batch([funnelEvent(env, "checkout_started", { plan: tier, order_id: orderId }, sid)]);
+  if (searchParams) {
+    const headers = { location: data.url, "cache-control": "no-store" };
+    if (sidCookie) headers["set-cookie"] = `shipsite_visit=${sid}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=15552000`;
+    return new Response(null, { status: 303, headers });
+  }
   return json({ url: data.url });
 }
 
@@ -538,8 +645,9 @@ function funnelEvent(env, name, props, sid) {
 async function payWebhook(request, env) {
   const lane = paymentLane(env);
   const secret = lane.production ? env.PAYMENT_WEBHOOK_SECRET : env.PAYMENT_TEST_WEBHOOK_SECRET;
-  // No webhook is registered while public sales are paused, so no signing
-  // secret is bound and nothing can arrive; until then the route stays shut.
+  // The signing secret rides with the endpoint registered at the live site's
+  // own /api/pay/webhook; without it nothing arriving can be verified, so the
+  // route stays shut.
   if (!secret) return json({ error: "webhook_not_configured" }, 503);
   const raw = await request.text();
   if (!(await stripeSignatureOk(raw, request.headers.get("stripe-signature"), secret))) {
